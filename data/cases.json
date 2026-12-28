@@ -120,7 +120,7 @@
     "router": "Routing inspector",
     "labcontrol": "Lab control and cutover validator"
   },
-  "generated_at": "2026-12-28T19:52:26Z",
+  "generated_at": "2026-12-28T20:05:05Z",
   "count": 23,
   "cases": [
     {
@@ -735,7 +735,7 @@
         "evidenceLabel": "Public pack reference",
         "evidence": "Tiago_Chaves_Application_Pack_Public.pdf · Workstreams A–J and Part 3 (sanitized summary; no raw source code bundled)."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "sovereign-ai-control-plane",
@@ -1421,7 +1421,7 @@
         "evidenceLabel": "Modeled from",
         "evidence": "gateway config + policy/RAG docs · Code Mode executor · model registration helper · fleet contract · OpenTofu/CI inventory"
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "valenforge-iso27001-odoo-oca",
@@ -1893,7 +1893,7 @@
         ],
         "disclaimer": "Synthetic reference architecture and synthetic evidence. Coverage is a design-completeness indicator; an ISO/IEC 27001 certificate requires an operating ISMS, agreed risk treatment and an accredited external audit."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "payments-support",
@@ -2343,7 +2343,7 @@
         "evidenceLabel": "Proof to look for",
         "evidence": "tests/test_logging.py · logs/service.log · detect-secrets scan · git commit output"
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "corvane-connector-issues",
@@ -2975,7 +2975,7 @@
         ],
         "disclaimer": "Interactive reconstruction: the ten chart buckets, span durations and target series are modeled. Headline percentages, percentiles, row count and timeline dates are from the case's reported analysis of 65,014 OTel rows, 3–30 August 2026."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "edge-fleet-remediation-lab",
@@ -3525,7 +3525,7 @@
         "evidenceLabel": "Manifests and operator check",
         "evidence": "k8s/networkpolicy.yaml · k8s/daemonset.yaml · k8s/rbac.yaml · ansible/playbooks/k8s-check.yml --check --diff"
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "belus-internal-tooling",
@@ -4021,7 +4021,7 @@
         "evidenceLabel": "Enforcement point",
         "evidence": "Shared FastAPI backend → require_permission / write guard / audit. The API rejects unauthorized calls even when the frontend hides controls."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "tidewell-connector-rbac",
@@ -4470,7 +4470,7 @@
         "evidenceLabel": "Token and denial proof",
         "evidence": "Support token: crm.read billing.read; billing_apply_credit → HTTP 403 insufficient_scope, required billing.write."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "fernhill-telemetry",
@@ -5090,7 +5090,7 @@
         ],
         "disclaimer": "The eight-request chart and REQ-03 span durations are a modeled operator view. Tool percentiles, error counts, trace id and REQ-03 timing come from the case's recorded eight-call run. The stabilized series is a target, not a deployed result."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "mossgate-claims-agent",
@@ -5657,7 +5657,7 @@
         "command": "python check_secrets.py; python -m pytest -v; python run_eval_gate.py",
         "scopeNote": "The recorded evaluation has 20 cases; the 0.90 result clears the 0.85 threshold in both security states. Rows show the security checks and the two tool-error cases that hold the release at conditional."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "kestrel-agent-governance",
@@ -6130,7 +6130,7 @@
         "evidenceLabel": "Evidence to demand",
         "evidence": "Delegated: CRM read under the rep. First-class: named owner, four scopes, logs under agent-ap-reconcile, tested disable path."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "trailhead-release-evals",
@@ -6711,7 +6711,7 @@
         "command": "python harness.py --compare",
         "scopeNote": "Category scores and overall score come from the recorded 20-case evaluation. The nine rows below are representative diagnostics, including the deciding PS-02 case."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "trailhead-diagnosis",
@@ -7248,7 +7248,7 @@
         "command": "pytest --replay-tools; pytest --prompt previous; pytest",
         "scopeNote": "Seven integration tests. The rows are the actual failing regression names plus the four tests that stayed green; scores show the 4/7 → 7/7 transition."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "trailhead-support-tests",
@@ -7760,7 +7760,7 @@
         "command": "pytest; pytest -m live",
         "scopeNote": "The default commit suite is 5 passed and 2 deselected. These versions show the live-marked run before and after applying schema_change.patch to the running server."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "helpdesk-triage-agent",
@@ -8310,7 +8310,7 @@
         "command": "pytest -q",
         "scopeNote": "Representative offline checks from the 13-test hardened build. Category scores reflect the seeded failure and the repaired behavior; no live model call is part of this sandbox."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "order-lookup",
@@ -8772,7 +8772,7 @@
         "evidenceLabel": "Regression proof",
         "evidence": "pytest -q → 9 passed; F1, F2 and F3 each have a test that failed before the fix; F4 has an allowlist test."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "carrier-rates",
@@ -9230,7 +9230,7 @@
         "evidenceLabel": "Observation proof",
         "evidence": "Six quoted risks in ATTACK_SURFACE.md; .payload_ran.log was absent after the untrusted interactive open."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "halden-room-booking-docs",
@@ -9667,7 +9667,7 @@
         "evidenceLabel": "Captured calls",
         "evidence": "list_rooms 2026-09-15 min 8 → Orchid/BK-1041; book_room → BK-1043; read token on write → 403; five triggered errors."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "brayfield-docs-drift",
@@ -10083,7 +10083,7 @@
         "evidenceLabel": "Comparison commands",
         "evidence": "python call_tool.py list · live get_expense_report / list_pending_reports / approve_report calls · field and value comparison"
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "fleet-llm-router",
@@ -10553,7 +10553,7 @@
         "evidenceLabel": "Tests and evidence in the source",
         "evidence": "12 test modules, including header/SSE end-to-end, sticky, prompt-cache and cap tests. No recorded CI pipelines in the private instance."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "vehicle-access-control",
@@ -11034,7 +11034,7 @@
         "evidenceLabel": "Contract and test evidence",
         "evidence": "docs/contracts/entitlements.md · docs/contracts/trust-roots.md · 28 test files across cloud, bridge, protocol lock and mobile; no recorded pipelines."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "lab-change-gate",
@@ -11576,7 +11576,7 @@
         "evidenceLabel": "Evidence in the source",
         "evidence": "infra/tbglab · .gitlab-ci.yml plan/apply plus check-agent-replace.sh · 416 pipelines with latest state manual; no unit-test files by path."
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     },
     {
       "slug": "support-sync-loop",
@@ -12154,7 +12154,7 @@
         "evidenceLabel": "Test and pipeline evidence",
         "evidence": "10 test modules; 57 pipelines, latest success on main · sync_bridge/db.py::should_skip_echo · tests/test_routing.py"
       },
-      "generated_at": "2026-12-28T19:52:26Z"
+      "generated_at": "2026-12-28T20:05:05Z"
     }
   ]
 }
