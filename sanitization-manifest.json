@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-28T19:52:26Z",
+  "source": {
+    "kind": "directory",
+    "cases_detected": 23,
+    "junk_entries_skipped": 49,
+    "files_scanned": 3328,
+    "files_cleaned_in_memory": 346,
+    "source_pattern_counts": {
+      "aws_access_keys": 2,
+      "bearer_tokens": 29,
+      "emails": 2662,
+      "forbidden_terms": 139,
+      "jwt_tokens": 0,
+      "mac_addresses": 0,
+      "private_keys": 1,
+      "public_ip_leaks": 8,
+      "rfc1918_leaks": 121,
+      "service_tokens": 16,
+      "webhooks": 0
+    },
+    "republished_artifacts_sanitized": 2
+  },
+  "pipeline": {
+    "raw_archive_published": false,
+    "published_scope": "Curated narrative fields plus selected source excerpts only",
+    "files_scanned": 32,
+    "files_cleaned": 346,
+    "files_verified_clean": 32,
+    "redactions_applied_during_build": {
+      "aws_keys_removed": 0,
+      "bearer_tokens_removed": 6,
+      "emails_removed": 2,
+      "internal_hostnames_aliased": 0,
+      "internal_hostnames_removed": 0,
+      "ipv4_addresses_redacted": 1,
+      "ipv4_addresses_seen": 8,
+      "jwts_removed": 0,
+      "mac_addresses_removed": 0,
+      "organisation_names_removed": 0,
+      "person_names_removed": 2,
+      "private_keys_removed": 0,
+      "rfc1918_or_non_global_ips": 1,
+      "service_tokens_removed": 0,
+      "webhooks_removed": 0
+    }
+  },
+  "output": {
+    "cases": 23,
+    "case_pages": 23,
+    "tracks": 3,
+    "artifacts": 47,
+    "runbook_steps": 25,
+    "simulators": {
+      "controls": 1,
+      "docs": 2,
+      "evals": 5,
+      "labcontrol": 1,
+      "network": 1,
+      "policy": 10,
+      "router": 1,
+      "telemetry": 2
+    },
+    "schematic_nodes": 202
+  },
+  "pdf_pack": {
+    "source": "Tiago_Chaves_Application_Pack_Public.pdf",
+    "source_sha256": "8a8240a8790a0bbe2a711c08595d72377f90fd7e49c4d7927ab7dccd8ee15fec",
+    "case": "sovereign-lab-sso-retooling",
+    "summaries": [
+      "artifacts/pack-workstreams-a-j.md",
+      "artifacts/pack-retool-sso.md"
+    ],
+    "source_checks": {
+      "forbidden_terms": 0,
+      "emails": 0,
+      "rfc1918_leaks": 0,
+      "public_ip_leaks": 0,
+      "mac_addresses": 0,
+      "jwt_tokens": 0,
+      "aws_access_keys": 0,
+      "private_keys": 0,
+      "service_tokens": 0,
+      "webhooks": 0,
+      "bearer_tokens": 0,
+      "ipv6_leaks": 0,
+      "internal_hostnames": 0
+    },
+    "published_checks": {
+      "forbidden_terms": 0,
+      "emails": 0,
+      "rfc1918_leaks": 0,
+      "public_ip_leaks": 0,
+      "mac_addresses": 0,
+      "jwt_tokens": 0,
+      "aws_access_keys": 0,
+      "private_keys": 0,
+      "service_tokens": 0,
+      "webhooks": 0,
+      "bearer_tokens": 0,
+      "ipv6_leaks": 0,
+      "internal_hostnames": 0
+    },
+    "raw_source_code_bundled": false
+  },
+  "checks": {
+    "secrets_detected": 0,
+    "rfc1918_leaks": 0,
+    "public_ip_leaks": 0,
+    "emails": 0,
+    "mac_addresses": 0,
+    "jwt_tokens": 0,
+    "aws_access_keys": 0,
+    "private_keys": 0,
+    "service_tokens": 0,
+    "webhooks": 0,
+    "bearer_tokens": 0,
+    "ipv6_leaks": 0,
+    "forbidden_terms": 0
+  },
+  "checks_passed": true,
+  "policy": {
+    "rfc1918_private_ranges": "zero in published output",
+    "public_ips": "zero outside RFC 5737 documentation ranges",
+    "emails_and_personal_names": "zero in published output",
+    "secrets": "zero token, key, JWT, webhook or private-key matches",
+    "forbidden_terms": "zero prohibited client, colleague or vendor terms",
+    "pdf_pack": "Derived Markdown summaries only; published output contains no private IP, internal hostname, token, email or customer identifier from the application pack.",
+    "allowed_synthetic_ip_ranges": [
+      "192.0.2.0/24",
+      "198.51.100.0/24",
+      "203.0.113.0/24"
+    ],
+    "residual_risk": "Narrative text and simulator fixtures describe synthetic or sanitized behavior; they do not execute against real hosts."
+  }
+}

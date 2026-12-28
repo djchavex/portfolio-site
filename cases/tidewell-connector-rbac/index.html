@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Group-derived OAuth scopes and HTTP 403 enforcement on MCP tools · Tiago Chaves</title>
+  <meta name="description" content="Group-derived OAuth scopes and HTTP 403 enforcement on MCP tools — Four MCP tools, three identities and one refusal: Support gets a 403 on billing credit because scopes come from identity-provider groups. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="tidewell-connector-rbac">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 03</a><span aria-hidden="true">/</span>
+        <span aria-current="page">tidewell-connector-rbac</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 08 · T03 Internal Tooling &amp; Agent Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Group-derived OAuth scopes and HTTP 403 enforcement on MCP tools</h1>
+      <p class="case-subtitle">Four MCP tools, three identities and one refusal: Support gets a 403 on billing credit because scopes come from identity-provider groups.</p>
+      <p class="case-kicker">Least privilege starts with IdP group duties; the MCP server then enforces the resulting scopes.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>tidewell-connector-rbac</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T03 · Internal Tooling &amp; Agent Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>MCP</li><li>OAuth</li><li>OIDC groups</li><li>Python</li><li>RBAC</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">4</span>
+  <span class="case-metric-label">Tools on one server</span>
+  <span class="case-metric-note">CRM read/write · billing read/write</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">3</span>
+  <span class="case-metric-label">Groups mapped</span>
+  <span class="case-metric-note">Support · Finance · Engineering</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">0</span>
+  <span class="case-metric-label">Shared catch-all scopes</span>
+  <span class="case-metric-note">no crm.write in this rollout</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> Support denied billing.write with HTTP 403</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>Security would not enable two Claude connectors until a support agent could be shown unable to apply a billing credit. CRM and billing tools lived on one MCP server, and about eighty people would reach it. The easy setup was one integration account with all four scopes, or a catch-all identity-provider rule above the group rules.</p><p>I started the scope mapping from team duties. Support agents read accounts and invoices to answer tickets; they route credit requests to Finance. Finance analysts read and write billing, and can also read CRM. Engineers need CRM read to compare sync mismatches and never see invoice amounts. Tokens are issued from IdP groups, so moving a person between roles is a group change, not a server edit.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>First matching scope rule wins. A catch-all above the group rules would make every token carry every scope.</li><li>The MCP tool list does not carry OAuth scopes. The server has to enforce them and the integration guide has to document them.</li><li>Authentication is not authorization. A valid token still has to prove the specific scope required by the tool.</li></ul>
+            <p class="constraint-foot">crm.write is granted to no group; the server enforces the scopes it is given.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>IdP groups</strong> — Identity lifecycle and group membership; the only place scopes are assigned.</li><li><strong>Access token</strong> — Carries the scopes granted to the signed-in user&#x27;s group.</li><li><strong>OAuth / OIDC flow</strong> — Local mock IdP with authorization code and client credentials steps.</li><li><strong>Scoped MCP server</strong> — Maps every tool to one required scope and checks it before dispatch.</li><li><strong>Scope check</strong> — Returns the missing scope when the token does not authorize the tool.</li><li><strong>Request log</strong> — Local request logging for the mock server and test evidence.</li><li><strong>CRM tools</strong> — Read account and update account under separate read/write scopes.</li><li><strong>Billing tools</strong> — Credit application is Finance-only and requires billing.write.</li><li><strong>Denial evidence</strong> — Captured test-client output showing allowed and denied calls by group.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Access boundary simulator</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="policy">
+          <div class="app-loading" role="status">Loading access boundary simulator…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Issue scopes from IdP groups with group-scoped rules and no catch-all</th>
+  <td>Use one shared integration account with all four scopes</td>
+  <td>Access follows the group, so role changes and leavers are handled in the identity lifecycle. A shared token would make every user&#x27;s blast radius the whole server.</td>
+</tr><tr>
+  <th scope="row">Grant no crm.write scope to any rollout group</th>
+  <td>Grant writes just in case a future ticket needs them</td>
+  <td>No mapped duty requires CRM mutation through Claude. Adding a write scope is a deliberate change with a named owner, not a default.</td>
+</tr><tr>
+  <th scope="row">Enforce scope in the MCP server and return the required scope in a 403</th>
+  <td>Hide the write tool in the client UI</td>
+  <td>A UI restriction is not a policy boundary. Server-side denial protects every client and produces denial evidence that Security can review.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · python</span>
+      <h3>Single source of truth for tool scopes</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>scoped_mcp_server.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Single source of truth for tool scopes">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1">TOOL_SCOPES<span class="tok-punct">:</span> dict<span class="tok-punct">[</span>str<span class="tok-punct">,</span> str<span class="tok-punct">]</span> <span class="tok-punct">=</span> <span class="tok-punct">{</span>
+    <span class="tok-string">&quot;crm_get_account&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;crm.read&quot;</span><span class="tok-punct">,</span>
+    <span class="tok-string">&quot;crm_update_account&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;crm.write&quot;</span><span class="tok-punct">,</span>
+    <span class="tok-string">&quot;billing_get_invoice&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;billing.read&quot;</span><span class="tok-punct">,</span>
+    <span class="tok-string">&quot;billing_apply_credit&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;billing.write&quot;</span><span class="tok-punct">,</span>
+<span class="tok-punct">}</span>
+
+DATA_DIR <span class="tok-punct">=</span> Path<span class="tok-punct">(</span>__file__<span class="tok-punct">)</span><span class="tok-punct">.</span>parent <span class="tok-punct">/</span> <span class="tok-string">&quot;sample_data&quot;</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · python</span>
+      <h3>Group-to-scope issuance logic in the mock IdP</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>mock_idp.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Group-to-scope issuance logic in the mock IdP">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-keyword">def</span> evaluate_policy<span class="tok-punct">(</span>username<span class="tok-punct">:</span> str<span class="tok-punct">,</span> requested<span class="tok-punct">:</span> list<span class="tok-punct">[</span>str<span class="tok-punct">]</span><span class="tok-punct">,</span> settings<span class="tok-punct">:</span> dict<span class="tok-punct">[</span>str<span class="tok-punct">,</span> Any<span class="tok-punct">]</span><span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> dict<span class="tok-punct">[</span>str<span class="tok-punct">,</span> Any<span class="tok-punct">]</span> <span class="tok-punct">|</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+    <span class="tok-string">&quot;&quot;&quot;Return the first rule that grants every requested scope to this user, or None.&quot;&quot;&quot;</span>
+    user_groups <span class="tok-punct">=</span> set<span class="tok-punct">(</span>groups_of<span class="tok-punct">(</span>username<span class="tok-punct">,</span> settings<span class="tok-punct">)</span><span class="tok-punct">)</span>
+    <span class="tok-keyword">for</span> rule <span class="tok-keyword">in</span> settings<span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;access_policy_rules&quot;</span><span class="tok-punct">,</span> <span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+        rule_groups <span class="tok-punct">=</span> set<span class="tok-punct">(</span>rule<span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;groups&quot;</span><span class="tok-punct">,</span> <span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
+        in_group <span class="tok-punct">=</span> <span class="tok-string">&quot;Everyone&quot;</span> <span class="tok-keyword">in</span> rule_groups <span class="tok-keyword">or</span> bool<span class="tok-punct">(</span>rule_groups <span class="tok-punct">&amp;</span> user_groups<span class="tok-punct">)</span>
+        <span class="tok-keyword">if</span> in_group <span class="tok-keyword">and</span> set<span class="tok-punct">(</span>requested<span class="tok-punct">)</span> <span class="tok-punct">&lt;=</span> set<span class="tok-punct">(</span>rule<span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;scopes&quot;</span><span class="tok-punct">,</span> <span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+            <span class="tok-keyword">return</span> rule
+    <span class="tok-keyword">return</span> <span class="tok-keyword">None</span></code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Start the local IdP and scoped MCP server</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Start the local IdP and scoped MCP server">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">python</span> mock_idp.py
+<span class="tok-key">python</span> scoped_mcp_server.py</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/tidewell-connector-rbac/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../belus-internal-tooling/"><span class="mini-label">← Previous</span><strong>FastAPI control plane and RBAC boundary for 19 ported Retool apps</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../fernhill-telemetry/"><span class="mini-label">Next →</span><strong>OpenTelemetry tool spans and trace-to-log correlation for a support agent</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"tidewell-connector-rbac","title":"Group-derived OAuth scopes and HTTP 403 enforcement on MCP tools","subtitle":"Four MCP tools, three identities and one refusal: Support gets a 403 on billing credit because scopes come from identity-provider groups.","kicker":"Least privilege starts with IdP group duties; the MCP server then enforces the resulting scopes.","track":3,"tracks":[3],"stack":["MCP","OAuth","OIDC groups","Python","RBAC"],"capabilities":["access","platform","contracts"],"outcome":"Support denied billing.write with HTTP 403","outcomeDetail":"crm.write is granted to no group; the server enforces the scopes it is given.","metrics":[{"label":"Tools on one server","value":"4","note":"CRM read/write · billing read/write"},{"label":"Groups mapped","value":"3","note":"Support · Finance · Engineering"},{"label":"Shared catch-all scopes","value":"0","note":"no crm.write in this rollout"}],"context":["Security would not enable two Claude connectors until a support agent could be shown unable to apply a billing credit. CRM and billing tools lived on one MCP server, and about eighty people would reach it. The easy setup was one integration account with all four scopes, or a catch-all identity-provider rule above the group rules.","I started the scope mapping from team duties. Support agents read accounts and invoices to answer tickets; they route credit requests to Finance. Finance analysts read and write billing, and can also read CRM. Engineers need CRM read to compare sync mismatches and never see invoice amounts. Tokens are issued from IdP groups, so moving a person between roles is a group change, not a server edit."],"constraints":["First matching scope rule wins. A catch-all above the group rules would make every token carry every scope.","The MCP tool list does not carry OAuth scopes. The server has to enforce them and the integration guide has to document them.","Authentication is not authorization. A valid token still has to prove the specific scope required by the tool."],"decisions":[{"decision":"Issue scopes from IdP groups with group-scoped rules and no catch-all","rejected":"Use one shared integration account with all four scopes","why":"Access follows the group, so role changes and leavers are handled in the identity lifecycle. A shared token would make every user's blast radius the whole server."},{"decision":"Grant no crm.write scope to any rollout group","rejected":"Grant writes just in case a future ticket needs them","why":"No mapped duty requires CRM mutation through Claude. Adding a write scope is a deliberate change with a named owner, not a default."},{"decision":"Enforce scope in the MCP server and return the required scope in a 403","rejected":"Hide the write tool in the client UI","why":"A UI restriction is not a policy boundary. Server-side denial protects every client and produces denial evidence that Security can review."}],"audit":"[SANITIZED]","source_path":"cases/tidewell-connector-rbac","artifacts":[{"label":"Single source of truth for tool scopes","lang":"python","path":"scoped_mcp_server.py","code":"TOOL_SCOPES: dict[str, str] = {\n    \"crm_get_account\": \"crm.read\",\n    \"crm_update_account\": \"crm.write\",\n    \"billing_get_invoice\": \"billing.read\",\n    \"billing_apply_credit\": \"billing.write\",\n}\n\nDATA_DIR = Path(__file__).parent / \"sample_data\""},{"label":"Group-to-scope issuance logic in the mock IdP","lang":"python","path":"mock_idp.py","code":"def evaluate_policy(username: str, requested: list[str], settings: dict[str, Any]) -> dict[str, Any] | None:\n    \"\"\"Return the first rule that grants every requested scope to this user, or None.\"\"\"\n    user_groups = set(groups_of(username, settings))\n    for rule in settings.get(\"access_policy_rules\", []):\n        rule_groups = set(rule.get(\"groups\", []))\n        in_group = \"Everyone\" in rule_groups or bool(rule_groups \u0026 user_groups)\n        if in_group and set(requested) \u003c= set(rule.get(\"scopes\", [])):\n            return rule\n    return None"}],"runbook":[{"label":"Start the local IdP and scoped MCP server","lang":"bash","code":"python mock_idp.py\npython scoped_mcp_server.py"}],"schematic":{"title":"IdP group issues the token; the MCP server enforces scope","afterCaption":"Support gets crm.read + billing.read. A credit write returns 403 unless the group carries billing.write. No group has crm.write.","beforeCaption":"A shared integration account or a catch-all IdP rule puts all four scopes on every token.","zones":[{"id":"idp","label":"IDENTITY PROVIDER","x":18,"y":24,"w":286,"h":412,"tone":"edge"},{"id":"server","label":"MCP SERVER · SCOPE ENFORCEMENT","x":324,"y":24,"w":306,"h":412,"tone":"control"},{"id":"tools","label":"TOOL BOUNDARIES","x":650,"y":24,"w":314,"h":412,"tone":"trust"}],"nodes":[{"id":"group","label":"IdP groups","sub":"Support · Finance · Engineering","zone":"idp","x":40,"y":50,"w":236,"h":68,"status":"ok","role":"Identity lifecycle and group membership; the only place scopes are assigned.","failure":"Catch-all rule above groups gives every token every scope.","control":"Group-scoped rules; first match wins; no catch-all.","signal":"Group membership, requested scopes, granted scope set."},{"id":"token","label":"Access token","sub":"crm.read billing.read (Support)","zone":"idp","x":40,"y":152,"w":236,"h":68,"status":"ok","role":"Carries the scopes granted to the signed-in user's group.","failure":"A shared integration account token carries all four scopes to every person.","control":"Issue from group rules only; no service account in the rollout.","signal":"Token subject, client ID, scope string, issuer."},{"id":"oauth","label":"OAuth / OIDC flow","sub":"Same steps as Okta","zone":"idp","x":40,"y":254,"w":236,"h":68,"status":"ok","role":"Local mock IdP with authorization code and client credentials steps.","failure":"A local mock is mistaken for a production Okta configuration.","control":"Explicit local-only tokens and matching auth-server metadata; real deployment uses the tenant.","signal":"Auth request, consent step, token response (scopes only)."},{"id":"server","label":"Scoped MCP server","sub":"4 tools on one endpoint","zone":"server","x":346,"y":50,"w":260,"h":68,"status":"ok","role":"Maps every tool to one required scope and checks it before dispatch.","failure":"Tools listed to users without any scope enforcement; client-side hiding is bypassed.","control":"Tool-to-scope map; check required scope before execution; 401 vs 403 distinct.","signal":"tools/call, tool name, scope required, allow/deny, HTTP status."},{"id":"deny","label":"Scope check","sub":"403 insufficient_scope","zone":"server","x":346,"y":166,"w":260,"h":68,"status":"warn","role":"Returns the missing scope when the token does not authorize the tool.","failure":"A 403 message omits what scope is needed, leaving integrators to guess.","control":"Reason names the required scope; denial evidence captured by test client.","signal":"403 body: Required scope: billing.write."},{"id":"audit","label":"Request log","sub":"Who called which tool","zone":"server","x":346,"y":272,"w":260,"h":68,"status":"ok","role":"Local request logging for the mock server and test evidence.","failure":"No record of which group/scope produced a denial.","control":"Log tool, caller and decision; keep token values out of logs.","signal":"Tool name, client ID, scopes, result."},{"id":"crm","label":"CRM tools","sub":"crm_get_account · crm_update_account","zone":"tools","x":672,"y":50,"w":272,"h":68,"status":"ok","role":"Read account and update account under separate read/write scopes.","failure":"A write scope granted 'just in case' expands blast radius for all 80 users.","control":"crm.write granted to no group; crm.read on Support, Finance, Engineering.","signal":"Tool result, required scope, account ID."},{"id":"billing","label":"Billing tools","sub":"billing_get_invoice · billing_apply_credit","zone":"tools","x":672,"y":174,"w":272,"h":68,"status":"warn","role":"Credit application is Finance-only and requires billing.write.","failure":"Support can apply a billing credit on a shared token.","control":"billing.write only on Finance group; Support read token gets a tested 403.","signal":"403 insufficient_scope for Support; allowed credit for Finance."},{"id":"proof","label":"Denial evidence","sub":"Support cannot write Finance","zone":"tools","x":672,"y":298,"w":272,"h":78,"status":"ok","role":"Captured test-client output showing allowed and denied calls by group.","failure":"Access review has no concrete denial to inspect.","control":"Tests assert 403 and name required scope; evidence files per role.","signal":"Support 403 on billing_apply_credit; Finance denied crm_update_account."}],"edges":[{"source":"group","target":"token","label":"group → scope rules","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"oauth","target":"token","label":"issues","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"token","target":"server","label":"Bearer + scopes","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"server","target":"deny","label":"check","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"deny","target":"audit","label":"decision","kind":"telemetry","states":{"before":"warn","after":"ok"}},{"source":"deny","target":"crm","label":"read tools per scope","kind":"flow","states":{"before":"warn","after":"ok"}},{"source":"deny","target":"billing","label":"403 without billing.write","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"billing","target":"proof","label":"denial capture","kind":"telemetry","states":{"before":"warn","after":"ok"}}]},"simulator":{"engine":"policy","title":"Group → token scope → tool decision","description":"Pick a role and a tool. The server only enforces scopes; this panel shows where the scope came from and what the token can reach.","subjectLabel":"IdP group / role","resourceLabel":"Connector","actionLabel":"Tool call","payloadLabel":"Scoped request","samplePayload":"Authorization: Bearer [REDACTED-TOKEN]\n{\"invoice_id\":\"INV-2041\"}","initial":{"subject":"support","resource":"billing","action":"billing_apply_credit","payload":"Authorization: Bearer [REDACTED-TOKEN]\n{\"invoice_id\":\"INV-2041\",\"amount\":150.00}"},"failure":{"subject":"support","resource":"billing","action":"billing_apply_credit","payload":"Authorization: Bearer [REDACTED-TOKEN]\n{\"invoice_id\":\"INV-2041\",\"amount\":150.00}"},"subjects":[{"id":"support","label":"Support Agents","detail":"crm.read + billing.read","grants":["crm_get_account","billing_get_invoice"],"blastRadius":"Can read CRM accounts and billing invoices. Cannot apply a credit, see a billing write, or update CRM."},{"id":"finance","label":"Finance Analysts","detail":"crm.read + billing.read + billing.write","grants":["crm_get_account","billing_get_invoice","billing_apply_credit"],"blastRadius":"Can review invoices and apply approved credits. No crm.write scope is granted to any group."},{"id":"engineer","label":"Engineers","detail":"crm.read only","grants":["crm_get_account"],"blastRadius":"Can compare CRM records for a sync mismatch. Billing tools return 403."}],"resources":[{"id":"crm","label":"CRM connector","detail":"Account read and update tools"},{"id":"billing","label":"Billing connector","detail":"Invoice read and credit write tools"}],"actions":[{"id":"crm_get_account","label":"crm_get_account","resource":"crm","required":"crm.read","risk":"low","allowReason":"The group's token carries crm.read and the tool returns the account.","denyReason":"Required scope crm.read is absent from this token."},{"id":"crm_update_account","label":"crm_update_account","resource":"crm","required":"crm.write","risk":"high","denyReason":"Required scope crm.write is not granted to any rollout group. The server refuses before the account changes."},{"id":"billing_get_invoice","label":"billing_get_invoice","resource":"billing","required":"billing.read","risk":"low","allowReason":"The group's token carries billing.read and the invoice can be reviewed.","denyReason":"Required scope billing.read is absent from this token."},{"id":"billing_apply_credit","label":"billing_apply_credit","resource":"billing","required":"billing.write","risk":"high","denyReason":"Required scope billing.write is not in the Support token. The MCP server returns HTTP 403 insufficient_scope and names the required scope."}],"defaultDenyReason":"The token does not carry the scope required by this tool.","evidenceLabel":"Token and denial proof","evidence":"Support token: crm.read billing.read; billing_apply_credit → HTTP 403 insufficient_scope, required billing.write."},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenTofu create/replace guard and manual apply gates for Proxmox guests · Tiago Chaves</title>
+  <meta name="description" content="OpenTofu create/replace guard and manual apply gates for Proxmox guests — OpenTofu-owned guest shells, a create/replace guard, manual applies and an agent-readable service map for a private lab. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="lab-change-gate">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 02</a><span aria-hidden="true">/</span>
+        <span aria-current="page">lab-change-gate</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 22 · T02 Multi-Site SD-WAN, Virtualization &amp; Kubernetes <span class="bracket">]</span></p>
+      <h1 id="case-title">OpenTofu create/replace guard and manual apply gates for Proxmox guests</h1>
+      <p class="case-subtitle">OpenTofu-owned guest shells, a create/replace guard, manual applies and an agent-readable service map for a private lab.</p>
+      <p class="case-kicker">Agents can read the lab map; they cannot casually destroy its disks.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>lab-change-gate</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T02 · Multi-Site SD-WAN, Virtualization &amp; Kubernetes</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>OpenTofu</li><li>Proxmox</li><li>GitLab CI</li><li>Technitium DNS</li><li>OpenBao</li><li>Shell</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">28</span>
+  <span class="case-metric-label">Declared guests</span>
+  <span class="case-metric-note">20 agent LXCs + 8 platform VMs; DNS A records optional</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">17</span>
+  <span class="case-metric-label">CI jobs</span>
+  <span class="case-metric-note">validate → plan → manual apply; deploy/verify per domain</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">416</span>
+  <span class="case-metric-label">Pipelines</span>
+  <span class="case-metric-note">latest observed state manual; no unit-test files found</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> 20 agent LXCs + 8 VMs behind guarded plans; 416 pipelines</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>A private lab runs source control, identity, support, ERP, secrets, AI gateways, MCP hosts, model serving and a web estate. Letting an agent or a hurried operator create a Proxmox guest by hand makes the real inventory drift from the written one; a routine module change can silently become a destroy/replace plan.</p><p>I drew a hard boundary in this repo: OpenTofu owns guest shells and optional lab DNS records, while Git and CI own workloads inside guests. The plan job imports declared guests already running in Proxmox, renders the plan, then runs a guard that fails on managed-guest create/destroy/replace unless the specific key allowlist or explicit CI variable is set. Apply and per-domain deploys are manual jobs; an agent-readable map and platform bundles document the same inventory.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>Guest shells are OpenTofu state; workloads are not. A hand-created LXC or DNS edit breaks the model the plan is supposed to protect.</li><li>A replace plan can wipe disks and workloads. The guard must fail loudly rather than relying on a reviewer noticing a subtle diff.</li><li>Live VMIDs must be imported before apply; creating over an existing guest is a different, louder failure than replacing it.</li><li>Secrets come from OpenBao via AppRole. A deploy key must not be stored in Git or expanded into logs.</li></ul>
+            <p class="constraint-foot">Latest pipeline was manual at inventory time. 100 docs and 20 platform bundles; no unit-test files found by path scan.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>Change / merge request</strong> — Declares a guest shell, DNS record or platform change.</li><li><strong>LAB-MAP + runbooks</strong> — Gives humans and agents the same service inventory, integration map and procedures.</li><li><strong>fmt + validate</strong> — First-stage formatting and module validation.</li><li><strong>Import live guests</strong> — Adopts declared QEMU/LXC guests already live in Proxmox before plan.</li><li><strong>Create / replace guard</strong> — Fails the plan if a managed guest would be created, destroyed or replaced without explicit authorization.</li><li><strong>Manual apply</strong> — Applies the saved plan cache after a passing gate.</li><li><strong>Guest shells + DNS</strong> — 20 agent LXCs and 8 platform VMs plus optional Technitium A records.</li><li><strong>Git/CI workloads</strong> — Apps and bootstrap/ensure/check contracts inside the adopted guest.</li><li><strong>Pipeline evidence</strong> — Makes the change outcome reviewable after the fact.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Access boundary simulator</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="policy">
+          <div class="app-loading" role="status">Loading access boundary simulator…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Use OpenTofu for guest shells and optional DNS; keep workloads in Git/CI</th>
+  <td>Hand-create Proxmox guests or manage workloads in the same Terraform state</td>
+  <td>Shells need reviewed state and replace protection. Workloads change far more often and already have bootstrap/ensure/check contracts in Git.</td>
+</tr><tr>
+  <th scope="row">Run an explicit create/replace guard on the rendered plan</th>
+  <td>Rely on plan review and hope a replace diff is noticed</td>
+  <td>A plan line saying a guest must be replaced is easy to skip. The guard turns it into a non-zero exit with an explicit override variable or allowlisted key.</td>
+</tr><tr>
+  <th scope="row">Idempotent import of live guests before plan</th>
+  <td>Recreate guests from scratch or manage state by hand</td>
+  <td>Adopting the real guests is safer and reproducible; creates only remain for intentional greenfield keys.</td>
+</tr><tr>
+  <th scope="row">Manual apply and per-domain deploy/verify jobs</th>
+  <td>Auto-apply every merge</td>
+  <td>Validation and planning can be continuous, while durable shell changes and customer-facing workloads keep a human checkpoint.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · yaml</span>
+      <h3>CI plan/apply separation with the replacement guard</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/plan-pipeline.yml</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy CI plan/apply separation with the replacement guard">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1">fmt:
+  stage: validate
+  script:
+    <span class="tok-punct">-</span> tofu fmt <span class="tok-punct">-</span>check <span class="tok-punct">-</span>recursive <span class="tok-punct">-</span>diff
+
+validate:
+  stage: validate
+  needs: <span class="tok-punct">[</span><span class="tok-string">&quot;fmt&quot;</span><span class="tok-punct">]</span>
+  script:
+    <span class="tok-punct">-</span> tofu validate
+
+plan:
+  stage: plan
+  needs: <span class="tok-punct">[</span><span class="tok-string">&quot;validate&quot;</span><span class="tok-punct">]</span>
+  script:
+    <span class="tok-comment"># Idempotent: adopt declared QEMU/LXC guests already live in Proxmox.</span>
+    <span class="tok-punct">-</span> chmod +x scripts/import<span class="tok-punct">-</span>lab<span class="tok-punct">-</span>vm.sh scripts/import<span class="tok-punct">-</span>lab<span class="tok-punct">-</span>lxc.sh scripts/check<span class="tok-punct">-</span>agent<span class="tok-punct">-</span>replace.sh
+    <span class="tok-punct">-</span> scripts/import<span class="tok-punct">-</span>lab<span class="tok-punct">-</span>vm.sh
+    <span class="tok-punct">-</span> scripts/import<span class="tok-punct">-</span>lab<span class="tok-punct">-</span>lxc.sh
+    <span class="tok-punct">-</span> tofu plan <span class="tok-punct">-</span>input=<span class="tok-keyword">false</span> <span class="tok-punct">-</span>out=plan.cache
+    <span class="tok-punct">-</span> tofu show <span class="tok-punct">-</span><span class="tok-keyword">no</span><span class="tok-punct">-</span>color plan.cache | tee plan.txt
+    <span class="tok-punct">-</span> bash scripts/check<span class="tok-punct">-</span>agent<span class="tok-punct">-</span>replace.sh plan.txt
+  artifacts:
+    paths:
+      <span class="tok-punct">-</span> plan.cache
+      <span class="tok-punct">-</span> plan.txt
+      <span class="tok-punct">-</span> environments/lab/.terraform.lock.hcl
+    expire_in: <span class="tok-number">1</span> week
+  rules:
+    <span class="tok-punct">-</span> if<span class="tok-punct">:</span> $CI_COMMIT_BRANCH
+
+apply:
+  stage: apply
+  script:
+    <span class="tok-punct">-</span> tofu apply <span class="tok-punct">-</span>input=<span class="tok-keyword">false</span> <span class="tok-punct">-</span>auto<span class="tok-punct">-</span>approve plan.cache
+  dependencies:
+    <span class="tok-punct">-</span> plan
+  rules:
+    <span class="tok-punct">-</span> if<span class="tok-punct">:</span> $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+  resource_group: tofu/lab
+
+<span class="tok-comment"># Workload deploy/verify jobs are separate manual jobs. Guests come from Tofu;</span>
+<span class="tok-comment"># workloads come from Git + CI and are not part of the Tofu state.</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · bash</span>
+      <h3>Managed-guest create, destroy and replace guard</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/replace-gate.sh</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Managed-guest create, destroy and replace guard">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-comment">#!/usr/bin/env sh</span>
+<span class="tok-comment"># Fail the plan when managed LXC/VM guests would be created, destroyed or</span>
+<span class="tok-comment"># replaced unless that operation is explicitly allowed.</span>
+set -eu
+
+PLAN_TXT=<span class="tok-string">&quot;${1:?usage: $0 plan.txt}&quot;</span>
+ALLOW_REPLACE=<span class="tok-string">&quot;${TF_ALLOW_AGENT_REPLACE:-false}&quot;</span>
+ALLOW_CREATE=<span class="tok-string">&quot;${TF_ALLOW_AGENT_CREATE:-false}&quot;</span>
+ALLOW_KEYS_FILE=<span class="tok-string">&quot;${ROOT}/scripts/allow-agent-create.keys&quot;</span>
+
+PATTERN_LXC_DR=<span class="tok-string">&#x27;module\.agent_lxc\[&quot;[^&quot;]*&quot;\]\.proxmox_virtual_environment_container\.this (must be replaced|will be destroyed)&#x27;</span>
+PATTERN_VM_DR=<span class="tok-string">&#x27;module\.platform_vm\[&quot;[^&quot;]*&quot;\]\.proxmox_virtual_environment_vm\.this (must be replaced|will be destroyed)&#x27;</span>
+PATTERN_LXC_CR=<span class="tok-string">&#x27;module\.agent_lxc\[&quot;[^&quot;]*&quot;\]\.proxmox_virtual_environment_container\.this will be created&#x27;</span>
+PATTERN_VM_CR=<span class="tok-string">&#x27;module\.platform_vm\[&quot;[^&quot;]*&quot;\]\.proxmox_virtual_environment_vm\.this will be created&#x27;</span>
+
+hits_dr=<span class="tok-number">0</span>
+hits_cr=<span class="tok-number">0</span>
+<span class="tok-key">grep</span> -Eq <span class="tok-string">&quot;$PATTERN_LXC_DR|$PATTERN_VM_DR&quot;</span> <span class="tok-string">&quot;$PLAN_TXT&quot;</span> &amp;&amp; hits_dr=<span class="tok-number">1</span> || true
+<span class="tok-key">grep</span> -Eq <span class="tok-string">&quot;$PATTERN_LXC_CR|$PATTERN_VM_CR&quot;</span> <span class="tok-string">&quot;$PLAN_TXT&quot;</span> &amp;&amp; hits_cr=<span class="tok-number">1</span> || true
+
+if [ <span class="tok-string">&quot;$hits_dr&quot;</span> -eq <span class="tok-number">0</span> ] &amp;&amp; [ <span class="tok-string">&quot;$hits_cr&quot;</span> -eq <span class="tok-number">0</span> ]; then
+  <span class="tok-key">echo</span> <span class="tok-string">&quot;OK: no managed LXC/VM create/destroy/replace detected.&quot;</span>
+  exit <span class="tok-number">0</span>
+fi
+
+rc=<span class="tok-number">0</span>
+if [ <span class="tok-string">&quot;$hits_dr&quot;</span> -eq <span class="tok-number">1</span> ]; then
+  <span class="tok-key">echo</span> <span class="tok-string">&quot;BLOCKED: plan would DESTROY or REPLACE managed guest(s).&quot;</span>
+  if [ <span class="tok-string">&quot;$ALLOW_REPLACE&quot;</span> = <span class="tok-string">&quot;true&quot;</span> ] || [ <span class="tok-string">&quot;$ALLOW_REPLACE&quot;</span> = <span class="tok-string">&quot;1&quot;</span> ]; then
+    <span class="tok-key">echo</span> <span class="tok-string">&quot;TF_ALLOW_AGENT_REPLACE=${ALLOW_REPLACE} — continuing.&quot;</span>
+  else
+    rc=<span class="tok-number">1</span>
+  fi
+fi
+
+if [ <span class="tok-string">&quot;$hits_cr&quot;</span> -eq <span class="tok-number">1</span> ]; then
+  <span class="tok-key">echo</span> <span class="tok-string">&quot;BLOCKED: plan would CREATE managed guest(s).&quot;</span>
+  <span class="tok-key">echo</span> <span class="tok-string">&quot;Live VMIDs must be imported first, or the greenfield key allowlisted.&quot;</span>
+  create_ok=<span class="tok-number">0</span>
+  if [ <span class="tok-string">&quot;$ALLOW_CREATE&quot;</span> = <span class="tok-string">&quot;true&quot;</span> ] || [ <span class="tok-string">&quot;$ALLOW_CREATE&quot;</span> = <span class="tok-string">&quot;1&quot;</span> ]; then
+    create_ok=<span class="tok-number">1</span>
+  elif [ -f <span class="tok-string">&quot;$ALLOW_KEYS_FILE&quot;</span> ]; then
+    pending=<span class="tok-string">&quot;$(grep -Eo &#x27;module\.(agent_lxc|platform_vm)\[&quot;</span>[^<span class="tok-string">&quot;]+&quot;</span>\]<span class="tok-string">&#x27; &quot;$PLAN_TXT&quot; \
+      | sed -E &#x27;</span>s/.*\[<span class="tok-string">&quot;([^&quot;</span>]+)<span class="tok-string">&quot;\].*/\1/&#x27; | sort -u || true)&quot;</span>
+    blocked=<span class="tok-string">&quot;&quot;</span>
+    for key in $pending; do
+      <span class="tok-key">grep</span> -qx <span class="tok-string">&quot;$key&quot;</span> <span class="tok-string">&quot;$ALLOW_KEYS_FILE&quot;</span> || blocked=<span class="tok-string">&quot;${blocked} ${key}&quot;</span>
+    done
+    [ -z <span class="tok-string">&quot;$blocked&quot;</span> ] &amp;&amp; [ -n <span class="tok-string">&quot;$pending&quot;</span> ] &amp;&amp; create_ok=<span class="tok-number">1</span>
+  fi
+  [ <span class="tok-string">&quot;$create_ok&quot;</span> -eq <span class="tok-number">1</span> ] || rc=<span class="tok-number">1</span>
+fi
+
+exit <span class="tok-string">&quot;$rc&quot;</span></code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Run the local plan path and replacement gate</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Run the local plan path and replacement gate">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">cd</span> environments/lab
+tofu validate
+tofu plan -out=plan.cache
+tofu show -no-color plan.cache | tee plan.txt
+sh ../../scripts/check-agent-replace.sh plan.txt</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/lab-change-gate/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../vehicle-access-control/"><span class="mini-label">← Previous</span><strong>Tiered entitlements, three trust roots, and replay guards for vehicle commands</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../support-sync-loop/"><span class="mini-label">Next →</span><strong>Zammad, GitLab, Odoo, and MeshCentral sync bridge with echo suppression</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"lab-change-gate","title":"OpenTofu create/replace guard and manual apply gates for Proxmox guests","subtitle":"OpenTofu-owned guest shells, a create/replace guard, manual applies and an agent-readable service map for a private lab.","kicker":"Agents can read the lab map; they cannot casually destroy its disks.","track":2,"tracks":[2,3],"stack":["OpenTofu","Proxmox","GitLab CI","Technitium DNS","OpenBao","Shell"],"capabilities":["platform","network","access","contracts"],"outcome":"20 agent LXCs + 8 VMs behind guarded plans; 416 pipelines","outcomeDetail":"Latest pipeline was manual at inventory time. 100 docs and 20 platform bundles; no unit-test files found by path scan.","metrics":[{"label":"Declared guests","value":"28","note":"20 agent LXCs + 8 platform VMs; DNS A records optional"},{"label":"CI jobs","value":"17","note":"validate → plan → manual apply; deploy/verify per domain"},{"label":"Pipelines","value":"416","note":"latest observed state manual; no unit-test files found"}],"context":["A private lab runs source control, identity, support, ERP, secrets, AI gateways, MCP hosts, model serving and a web estate. Letting an agent or a hurried operator create a Proxmox guest by hand makes the real inventory drift from the written one; a routine module change can silently become a destroy/replace plan.","I drew a hard boundary in this repo: OpenTofu owns guest shells and optional lab DNS records, while Git and CI own workloads inside guests. The plan job imports declared guests already running in Proxmox, renders the plan, then runs a guard that fails on managed-guest create/destroy/replace unless the specific key allowlist or explicit CI variable is set. Apply and per-domain deploys are manual jobs; an agent-readable map and platform bundles document the same inventory."],"constraints":["Guest shells are OpenTofu state; workloads are not. A hand-created LXC or DNS edit breaks the model the plan is supposed to protect.","A replace plan can wipe disks and workloads. The guard must fail loudly rather than relying on a reviewer noticing a subtle diff.","Live VMIDs must be imported before apply; creating over an existing guest is a different, louder failure than replacing it.","Secrets come from OpenBao via AppRole. A deploy key must not be stored in Git or expanded into logs."],"decisions":[{"decision":"Use OpenTofu for guest shells and optional DNS; keep workloads in Git/CI","rejected":"Hand-create Proxmox guests or manage workloads in the same Terraform state","why":"Shells need reviewed state and replace protection. Workloads change far more often and already have bootstrap/ensure/check contracts in Git."},{"decision":"Run an explicit create/replace guard on the rendered plan","rejected":"Rely on plan review and hope a replace diff is noticed","why":"A plan line saying a guest must be replaced is easy to skip. The guard turns it into a non-zero exit with an explicit override variable or allowlisted key."},{"decision":"Idempotent import of live guests before plan","rejected":"Recreate guests from scratch or manage state by hand","why":"Adopting the real guests is safer and reproducible; creates only remain for intentional greenfield keys."},{"decision":"Manual apply and per-domain deploy/verify jobs","rejected":"Auto-apply every merge","why":"Validation and planning can be continuous, while durable shell changes and customer-facing workloads keep a human checkpoint."}],"audit":"[SANITIZED]","source_path":"cases/lab-change-gate","artifacts":[{"label":"CI plan/apply separation with the replacement guard","lang":"yaml","path":"artifacts/plan-pipeline.yml","code":"fmt:\n  stage: validate\n  script:\n    - tofu fmt -check -recursive -diff\n\nvalidate:\n  stage: validate\n  needs: [\"fmt\"]\n  script:\n    - tofu validate\n\nplan:\n  stage: plan\n  needs: [\"validate\"]\n  script:\n    # Idempotent: adopt declared QEMU/LXC guests already live in Proxmox.\n    - chmod +x scripts/import-lab-vm.sh scripts/import-lab-lxc.sh scripts/check-agent-replace.sh\n    - scripts/import-lab-vm.sh\n    - scripts/import-lab-lxc.sh\n    - tofu plan -input=false -out=plan.cache\n    - tofu show -no-color plan.cache | tee plan.txt\n    - bash scripts/check-agent-replace.sh plan.txt\n  artifacts:\n    paths:\n      - plan.cache\n      - plan.txt\n      - environments/lab/.terraform.lock.hcl\n    expire_in: 1 week\n  rules:\n    - if: $CI_COMMIT_BRANCH\n\napply:\n  stage: apply\n  script:\n    - tofu apply -input=false -auto-approve plan.cache\n  dependencies:\n    - plan\n  rules:\n    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH\n      when: manual\n  resource_group: tofu/lab\n\n# Workload deploy/verify jobs are separate manual jobs. Guests come from Tofu;\n# workloads come from Git + CI and are not part of the Tofu state."},{"label":"Managed-guest create, destroy and replace guard","lang":"bash","path":"artifacts/replace-gate.sh","code":"#!/usr/bin/env sh\n# Fail the plan when managed LXC/VM guests would be created, destroyed or\n# replaced unless that operation is explicitly allowed.\nset -eu\n\nPLAN_TXT=\"${1:?usage: $0 plan.txt}\"\nALLOW_REPLACE=\"${TF_ALLOW_AGENT_REPLACE:-false}\"\nALLOW_CREATE=\"${TF_ALLOW_AGENT_CREATE:-false}\"\nALLOW_KEYS_FILE=\"${ROOT}/scripts/allow-agent-create.keys\"\n\nPATTERN_LXC_DR='module\\.agent_lxc\\[\"[^\"]*\"\\]\\.proxmox_virtual_environment_container\\.this (must be replaced|will be destroyed)'\nPATTERN_VM_DR='module\\.platform_vm\\[\"[^\"]*\"\\]\\.proxmox_virtual_environment_vm\\.this (must be replaced|will be destroyed)'\nPATTERN_LXC_CR='module\\.agent_lxc\\[\"[^\"]*\"\\]\\.proxmox_virtual_environment_container\\.this will be created'\nPATTERN_VM_CR='module\\.platform_vm\\[\"[^\"]*\"\\]\\.proxmox_virtual_environment_vm\\.this will be created'\n\nhits_dr=0\nhits_cr=0\ngrep -Eq \"$PATTERN_LXC_DR|$PATTERN_VM_DR\" \"$PLAN_TXT\" \u0026\u0026 hits_dr=1 || true\ngrep -Eq \"$PATTERN_LXC_CR|$PATTERN_VM_CR\" \"$PLAN_TXT\" \u0026\u0026 hits_cr=1 || true\n\nif [ \"$hits_dr\" -eq 0 ] \u0026\u0026 [ \"$hits_cr\" -eq 0 ]; then\n  echo \"OK: no managed LXC/VM create/destroy/replace detected.\"\n  exit 0\nfi\n\nrc=0\nif [ \"$hits_dr\" -eq 1 ]; then\n  echo \"BLOCKED: plan would DESTROY or REPLACE managed guest(s).\"\n  if [ \"$ALLOW_REPLACE\" = \"true\" ] || [ \"$ALLOW_REPLACE\" = \"1\" ]; then\n    echo \"TF_ALLOW_AGENT_REPLACE=${ALLOW_REPLACE} — continuing.\"\n  else\n    rc=1\n  fi\nfi\n\nif [ \"$hits_cr\" -eq 1 ]; then\n  echo \"BLOCKED: plan would CREATE managed guest(s).\"\n  echo \"Live VMIDs must be imported first, or the greenfield key allowlisted.\"\n  create_ok=0\n  if [ \"$ALLOW_CREATE\" = \"true\" ] || [ \"$ALLOW_CREATE\" = \"1\" ]; then\n    create_ok=1\n  elif [ -f \"$ALLOW_KEYS_FILE\" ]; then\n    pending=\"$(grep -Eo 'module\\.(agent_lxc|platform_vm)\\[\"[^\"]+\"\\]' \"$PLAN_TXT\" \\\n      | sed -E 's/.*\\[\"([^\"]+)\"\\].*/\\1/' | sort -u || true)\"\n    blocked=\"\"\n    for key in $pending; do\n      grep -qx \"$key\" \"$ALLOW_KEYS_FILE\" || blocked=\"${blocked} ${key}\"\n    done\n    [ -z \"$blocked\" ] \u0026\u0026 [ -n \"$pending\" ] \u0026\u0026 create_ok=1\n  fi\n  [ \"$create_ok\" -eq 1 ] || rc=1\nfi\n\nexit \"$rc\""}],"runbook":[{"label":"Run the local plan path and replacement gate","lang":"bash","code":"cd environments/lab\ntofu validate\ntofu plan -out=plan.cache\ntofu show -no-color plan.cache | tee plan.txt\nsh ../../scripts/check-agent-replace.sh plan.txt"}],"schematic":{"title":"The plan gate sits between intent and durable Proxmox changes","afterCaption":"OpenTofu imports live guests, plan fails on unguarded create/replace, apply is manual and workloads stay in Git/CI. Docs give context; they do not grant write authority.","beforeCaption":"A hand-created guest or an unnoticed replace line breaks inventory, disks and DNS before any review gate sees it.","zones":[{"id":"author","label":"OPERATOR / AGENT BOUNDARY","x":18,"y":22,"w":238,"h":424,"tone":"edge"},{"id":"ci","label":"GITLAB CI · PLAN GATE","x":274,"y":22,"w":372,"h":424,"tone":"control"},{"id":"runtime","label":"PROXMOX + WORKLOADS","x":664,"y":22,"w":300,"h":424,"tone":"trust"}],"nodes":[{"id":"change","label":"Change / merge request","sub":"inventory + shell diff","zone":"author","x":40,"y":54,"w":194,"h":68,"status":"ok","role":"Declares a guest shell, DNS record or platform change.","failure":"Durable changes start from a hand-run command or an uncommitted local diff.","control":"All guest shells and optional DNS records originate in the OpenTofu root module.","signal":"MR, commit, tofu plan and CI pipeline record."},{"id":"docs","label":"LAB-MAP + runbooks","sub":"agent-readable context","zone":"author","x":40,"y":184,"w":194,"h":68,"status":"ok","role":"Gives humans and agents the same service inventory, integration map and procedures.","failure":"An agent invents hosts/ports or assumes it can mutate anything after reading a map.","control":"Read-only context; write authority stays with reviewed MR/CI and allowlists.","signal":"Canonical lab map, platform knowledge and RAG task playbook."},{"id":"validate","label":"fmt + validate","sub":"OpenTofu validation","zone":"ci","x":296,"y":44,"w":328,"h":58,"status":"ok","role":"First-stage formatting and module validation.","failure":"A malformed or unformatted module reaches planning.","control":"fmt check then validate, with plan depending on the result.","signal":"CI job logs and artifacts."},{"id":"import","label":"Import live guests","sub":"idempotent adoption","zone":"ci","x":296,"y":122,"w":328,"h":64,"status":"warn","role":"Adopts declared QEMU/LXC guests already live in Proxmox before plan.","failure":"An existing guest is recreated or manually edited instead of adopted into state.","control":"Import scripts run on the plan path; greenfield creates need an explicit allowlist.","signal":"Import script logs and plan artifact."},{"id":"guard","label":"Create / replace guard","sub":"allow-agent keys + override","zone":"ci","x":296,"y":200,"w":328,"h":68,"status":"warn","role":"Fails the plan if a managed guest would be created, destroyed or replaced without explicit authorization.","failure":"Review misses a replace line and the apply wipes disks or workloads.","control":"check-agent-replace.sh; TF_ALLOW_AGENT_REPLACE / TF_ALLOW_AGENT_CREATE or reviewed key allowlist.","signal":"Non-zero plan exit, guard message and `plan.txt` artifact."},{"id":"apply","label":"Manual apply","sub":"default branch only","zone":"ci","x":296,"y":316,"w":328,"h":66,"status":"warn","role":"Applies the saved plan cache after a passing gate.","failure":"Every merge auto-applies durable infrastructure changes.","control":"Manual rule on default branch; resource group serializes applies.","signal":"Manual GitLab job with user/runner identity and plan cache."},{"id":"shells","label":"Guest shells + DNS","sub":"OpenTofu-owned state","zone":"runtime","x":684,"y":54,"w":260,"h":68,"status":"ok","role":"20 agent LXCs and 8 platform VMs plus optional Technitium A records.","failure":"Guest disks, network or DNS drift from the declared inventory.","control":"OpenTofu modules own shells; DNS records gated by manage_dns_records.","signal":"Proxmox guest state, Technitium records, plan/apply artifacts."},{"id":"workloads","label":"Git/CI workloads","sub":"deploy + verify jobs","zone":"runtime","x":684,"y":164,"w":260,"h":68,"status":"ok","role":"Apps and bootstrap/ensure/check contracts inside the adopted guest.","failure":"A workload is put into Tofu state or a replace wipes it with no redeploy path.","control":"Workload deploy/verify jobs from Git; after intentional replace, redeploy from Git.","signal":"Per-domain deploy/verify jobs and host health checks."},{"id":"evidence","label":"Pipeline evidence","sub":"plan · guard · manual job","zone":"runtime","x":684,"y":280,"w":260,"h":72,"status":"ok","role":"Makes the change outcome reviewable after the fact.","failure":"Operators know a change happened but cannot tell whether it was an apply, deploy or DNS record.","control":"Saved plan, guard output, CI job identity and explicit deploy/verify logs.","signal":"plan.txt, guard exit, CI job trace and host/service verification."}],"edges":[{"source":"change","target":"validate","label":"MR pipeline","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"docs","target":"change","label":"context (read-only)","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"validate","target":"import","label":"adopt live guests","kind":"control","states":{"before":"off","after":"ok"}},{"source":"import","target":"guard","label":"plan.txt","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"guard","target":"apply","label":"PASS → manual job","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"apply","target":"shells","label":"manual apply","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"shells","target":"workloads","label":"deploy from Git","kind":"control","states":{"before":"off","after":"ok"}},{"source":"workloads","target":"evidence","label":"verify + logs","kind":"telemetry","states":{"before":"off","after":"ok"}},{"source":"guard","target":"evidence","label":"decision + plan","kind":"telemetry","states":{"before":"off","after":"ok"}}]},"simulator":{"engine":"policy","resultTitle":"Change gate","allowedLabel":"PASS","deniedLabel":"BLOCKED","executeLabel":"Evaluate plan","title":"Test a change scenario against the plan gate","description":"Pick the change state and the gate you are probing. PASS means this scenario is allowed through that gate; BLOCKED means the plan guard stops it.","subjectLabel":"Change scenario","resourceLabel":"Pipeline stage","actionLabel":"Gate being tested","payloadLabel":"Plan excerpt / intent","payloadPreviewLabel":"PLAN INTENT · MODELED","payloadNote":"Modeled plan intent only. No real hostnames, states or credentials are present.","samplePayload":"tofu plan\nmanaged-guest diff: none\n# lifecycle: import → plan → guard → manual apply","initial":{"subject":"safe_change","resource":"plan","action":"plan_noop","payload":"tofu plan\nmanaged-guest diff: none\n# lifecycle: import → plan → guard → manual apply"},"failure":{"subject":"default_plan","resource":"plan","action":"plan_replace","payload":"tofu plan\nmodule.agent_lxc[\"edge-cache\"].this must be replaced\nTF_ALLOW_AGENT_REPLACE: unset"},"subjects":[{"id":"safe_change","label":"Existing guests · no create/replace","detail":"Inventory and DNS align; no managed guest diff","grants":["plan_noop","apply_shells","deploy_workload","manage_dns"],"blastRadius":"No shell create/replace. A manual apply may still update configuration or optional DNS; workloads are deployed from Git.","denyReasons":{"plan_create":"This scenario has no managed guest creation; a create-diff result would mean the plan has drifted.","plan_replace":"This scenario has no replace; a replace-diff result would mean the plan has drifted."}},{"id":"new_guard","label":"New guest · create explicitly allowed","detail":"TF_ALLOW_AGENT_CREATE=true or the key is in allow-agent-create.keys","grants":["plan_create","apply_shells","deploy_workload"],"blastRadius":"The plan may create the declared guest; apply remains manual and its workload still needs the deploy/verify path.","denyReasons":{"plan_replace":"An allowed create does not authorize replacing an existing guest."}},{"id":"replace_guard","label":"Replace guest · explicit override set","detail":"TF_ALLOW_AGENT_REPLACE=true","grants":["plan_replace","apply_shells","deploy_workload"],"blastRadius":"The plan may destroy/recreate a managed guest. Disks on those VMIDs are at risk and workloads must be redeployed after the manual apply.","denyReasons":{"plan_create":"This scenario is about an existing guest replacement, not a greenfield create."}},{"id":"default_plan","label":"Create or replace · no explicit allow","detail":"Plan diff contains a managed guest create/destroy/replace and the guard variables are unset","grants":[],"blastRadius":"Plan exits non-zero. No apply, no shell/DNS change, no workload deploy.","denyReasons":{"plan_create":"Plan blocks the create unless the key is allowlisted or TF_ALLOW_AGENT_CREATE=true. Import live VMIDs first where possible.","plan_replace":"Plan blocks a managed-guest replace unless TF_ALLOW_AGENT_REPLACE=true. This is the guard against silent disk loss."}},{"id":"workload_only","label":"Workload-only change","detail":"No shell/DNS diff; workload lives in Git/CI","grants":["plan_noop","deploy_workload"],"blastRadius":"OpenTofu state is unchanged. The Git/CI deploy and verify path updates the workload inside the existing guest.","denyReasons":{"manage_dns":"No DNS change is part of this scenario."}}],"resources":[{"id":"plan","label":"OpenTofu plan","detail":"import → plan → guard"},{"id":"apply","label":"Manual apply","detail":"default-branch manual job"},{"id":"deploy","label":"Workload deploy","detail":"Git/CI contract inside existing guest"},{"id":"dns","label":"Technitium DNS","detail":"Optional A records in the same plan"}],"actions":[{"id":"plan_noop","label":"Plan finds no managed-guest diff","resource":"plan","required":"no create/destroy/replace","risk":"low","allowReason":"No managed LXC/VM create/destroy/replace detected; the plan can finish and wait for manual apply.","denyReason":"This scenario is not a no-op plan; probe the create or replace gate instead."},{"id":"plan_create","label":"Plan would create a managed guest","resource":"plan","required":"TF_ALLOW_AGENT_CREATE=true or allowlisted key","risk":"high","allowReason":"Create is explicitly allowed by the per-key allowlist or the one-shot CI variable.","denyReason":"Plan blocks a managed-guest create unless the key is allowlisted or TF_ALLOW_AGENT_CREATE=true. Import live VMIDs first where possible."},{"id":"plan_replace","label":"Plan would replace a managed guest","resource":"plan","required":"TF_ALLOW_AGENT_REPLACE=true","risk":"critical","allowReason":"Replace is explicitly allowed by TF_ALLOW_AGENT_REPLACE=true.","denyReason":"Plan fails on a managed-guest destroy/replace unless TF_ALLOW_AGENT_REPLACE=true. The guard exists to prevent silent disk loss."},{"id":"apply_shells","label":"Apply shell and DNS changes","resource":"apply","required":"passing plan gate + manual default-branch job","risk":"high","allowReason":"Apply is a manual job on the default branch, after a passing plan/guard and review.","denyReason":"This scenario has no passing plan gate for apply."},{"id":"deploy_workload","label":"Deploy workload inside an existing guest","resource":"deploy","required":"Git/CI workload contract","risk":"medium","allowReason":"Workloads are owned by Git/CI bootstrap/ensure/check inside an existing guest shell.","denyReason":"This scenario did not pass the shell plan gate or has no workload contract."},{"id":"manage_dns","label":"Manage Technitium A records","resource":"dns","required":"manage_dns_records=true + passing plan gate","risk":"medium","allowReason":"DNS A records are managed through the same plan/apply gate when DNS management is enabled.","denyReason":"DNS management is not enabled or the plan gate did not pass."}],"defaultDenyReason":"This change scenario did not pass the selected gate.","evidenceLabel":"Evidence in the source","evidence":"infra/tbglab · .gitlab-ci.yml plan/apply plus check-agent-replace.sh · 416 pipelines with latest state manual; no unit-test files by path."},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

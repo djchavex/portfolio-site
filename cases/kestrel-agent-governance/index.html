@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delegated SSO vs. dedicated agent-ap-reconcile identity and revocation · Tiago Chaves</title>
+  <meta name="description" content="Delegated SSO vs. dedicated agent-ap-reconcile identity and revocation — Two agent deployments, one identity question: delegate to the signed-in user when a person is present, give unattended work its own named identity when nobody is. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="kestrel-agent-governance">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 03</a><span aria-hidden="true">/</span>
+        <span aria-current="page">kestrel-agent-governance</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 11 · T03 Internal Tooling &amp; Agent Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Delegated SSO vs. dedicated agent-ap-reconcile identity and revocation</h1>
+      <p class="case-subtitle">Two agent deployments, one identity question: delegate to the signed-in user when a person is present, give unattended work its own named identity when nobody is.</p>
+      <p class="case-kicker">Shared service accounts can run the jobs, but they cannot tell an auditor which task acted, and disabling the finance account also stops payroll.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>kestrel-agent-governance</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T03 · Internal Tooling &amp; Agent Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>Identity governance</li><li>OIDC/SSO</li><li>least privilege</li><li>agent identity</li><li>revocation</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">2</span>
+  <span class="case-metric-label">Deployments reviewed</span>
+  <span class="case-metric-note">interactive sales assistant and unattended nightly job</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">85</span>
+  <span class="case-metric-label">Sales reps</span>
+  <span class="case-metric-note">signed in through SSO, each limited to their territory</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">15 min</span>
+  <span class="case-metric-label">Revocation window</span>
+  <span class="case-metric-note">stop the reconciliation agent alone</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> Sales assistant delegated; nightly reconciliation gets agent-ap-reconcile</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>Two teams wanted agents in production in the same week. Sales wanted an assistant that drafts follow-up emails from CRM; the rep still reviews and sends. Finance wanted a 1:00 a.m. job that marks matched vendor payments as reconciled and opens exception tickets. Both teams already had a service account that could run the tasks, which made the account look like a solution.</p><p>The deciding question is whether a person is signed in and waiting. For sales, delegated access follows the rep&#x27;s SSO and CRM scopes: the assistant reads what that rep can read and every access is attributable. For the nightly job, nobody is present. A shared finance account cannot tell an auditor which job marked an invoice, and disabling it would also stop payroll, expense sync and reporting. I recommended a first-class agent identity with narrow scopes, a named accountable owner, its own logs, and a tested revocation path.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>An interactive assistant still needs a person&#x27;s authority. Delegation is only appropriate when the user is present and the task doesn&#x27;t exceed their access.</li><li>Unattended work needs its own name, owner, scopes, audit trail and a kill switch that does not take down unrelated jobs.</li><li>Configuration maintainers are not automatically accountable owners. Scope approval and periodic review need a named business owner.</li></ul>
+            <p class="constraint-foot">Shared accounts rejected on traceability and blast radius; named owner and 15-minute revocation path.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>Sales rep signed in</strong> — A person waits for a follow-up draft and still sends the email.</li><li><strong>01:00 reconciliation</strong> — Reads bank file and AP ledger, marks matched invoices, opens exception tickets.</li><li><strong>Operating constraints</strong> — Unrelated finance jobs share the same service account today.</li><li><strong>Delegated access</strong> — Best fit for interactive work with a present user and bounded task scope.</li><li><strong>Shared service account</strong> — Easy default proposed by both teams.</li><li><strong>First-class agent identity</strong> — Own identity in the IdP with own role, named owner, scopes, audit and lifecycle.</li><li><strong>Scopes and ownership</strong> — Names who approves access, what the agent may touch and how often it is reviewed.</li><li><strong>Audit trail</strong> — Lets compliance and an external auditor attribute each draft or reconciliation.</li><li><strong>Revocation path</strong> — Documented, tested stop path for unattended agents.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Access boundary simulator</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="policy">
+          <div class="app-loading" role="status">Loading access boundary simulator…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Delegated access for the sales assistant</th>
+  <td>svc-sales-assistant with read access to every CRM account</td>
+  <td>A signed-in rep gives attribution, territory limits and same-day access changes through existing SSO and CRM groups. The shared account can read every account and erases the rep from the audit trail.</td>
+</tr><tr>
+  <th scope="row">First-class identity agent-ap-reconcile for the nightly job</th>
+  <td>Share svc-finance-automation with payroll, expense sync and reporting</td>
+  <td>Delegation has no user to borrow. A dedicated identity gives logs, narrow scopes and a kill switch that stops only this job inside the 15-minute window.</td>
+</tr><tr>
+  <th scope="row">Name an accountable business owner and a quarterly scope review</th>
+  <td>Leave ownership with whoever maintains the config</td>
+  <td>The AP manager owns the process and approves access. The maintainer keeps the service running but does not decide what the agent may touch.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · markdown</span>
+      <h3>Five criteria for comparing agent identity models</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>Governance_Criteria_Matrix.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Five criteria for comparing agent identity models">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1"><span class="tok-table">| Criterion | Question to ask | Delegated access | Shared service account | First-class agent identity |
+</span><span class="tok-table">| :-- | :-- | :-- | :-- | :-- |
+</span><span class="tok-table">| Least privilege | Can the agent&#x27;s access be limited to exactly what this task needs? | Limited by the user&#x27;s own access, which may be broader than the task needs | Usually broad, because the account must cover every job that shares it | Scopes can be set for this one agent and task |
+</span><span class="tok-table">| Traceability | Can an auditor tell who or what performed each action? | Actions are logged under the user, often with the app or agent noted | Actions from every job appear under one account | Actions are logged under the agent&#x27;s own identity |
+</span><span class="tok-table">| Revocation speed | Can you stop this agent quickly without stopping anything else? | Removing or changing the user&#x27;s access stops it for that user | Disabling the account stops every job that shares it | Disable the agent&#x27;s identity or revoke its credentials, and only that agent stops |
+</span><span class="tok-table">| Operational effort | What does the team have to set up and maintain? | Low: reuses the user&#x27;s existing sign-in and access | Low at first; credential rotation and cleanup get harder as more jobs share it | Medium: create, own, and review one identity per agent |
+</span><span class="tok-table">| Fit with existing identity tools | Does it work with the identity provider, logs, and access reviews you already run? | Uses existing sign-in, groups, and reviews | Often sits outside regular access reviews | Can be managed like other workforce identities, if the identity provider supports non-human identities |</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · markdown</span>
+      <h3>The nightly reconciliation recommendation</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>RECOMMENDATIONS.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy The nightly reconciliation recommendation">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2">I recommend a first-class agent identity, <span class="tok-string">`agent-ap-reconcile`</span>, instead of <span class="tok-string">`svc-finance-automation`</span>. Nobody is signed in at 1:00 a.m., so delegated access does not apply, and the shared account cannot meet Kestrel&#x27;s audit or revocation rules. The owner is the AP manager, the accounts payable manager: she approves the agent&#x27;s access, reviews it every quarter, and remains accountable for the reconciliation process. The platform maintainer maintains configuration; he is not the owner. Scopes match the four tasks in the brief: read the bank payment file, read the accounts payable ledger, mark matched invoices as reconciled (the only ERP write), and open exception tickets in the finance queue. The identity cannot approve, create, or send payments. Every action is logged under <span class="tok-string">`agent-ap-reconcile`</span> with the time and the invoice or ticket ID, so an external auditor can trace each mark to that identity. To revoke access, security operations or the AP manager disables the identity in the identity provider and revokes its credentials. That stops only this agent, inside the 15-minute window, and leaves payroll export, expense sync, and report generation running.</code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Read the must-have controls before choosing a model</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Read the must-have controls before choosing a model">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">grep</span> -n <span class="tok-string">&quot;Named owner\|Narrow scopes\|Audit logging\|Revocation path&quot;</span> \
+  Governance_Criteria_Matrix.md</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/kestrel-agent-governance/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../mossgate-claims-agent/"><span class="mini-label">← Previous</span><strong>Conditional release gate for claims-agent after secret, SQL, path, and scope fixes</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../trailhead-release-evals/"><span class="mini-label">Next →</span><strong>Per-category policy_safety gate blocking a 0.95 candidate prompt</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"kestrel-agent-governance","title":"Delegated SSO vs. dedicated agent-ap-reconcile identity and revocation","subtitle":"Two agent deployments, one identity question: delegate to the signed-in user when a person is present, give unattended work its own named identity when nobody is.","kicker":"Shared service accounts can run the jobs, but they cannot tell an auditor which task acted, and disabling the finance account also stops payroll.","track":3,"tracks":[1,3],"stack":["Identity governance","OIDC/SSO","least privilege","agent identity","revocation"],"capabilities":["access","platform","evals"],"outcome":"Sales assistant delegated; nightly reconciliation gets agent-ap-reconcile","outcomeDetail":"Shared accounts rejected on traceability and blast radius; named owner and 15-minute revocation path.","metrics":[{"label":"Deployments reviewed","value":"2","note":"interactive sales assistant and unattended nightly job"},{"label":"Sales reps","value":"85","note":"signed in through SSO, each limited to their territory"},{"label":"Revocation window","value":"15 min","note":"stop the reconciliation agent alone"}],"context":["Two teams wanted agents in production in the same week. Sales wanted an assistant that drafts follow-up emails from CRM; the rep still reviews and sends. Finance wanted a 1:00 a.m. job that marks matched vendor payments as reconciled and opens exception tickets. Both teams already had a service account that could run the tasks, which made the account look like a solution.","The deciding question is whether a person is signed in and waiting. For sales, delegated access follows the rep's SSO and CRM scopes: the assistant reads what that rep can read and every access is attributable. For the nightly job, nobody is present. A shared finance account cannot tell an auditor which job marked an invoice, and disabling it would also stop payroll, expense sync and reporting. I recommended a first-class agent identity with narrow scopes, a named accountable owner, its own logs, and a tested revocation path."],"constraints":["An interactive assistant still needs a person's authority. Delegation is only appropriate when the user is present and the task doesn't exceed their access.","Unattended work needs its own name, owner, scopes, audit trail and a kill switch that does not take down unrelated jobs.","Configuration maintainers are not automatically accountable owners. Scope approval and periodic review need a named business owner."],"decisions":[{"decision":"Delegated access for the sales assistant","rejected":"svc-sales-assistant with read access to every CRM account","why":"A signed-in rep gives attribution, territory limits and same-day access changes through existing SSO and CRM groups. The shared account can read every account and erases the rep from the audit trail."},{"decision":"First-class identity agent-ap-reconcile for the nightly job","rejected":"Share svc-finance-automation with payroll, expense sync and reporting","why":"Delegation has no user to borrow. A dedicated identity gives logs, narrow scopes and a kill switch that stops only this job inside the 15-minute window."},{"decision":"Name an accountable business owner and a quarterly scope review","rejected":"Leave ownership with whoever maintains the config","why":"The AP manager owns the process and approves access. The maintainer keeps the service running but does not decide what the agent may touch."}],"audit":"[SANITIZED]","source_path":"cases/kestrel-agent-governance","artifacts":[{"label":"Five criteria for comparing agent identity models","lang":"markdown","path":"Governance_Criteria_Matrix.md","code":"| Criterion | Question to ask | Delegated access | Shared service account | First-class agent identity |\n| :-- | :-- | :-- | :-- | :-- |\n| Least privilege | Can the agent's access be limited to exactly what this task needs? | Limited by the user's own access, which may be broader than the task needs | Usually broad, because the account must cover every job that shares it | Scopes can be set for this one agent and task |\n| Traceability | Can an auditor tell who or what performed each action? | Actions are logged under the user, often with the app or agent noted | Actions from every job appear under one account | Actions are logged under the agent's own identity |\n| Revocation speed | Can you stop this agent quickly without stopping anything else? | Removing or changing the user's access stops it for that user | Disabling the account stops every job that shares it | Disable the agent's identity or revoke its credentials, and only that agent stops |\n| Operational effort | What does the team have to set up and maintain? | Low: reuses the user's existing sign-in and access | Low at first; credential rotation and cleanup get harder as more jobs share it | Medium: create, own, and review one identity per agent |\n| Fit with existing identity tools | Does it work with the identity provider, logs, and access reviews you already run? | Uses existing sign-in, groups, and reviews | Often sits outside regular access reviews | Can be managed like other workforce identities, if the identity provider supports non-human identities |"},{"label":"The nightly reconciliation recommendation","lang":"markdown","path":"RECOMMENDATIONS.md","code":"I recommend a first-class agent identity, `agent-ap-reconcile`, instead of `svc-finance-automation`. Nobody is signed in at 1:00 a.m., so delegated access does not apply, and the shared account cannot meet Kestrel's audit or revocation rules. The owner is the AP manager, the accounts payable manager: she approves the agent's access, reviews it every quarter, and remains accountable for the reconciliation process. The platform maintainer maintains configuration; he is not the owner. Scopes match the four tasks in the brief: read the bank payment file, read the accounts payable ledger, mark matched invoices as reconciled (the only ERP write), and open exception tickets in the finance queue. The identity cannot approve, create, or send payments. Every action is logged under `agent-ap-reconcile` with the time and the invoice or ticket ID, so an external auditor can trace each mark to that identity. To revoke access, security operations or the AP manager disables the identity in the identity provider and revokes its credentials. That stops only this agent, inside the 15-minute window, and leaves payroll export, expense sync, and report generation running."}],"runbook":[{"label":"Read the must-have controls before choosing a model","lang":"bash","code":"grep -n \"Named owner\\|Narrow scopes\\|Audit logging\\|Revocation path\" \\\n  Governance_Criteria_Matrix.md"}],"schematic":{"title":"Identity model selection by user presence","afterCaption":"Sales follows the rep's SSO and CRM scopes. The 01:00 reconciliation job gets agent-ap-reconcile, a named owner, narrow scopes and its own kill switch.","beforeCaption":"Shared service accounts look convenient until audit cannot separate jobs and revoking the account stops payroll along with the agent.","zones":[{"id":"users","label":"HUMAN / TASK BOUNDARY","x":18,"y":22,"w":268,"h":422,"tone":"edge"},{"id":"models","label":"IDENTITY MODEL","x":306,"y":22,"w":330,"h":422,"tone":"control"},{"id":"controls","label":"CONTROLS + EVIDENCE","x":656,"y":22,"w":308,"h":422,"tone":"trust"}],"nodes":[{"id":"signedin","label":"Sales rep signed in","sub":"85 reps · SSO · territory scope","zone":"users","x":40,"y":50,"w":216,"h":82,"status":"ok","role":"A person waits for a follow-up draft and still sends the email.","failure":"Treating an interactive assistant like an unattended bot.","control":"Delegated access: use the rep's token; rep reviews and sends.","signal":"CRM reads logged under the rep, with the assistant noted."},{"id":"night","label":"01:00 reconciliation","sub":"no user present","zone":"users","x":40,"y":154,"w":216,"h":82,"status":"warn","role":"Reads bank file and AP ledger, marks matched invoices, opens exception tickets.","failure":"Borrowing a shared finance account to do work nobody is signed in for.","control":"First-class agent identity with four narrow scopes; no payment approval.","signal":"Logs under agent-ap-reconcile with time and invoice/ticket ID."},{"id":"test","label":"Operating constraints","sub":"payroll still has to run","zone":"users","x":40,"y":268,"w":216,"h":82,"status":"ok","role":"Unrelated finance jobs share the same service account today.","failure":"A kill switch that stops payroll export, expense sync and reporting along with the agent.","control":"Isolated identity; 15-minute revocation target; documented owner.","signal":"Disable action affects only this agent."},{"id":"delegated","label":"Delegated access","sub":"token follows the signed-in user","zone":"models","x":328,"y":50,"w":286,"h":82,"status":"ok","role":"Best fit for interactive work with a present user and bounded task scope.","failure":"Inherited CRM access may be broader than drafting; a human still reviews.","control":"Quarterly reviews cover rep grants; no separate bot ACL.","signal":"Rep identity in audit; leaver access ends with SSO."},{"id":"shared","label":"Shared service account","sub":"one account · many jobs · shared vault","zone":"models","x":328,"y":156,"w":286,"h":82,"status":"danger","role":"Easy default proposed by both teams.","failure":"Audit sees one name for four finance jobs; disabling it stops payroll; sales can read every CRM account.","control":"Rejected on traceability, blast radius and kill-switch isolation.","signal":"No job or rep attribution; shared credential risk."},{"id":"firstclass","label":"First-class agent identity","sub":"agent-ap-reconcile","zone":"models","x":328,"y":266,"w":286,"h":82,"status":"ok","role":"Own identity in the IdP with own role, named owner, scopes, audit and lifecycle.","failure":"Ownership assigned to a config maintainer instead of the business process owner.","control":"AP manager owns scopes and quarterly review; SOC or owner disables identity and credentials.","signal":"Action log under agent identity; tested revocation."},{"id":"policy","label":"Scopes and ownership","sub":"named owner · narrow scopes · review","zone":"controls","x":680,"y":50,"w":258,"h":82,"status":"ok","role":"Names who approves access, what the agent may touch and how often it is reviewed.","failure":"A broad shared account looks least effort and is never reviewed.","control":"Owner accountable; only four task scopes; write limited to matched invoices.","signal":"Scope list, owner approval, quarterly access review."},{"id":"audit","label":"Audit trail","sub":"who or what acted · when · on what","zone":"controls","x":680,"y":154,"w":258,"h":82,"status":"ok","role":"Lets compliance and an external auditor attribute each draft or reconciliation.","failure":"Shared account makes the audit trail useless for attribution.","control":"Delegated logs carry rep; agent logs carry agent identity and record ID.","signal":"Rep → draft; agent-ap-reconcile → invoice/ticket."},{"id":"revoke","label":"Revocation path","sub":"disable only this agent","zone":"controls","x":680,"y":266,"w":258,"h":82,"status":"ok","role":"Documented, tested stop path for unattended agents.","failure":"Shared account revocation is a payroll outage.","control":"SOC or named owner disables identity and credentials; 15-minute target.","signal":"Payroll, expense sync and reporting keep running."}],"edges":[{"source":"signedin","target":"delegated","label":"person present","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"night","target":"firstclass","label":"nobody signed in","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"night","target":"shared","label":"easy default","kind":"control","states":{"before":"danger","after":"blocked"}},{"source":"delegated","target":"policy","label":"rep scope + review","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"firstclass","target":"policy","label":"four scopes + owner","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"firstclass","target":"audit","label":"own-name logs","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"delegated","target":"audit","label":"rep-attributed reads","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"firstclass","target":"revoke","label":"kill switch isolated","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"test","target":"revoke","label":"payroll must survive","kind":"telemetry","states":{"before":"warn","after":"ok"}}]},"simulator":{"engine":"policy","title":"Identity model and revocation comparison","description":"Select an identity model and a task. Read the blast radius and audit trail before accepting an ALLOW.","subjectLabel":"Identity model","resourceLabel":"Deployment","actionLabel":"Capability","payloadLabel":"Context","samplePayload":"Sales: rep signed in, CRM territory enforced\nFinance: 01:00 scheduled job, no user present","initial":{"subject":"delegated","resource":"sales","action":"sales_draft","payload":"Rep signed in through SSO"},"failure":{"subject":"shared","resource":"sales","action":"sales_read_all","payload":"svc-sales-assistant · no signed-in rep"},"subjects":[{"id":"delegated","label":"Delegated access","detail":"Agent acts with the signed-in rep's token and CRM scopes","grants":["sales_draft"],"blastRadius":"Every CRM read is logged under the rep. Leaver and territory changes follow SSO/CRM groups. Inherited CRM access may be broader than drafting; quarterly reviews cover it."},{"id":"shared","label":"Shared service account","detail":"One non-human account shared by several jobs","grants":["sales_draft","sales_read_all","finance_reconcile"],"allowReasons":{"finance_reconcile":"The shared account can mark invoices, but every job writes under one name and disabling it stops payroll, expense sync and reporting.","sales_draft":"The shared account can draft, but compliance cannot identify which rep requested the draft."},"blastRadius":"Broad shared blast radius. Sales reads can cover every account; an auditor sees one name for four finance jobs; revocation is not isolated."},{"id":"agent","label":"First-class agent identity","detail":"agent-ap-reconcile, named business owner, narrow scopes, own lifecycle","grants":["finance_reconcile","kill_single"],"blastRadius":"Reads the bank file and AP ledger, marks matched invoices and opens exception tickets. Cannot approve, create or send payments. Disabling it stops only this agent."}],"resources":[{"id":"sales","label":"Sales assistant","detail":"Interactive: 85 reps signed in through SSO"},{"id":"finance","label":"Nightly reconciliation","detail":"Unattended 01:00 job; no user present"}],"actions":[{"id":"sales_draft","label":"Read the rep's CRM data and draft an email","resource":"sales","required":"signed-in rep + CRM read","risk":"low","allowReason":"The assistant uses the rep's token. Territory limits apply and the rep reviews and sends the draft.","denyReason":"The selected model does not provide a signed-in rep."},{"id":"sales_read_all","label":"Read every CRM account without a signed-in rep","resource":"sales","required":"territory-limited delegated access","risk":"high","denyReason":"Delegated and first-class agent paths do not provide blanket CRM read access. This is the shared account failure mode."},{"id":"finance_reconcile","label":"Mark matched invoices reconciled and open exception tickets","resource":"finance","required":"first-class agent identity with four narrow scopes","risk":"medium","allowReason":"Own identity with narrow write scope. Logs carry the time and invoice or ticket ID under agent-ap-reconcile.","denyReason":"Delegated access has no signed-in user at 01:00."},{"id":"finance_pay","label":"Approve, create or send a payment","resource":"finance","required":"explicitly out of scope","risk":"critical","denyReason":"The agent may mark matched invoices and open exception tickets. It must not approve, create or send payments."},{"id":"kill_single","label":"Revoke this agent within 15 minutes without stopping payroll","resource":"finance","required":"first-class identity + documented revocation path","risk":"medium","allowReason":"SOC or the accountable business owner disables the agent identity and revokes its credentials. Other jobs keep running.","denyReason":"A shared account's only kill switch stops payroll export, expense sync and reporting too."}],"defaultDenyReason":"The selected identity model cannot grant that capability.","evidenceLabel":"Evidence to demand","evidence":"Delegated: CRM read under the rep. First-class: named owner, four scopes, logs under agent-ap-reconcile, tested disable path."},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

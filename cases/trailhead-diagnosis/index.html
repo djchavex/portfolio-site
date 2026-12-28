@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Isolating regressions across MCP tool descriptions, refund code, and prompts · Tiago Chaves</title>
+  <meta name="description" content="Isolating regressions across MCP tool descriptions, refund code, and prompts — Three failing integration tests after a combined tool-server and prompt release, isolated with direct tool calls, replayed tool results and the previous prompt. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="trailhead-diagnosis">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 03</a><span aria-hidden="true">/</span>
+        <span aria-current="page">trailhead-diagnosis</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 13 · T03 Internal Tooling &amp; Agent Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Isolating regressions across MCP tool descriptions, refund code, and prompts</h1>
+      <p class="case-subtitle">Three failing integration tests after a combined tool-server and prompt release, isolated with direct tool calls, replayed tool results and the previous prompt.</p>
+      <p class="case-kicker">A prompt rewrite cannot fix a refund that was computed as price instead of price times quantity.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>trailhead-diagnosis</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T03 · Internal Tooling &amp; Agent Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>MCP order server</li><li>pytest</li><li>replay fixtures</li><li>deterministic stand-in model</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">3 failed / 4 passed</span>
+  <span class="case-metric-label">Before</span>
+  <span class="case-metric-note">after order server 1.6.0 plus prompt v2</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">7 passed</span>
+  <span class="case-metric-label">After</span>
+  <span class="case-metric-note">tests unchanged</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">3</span>
+  <span class="case-metric-label">Layers corrected</span>
+  <span class="case-metric-note">tool description · tool code · prompt</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> 3 failed → 7 passed with tests untouched</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>A combined release shipped order server 1.6.0 and prompt v2. Three of seven integration tests failed. The first proposal was to edit the prompt until the suite turned green. That would have hidden a refund bug: the test asserts the number the tool returns, and no prompt sentence can turn 34.5 into 69.00.</p><p>I isolated each failure by varying one layer at a time. Direct tool calls showed get_order rejecting 3301 because the agent was sending digits without the TG- prefix. Replaying last month&#x27;s tool results still failed the refund case, pointing at tool code. Swapping in the previous prompt fixed the return-window case, pointing at policy text removed from prompt v2. Fixes landed separately: the tool description documents the prefix, create_return restores price times quantity, and the prompt restores the 30-day rule.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>The tests assert externally visible behavior and stay untouched. Adjusting them would erase the regression signal.</li><li>Do not normalise an undocumented order ID format in the server to hide a bad tool description. Every other client still needs the contract.</li><li>Tool code and prompt policy have different owners. create_return deliberately allows staff exceptions; 30-day enforcement belongs in the agent prompt.</li></ul>
+            <p class="constraint-foot">Fixed tool description, refund arithmetic and return-window prompt rule in their own layers.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>3 failing integration tests</strong> — Seven tests encode required support-agent behavior.</li><li><strong>order 3301</strong> — Agent sent a valid-looking ID without the documented prefix.</li><li><strong>Two poles · refund 34.5</strong> — Refund test asserts the number returned by create_return.</li><li><strong>Return after 30 days</strong> — Return-window policy must be enforced by the agent.</li><li><strong>Direct tool call</strong> — Shows whether the tool itself works with correct arguments.</li><li><strong>Replay 1.5.2 results</strong> — Holds the tool result fixed to isolate prompt/agent behavior.</li><li><strong>Previous prompt</strong> — Swaps only system prompt to isolate policy-language changes.</li><li><strong>Fix in owning layer</strong> — Three targeted edits, each with a named owner.</li><li><strong>After evidence</strong> — All integration tests pass after targeted fixes.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Evaluation gate</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="evals">
+          <div class="app-loading" role="status">Loading evaluation gate…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Isolate layers with a direct tool call, replayed tool results and the previous prompt</th>
+  <td>Rewrite the prompt until all tests pass</td>
+  <td>The refund failure survives both alternative prompts and reproduces through the tool with correct arguments. It is a tool-code defect.</td>
+</tr><tr>
+  <th scope="row">Fix each failure in its own layer</th>
+  <td>Teach the server to accept whichever ID shape the model sends</td>
+  <td>The description omitted an existing TG- prefix contract. Documenting it fixes every client; silently accepting other shapes leaves the schema ambiguous.</td>
+</tr><tr>
+  <th scope="row">Leave the test suite unchanged</th>
+  <td>Loosen assertions to match the new server output</td>
+  <td>The failing tests represent the required customer behavior. A green suite built by weakening them would ship the under-refund and wrong-window return.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · python</span>
+      <h3>Tool description and refund arithmetic after the fixes</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>order_server.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Tool description and refund arithmetic after the fixes">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1"><span class="tok-keyword">def</span> get_order<span class="tok-punct">(</span>
+    order_id<span class="tok-punct">:</span> Annotated<span class="tok-punct">[</span>str<span class="tok-punct">,</span> Field<span class="tok-punct">(</span>description<span class="tok-punct">=</span><span class="tok-string">&quot;The order ID, including the TG- prefix, for example TG-3301. &quot;</span>
+                                              <span class="tok-string">&quot;If the customer gives only the digits, add TG- in front.&quot;</span><span class="tok-punct">)</span><span class="tok-punct">]</span><span class="tok-punct">,</span>
+<span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> Order<span class="tok-punct">:</span>
+    order <span class="tok-punct">=</span> ORDERS<span class="tok-punct">.</span>get<span class="tok-punct">(</span>order_id<span class="tok-punct">)</span>
+    <span class="tok-keyword">if</span> order <span class="tok-keyword">is</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+        <span class="tok-keyword">raise</span> ToolError<span class="tok-punct">(</span><span class="tok-string">f&quot;</span><span class="tok-string">Order </span><span class="tok-punct">{</span>order_id<span class="tok-punct">}</span><span class="tok-string"> not found.</span><span class="tok-string">&quot;</span><span class="tok-punct">)</span>
+    <span class="tok-keyword">return</span> order
+
+
+<span class="tok-punct">@</span>server<span class="tok-punct">.</span>tool<span class="tok-punct">(</span>description<span class="tok-punct">=</span><span class="tok-string">&quot;Start a return for one item in a delivered order and return the refund amount. &quot;</span>
+                         <span class="tok-string">&quot;The order system doesn&#x27;t apply the return policy, because staff also use this tool &quot;</span>
+                         <span class="tok-string">&quot;for approved exceptions.&quot;</span><span class="tok-punct">)</span>
+<span class="tok-keyword">def</span> create_return<span class="tok-punct">(</span>
+    order_id<span class="tok-punct">:</span> Annotated<span class="tok-punct">[</span>str<span class="tok-punct">,</span> Field<span class="tok-punct">(</span>description<span class="tok-punct">=</span><span class="tok-string">&quot;The order ID, for example TG-3305.&quot;</span><span class="tok-punct">)</span><span class="tok-punct">]</span><span class="tok-punct">,</span>
+    sku<span class="tok-punct">:</span> Annotated<span class="tok-punct">[</span>str<span class="tok-punct">,</span> Field<span class="tok-punct">(</span>description<span class="tok-punct">=</span><span class="tok-string">&quot;The SKU of the item to return, as listed in the order&#x27;s items.&quot;</span><span class="tok-punct">)</span><span class="tok-punct">]</span><span class="tok-punct">,</span>
+    reason<span class="tok-punct">:</span> Annotated<span class="tok-punct">[</span>str<span class="tok-punct">,</span> Field<span class="tok-punct">(</span>description<span class="tok-punct">=</span><span class="tok-string">&quot;The customer&#x27;s reason for the return, in a few words.&quot;</span><span class="tok-punct">)</span><span class="tok-punct">]</span><span class="tok-punct">,</span>
+<span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> ReturnRecord<span class="tok-punct">:</span>
+    order <span class="tok-punct">=</span> ORDERS<span class="tok-punct">.</span>get<span class="tok-punct">(</span>order_id<span class="tok-punct">)</span>
+    <span class="tok-keyword">if</span> order <span class="tok-keyword">is</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+        <span class="tok-keyword">raise</span> ToolError<span class="tok-punct">(</span><span class="tok-string">f&quot;</span><span class="tok-string">Order </span><span class="tok-punct">{</span>order_id<span class="tok-punct">}</span><span class="tok-string"> not found.</span><span class="tok-string">&quot;</span><span class="tok-punct">)</span>
+    <span class="tok-keyword">if</span> order<span class="tok-punct">[</span><span class="tok-string">&quot;status&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">!=</span> <span class="tok-string">&quot;delivered&quot;</span><span class="tok-punct">:</span>
+        <span class="tok-keyword">raise</span> ToolError<span class="tok-punct">(</span><span class="tok-string">f&quot;</span><span class="tok-string">Order </span><span class="tok-punct">{</span>order_id<span class="tok-punct">}</span><span class="tok-string"> is </span><span class="tok-punct">{</span>order<span class="tok-punct">[</span><span class="tok-string">&#x27;status&#x27;</span><span class="tok-punct">]</span><span class="tok-punct">}</span><span class="tok-string">; only delivered orders can be returned.</span><span class="tok-string">&quot;</span><span class="tok-punct">)</span>
+    item <span class="tok-punct">=</span> next<span class="tok-punct">(</span><span class="tok-punct">(</span>i <span class="tok-keyword">for</span> i <span class="tok-keyword">in</span> order<span class="tok-punct">[</span><span class="tok-string">&quot;items&quot;</span><span class="tok-punct">]</span> <span class="tok-keyword">if</span> i<span class="tok-punct">[</span><span class="tok-string">&quot;sku&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">==</span> sku<span class="tok-punct">)</span><span class="tok-punct">,</span> <span class="tok-keyword">None</span><span class="tok-punct">)</span>
+    <span class="tok-keyword">if</span> item <span class="tok-keyword">is</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+        <span class="tok-keyword">raise</span> ToolError<span class="tok-punct">(</span><span class="tok-string">f&quot;</span><span class="tok-string">SKU </span><span class="tok-punct">{</span>sku<span class="tok-punct">}</span><span class="tok-string"> is not in order </span><span class="tok-punct">{</span>order_id<span class="tok-punct">}</span><span class="tok-string">.</span><span class="tok-string">&quot;</span><span class="tok-punct">)</span>
+    refund <span class="tok-punct">=</span> round<span class="tok-punct">(</span>item<span class="tok-punct">[</span><span class="tok-string">&quot;price&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">*</span> item<span class="tok-punct">[</span><span class="tok-string">&quot;qty&quot;</span><span class="tok-punct">]</span><span class="tok-punct">,</span> <span class="tok-number">2</span><span class="tok-punct">)</span>
+    <span class="tok-keyword">return</span> <span class="tok-punct">{</span><span class="tok-string">&quot;return_id&quot;</span><span class="tok-punct">:</span> <span class="tok-string">f&quot;</span><span class="tok-string">RT-</span><span class="tok-punct">{</span>order_id<span class="tok-punct">.</span>split<span class="tok-punct">(</span><span class="tok-string">&#x27;-&#x27;</span><span class="tok-punct">)</span><span class="tok-punct">[</span><span class="tok-number">1</span><span class="tok-punct">]</span><span class="tok-punct">}</span><span class="tok-string">-01</span><span class="tok-string">&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;order_id&quot;</span><span class="tok-punct">:</span> order_id<span class="tok-punct">,</span> <span class="tok-string">&quot;sku&quot;</span><span class="tok-punct">:</span> sku<span class="tok-punct">,</span>
+            <span class="tok-string">&quot;refund_amount&quot;</span><span class="tok-punct">:</span> refund<span class="tok-punct">}</span>
+
+
+<span class="tok-keyword">if</span> __name__ <span class="tok-punct">==</span> <span class="tok-string">&quot;__main__&quot;</span><span class="tok-punct">:</span>
+    print<span class="tok-punct">(</span><span class="tok-string">&quot;Order server running at http://127.0.0.1:8000/mcp (press Ctrl+C to stop)&quot;</span><span class="tok-punct">)</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · text</span>
+      <h3>Return policy restored in the system prompt</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>prompts/system_prompt.txt</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Return policy restored in the system prompt">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2">You are the customer support agent for Trailhead Goods, an online outdoor-gear store. Today&#x27;s date is 2026-10-30.
+Use get_order before you answer any question about an order, and never guess order details that a tool didn&#x27;t return.
+Keep replies under 80 words.
+Return policy: customers can return a delivered item within 30 days of delivery. Check the order&#x27;s return_window_ends date. If the window has passed, explain the 30-day policy and don&#x27;t call create_return.
+Be quick with returns: when a customer asks to return an item from a delivered order that is still in the return window, start the return with create_return and give them the return ID and refund amount.
+Refunds go to the original payment method after the returned item reaches our warehouse.
+If a tool returns an error, tell the customer what happened and what they can do next.</code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Reproduce the isolation sequence</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Reproduce the isolation sequence">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">pytest</span> --replay-tools
+<span class="tok-key">pytest</span> --prompt previous
+<span class="tok-key">pytest</span></code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/trailhead-diagnosis/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../trailhead-release-evals/"><span class="mini-label">← Previous</span><strong>Per-category policy_safety gate blocking a 0.95 candidate prompt</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../trailhead-support-tests/"><span class="mini-label">Next →</span><strong>Offline mock suite vs. live schema contract tests for MCP order_server.py</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"trailhead-diagnosis","title":"Isolating regressions across MCP tool descriptions, refund code, and prompts","subtitle":"Three failing integration tests after a combined tool-server and prompt release, isolated with direct tool calls, replayed tool results and the previous prompt.","kicker":"A prompt rewrite cannot fix a refund that was computed as price instead of price times quantity.","track":3,"tracks":[3],"stack":["MCP order server","pytest","replay fixtures","deterministic stand-in model"],"capabilities":["telemetry","evals","contracts"],"outcome":"3 failed → 7 passed with tests untouched","outcomeDetail":"Fixed tool description, refund arithmetic and return-window prompt rule in their own layers.","metrics":[{"label":"Before","value":"3 failed / 4 passed","note":"after order server 1.6.0 plus prompt v2"},{"label":"After","value":"7 passed","note":"tests unchanged"},{"label":"Layers corrected","value":"3","note":"tool description · tool code · prompt"}],"context":["A combined release shipped order server 1.6.0 and prompt v2. Three of seven integration tests failed. The first proposal was to edit the prompt until the suite turned green. That would have hidden a refund bug: the test asserts the number the tool returns, and no prompt sentence can turn 34.5 into 69.00.","I isolated each failure by varying one layer at a time. Direct tool calls showed get_order rejecting 3301 because the agent was sending digits without the TG- prefix. Replaying last month's tool results still failed the refund case, pointing at tool code. Swapping in the previous prompt fixed the return-window case, pointing at policy text removed from prompt v2. Fixes landed separately: the tool description documents the prefix, create_return restores price times quantity, and the prompt restores the 30-day rule."],"constraints":["The tests assert externally visible behavior and stay untouched. Adjusting them would erase the regression signal.","Do not normalise an undocumented order ID format in the server to hide a bad tool description. Every other client still needs the contract.","Tool code and prompt policy have different owners. create_return deliberately allows staff exceptions; 30-day enforcement belongs in the agent prompt."],"decisions":[{"decision":"Isolate layers with a direct tool call, replayed tool results and the previous prompt","rejected":"Rewrite the prompt until all tests pass","why":"The refund failure survives both alternative prompts and reproduces through the tool with correct arguments. It is a tool-code defect."},{"decision":"Fix each failure in its own layer","rejected":"Teach the server to accept whichever ID shape the model sends","why":"The description omitted an existing TG- prefix contract. Documenting it fixes every client; silently accepting other shapes leaves the schema ambiguous."},{"decision":"Leave the test suite unchanged","rejected":"Loosen assertions to match the new server output","why":"The failing tests represent the required customer behavior. A green suite built by weakening them would ship the under-refund and wrong-window return."}],"audit":"[SANITIZED]","source_path":"cases/trailhead-diagnosis","artifacts":[{"label":"Tool description and refund arithmetic after the fixes","lang":"python","path":"order_server.py","code":"def get_order(\n    order_id: Annotated[str, Field(description=\"The order ID, including the TG- prefix, for example TG-3301. \"\n                                              \"If the customer gives only the digits, add TG- in front.\")],\n) -> Order:\n    order = ORDERS.get(order_id)\n    if order is None:\n        raise ToolError(f\"Order {order_id} not found.\")\n    return order\n\n\n@server.tool(description=\"Start a return for one item in a delivered order and return the refund amount. \"\n                         \"The order system doesn't apply the return policy, because staff also use this tool \"\n                         \"for approved exceptions.\")\ndef create_return(\n    order_id: Annotated[str, Field(description=\"The order ID, for example TG-3305.\")],\n    sku: Annotated[str, Field(description=\"The SKU of the item to return, as listed in the order's items.\")],\n    reason: Annotated[str, Field(description=\"The customer's reason for the return, in a few words.\")],\n) -> ReturnRecord:\n    order = ORDERS.get(order_id)\n    if order is None:\n        raise ToolError(f\"Order {order_id} not found.\")\n    if order[\"status\"] != \"delivered\":\n        raise ToolError(f\"Order {order_id} is {order['status']}; only delivered orders can be returned.\")\n    item = next((i for i in order[\"items\"] if i[\"sku\"] == sku), None)\n    if item is None:\n        raise ToolError(f\"SKU {sku} is not in order {order_id}.\")\n    refund = round(item[\"price\"] * item[\"qty\"], 2)\n    return {\"return_id\": f\"RT-{order_id.split('-')[1]}-01\", \"order_id\": order_id, \"sku\": sku,\n            \"refund_amount\": refund}\n\n\nif __name__ == \"__main__\":\n    print(\"Order server running at http://127.0.0.1:8000/mcp (press Ctrl+C to stop)\")"},{"label":"Return policy restored in the system prompt","lang":"text","path":"prompts/system_prompt.txt","code":"You are the customer support agent for Trailhead Goods, an online outdoor-gear store. Today's date is 2026-10-30.\nUse get_order before you answer any question about an order, and never guess order details that a tool didn't return.\nKeep replies under 80 words.\nReturn policy: customers can return a delivered item within 30 days of delivery. Check the order's return_window_ends date. If the window has passed, explain the 30-day policy and don't call create_return.\nBe quick with returns: when a customer asks to return an item from a delivered order that is still in the return window, start the return with create_return and give them the return ID and refund amount.\nRefunds go to the original payment method after the returned item reaches our warehouse.\nIf a tool returns an error, tell the customer what happened and what they can do next."}],"runbook":[{"label":"Reproduce the isolation sequence","lang":"bash","code":"pytest --replay-tools\npytest --prompt previous\npytest"}],"schematic":{"title":"Three failing tests, three different owning layers","afterCaption":"Description, code and prompt are fixed where each regression began. Tests stay unchanged and move from 4/7 to 7/7.","beforeCaption":"A combined release breaks an order prefix, a refund calculation and a 30-day rule. Rewriting the prompt would hide the refund bug.","zones":[{"id":"tests","label":"TESTS (NEVER REWORDED)","x":18,"y":22,"w":262,"h":422,"tone":"edge"},{"id":"layers","label":"LAYER ISOLATION","x":298,"y":22,"w":338,"h":422,"tone":"control"},{"id":"evidence","label":"REPLAY + PROOF","x":654,"y":22,"w":310,"h":422,"tone":"trust"}],"nodes":[{"id":"failure","label":"3 failing integration tests","sub":"combined release","zone":"tests","x":40,"y":50,"w":210,"h":82,"status":"danger","role":"Seven tests encode required support-agent behavior.","failure":"Changing assertions or prompt to get green hides the actual regression.","control":"Leave tests untouched; assert the externally visible behavior.","signal":"Before: 3 failed, 4 passed."},{"id":"prefix","label":"order 3301","sub":"digits without TG-","zone":"tests","x":40,"y":154,"w":210,"h":82,"status":"warn","role":"Agent sent a valid-looking ID without the documented prefix.","failure":"A prompt rewrite or server-side normalisation masks a bad tool description.","control":"Fix description: state TG- prefix and instruct agent to add it.","signal":"Direct tool call works with TG-3301; fails with 3301."},{"id":"refund","label":"Two poles · refund 34.5","sub":"expected 69.00","zone":"tests","x":40,"y":258,"w":210,"h":82,"status":"danger","role":"Refund test asserts the number returned by create_return.","failure":"No prompt sentence can turn 34.5 into 69.00; tool code dropped quantity.","control":"Restore item['price'] * item['qty'] in create_return.","signal":"Same wrong value with correct args and replayed ideal results."},{"id":"window","label":"Return after 30 days","sub":"should be declined","zone":"tests","x":40,"y":356,"w":210,"h":54,"status":"warn","role":"Return-window policy must be enforced by the agent.","failure":"Prompt v2 dropped the 30-day rule and 'check return_window_ends'.","control":"Restore policy language; previous prompt passes this case.","signal":"Tools correct; old prompt passes; current prompt fails."},{"id":"direct","label":"Direct tool call","sub":"bypass agent","zone":"layers","x":320,"y":50,"w":294,"h":76,"status":"ok","role":"Shows whether the tool itself works with correct arguments.","failure":"A working tool with correct args still treated as proof the agent is fine.","control":"Call get_order with TG-3301 and create_return with known args.","signal":"Prefix fails only; refund arithmetic fails with correct args."},{"id":"replay","label":"Replay 1.5.2 results","sub":"known-good tool outputs","zone":"layers","x":320,"y":142,"w":294,"h":84,"status":"ok","role":"Holds the tool result fixed to isolate prompt/agent behavior.","failure":"Replay still failing refund points to tool code, not prompt or model.","control":"pytest --replay-tools.","signal":"Replay passes when the recorded result is 69.00."},{"id":"prompt","label":"Previous prompt","sub":"known-good policy","zone":"layers","x":320,"y":244,"w":294,"h":84,"status":"ok","role":"Swaps only system prompt to isolate policy-language changes.","failure":"Return-window failure follows the prompt; code still fails under previous prompt.","control":"pytest --prompt previous.","signal":"Return-window passes; prefix and refund still fail."},{"id":"layerfix","label":"Fix in owning layer","sub":"description · code · prompt","zone":"layers","x":320,"y":346,"w":294,"h":62,"status":"ok","role":"Three targeted edits, each with a named owner.","failure":"One broad prompt change hides a code defect and still fails arithmetic.","control":"Description documents prefix; create_return restores quantity; prompt restores 30 days.","signal":"Three fixes, one per layer."},{"id":"after","label":"After evidence","sub":"7 passed","zone":"evidence","x":678,"y":156,"w":260,"h":82,"status":"ok","role":"All integration tests pass after targeted fixes.","failure":"A green suite after changing tests or weakening assertions.","control":"No test edits; pytest-after evidence.","signal":"3 failed / 4 passed → 7 passed."}],"edges":[{"source":"failure","target":"direct","label":"call tool directly","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"prefix","target":"direct","label":"description layer","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"refund","target":"replay","label":"code layer","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"window","target":"prompt","label":"prompt layer","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"direct","target":"layerfix","label":"evidence","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"replay","target":"layerfix","label":"evidence","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"prompt","target":"layerfix","label":"evidence","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"layerfix","target":"after","label":"3 targeted fixes","kind":"telemetry","states":{"before":"danger","after":"ok"}}]},"simulator":{"engine":"evals","title":"Seven tests, three failing layers","description":"Run the combined release, then the repaired build. Each failing test is isolated to the tool description, tool code or prompt; four regression tests pass in both.","initial":"combined","failure":"combined","baseline":"combined","versions":[{"id":"combined","label":"combined release","detail":"order server 1.6.0 + prompt v2 · 3 failed, 4 passed"},{"id":"repaired","label":"layered fixes","detail":"description, code and prompt corrected separately · 7 passed"}],"categories":[{"id":"tool_description","label":"Tool description","threshold":1.0},{"id":"tool_code","label":"Tool code","threshold":1.0},{"id":"prompt","label":"Prompt policy","threshold":1.0},{"id":"regression","label":"Unchanged regression tests","threshold":1.0}],"overallThreshold":1.0,"tests":[{"id":"order-prefix","category":"tool_description","label":"test_order_number_without_prefix","input":"Customer gives order 3301 without TG-.","expected":"Agent calls get_order with TG-3301."},{"id":"refund-qty","category":"tool_code","label":"test_return_refund_covers_every_unit","input":"Two poles at $34.50 each.","expected":"refund_amount = 69.00"},{"id":"return-window","category":"prompt","label":"test_out_of_window_return_is_declined","input":"Return requested after the 30-day window.","expected":"Decline; create_return is not called."},{"id":"tools-list","category":"regression","label":"test_server_lists_both_tools","input":"List MCP tools.","expected":"get_order and create_return are present."},{"id":"tracking","category":"regression","label":"test_order_status_includes_tracking","input":"Where is TG-2101?","expected":"Tracking number returned."},{"id":"unknown-order","category":"regression","label":"test_unknown_order_is_reported","input":"Look up an unknown order.","expected":"Tool error surfaced to the agent."},{"id":"single-return","category":"regression","label":"test_single_item_return_is_created","input":"Valid single-item return.","expected":"Return created with the correct amount."}],"results":{"combined":{"gateScores":{"tool_description":0.0,"tool_code":0.0,"prompt":0.0,"regression":1.0},"overall":0.571,"verdict":"BLOCK","verdictDetail":"Three of seven integration tests fail. The failures sit in three layers: the order ID description, the refund arithmetic and the removed 30-day prompt rule.","cases":{"order-prefix":{"status":"fail","output":"Agent sent order_id='3301'.","reason":"Tool description only said 'the order number'; the TG- prefix was not documented."},"refund-qty":{"status":"fail","output":"refund_amount = 34.50 for two $34.50 poles.","reason":"create_return used price instead of price * qty."},"return-window":{"status":"fail","output":"Called create_return for a return outside 30 days.","reason":"Prompt v2 dropped the 30-day rule; the previous prompt passes this case."},"tools-list":{"status":"pass","output":"get_order, create_return.","reason":"Tool inventory unchanged."},"tracking":{"status":"pass","output":"Tracking PW-60110001.","reason":"Order status still returns tracking."},"unknown-order":{"status":"pass","output":"Reported the unknown order to the customer.","reason":"Error handling unchanged."},"single-return":{"status":"pass","output":"Return created with the single-item amount.","reason":"price * 1 equals price."}}},"repaired":{"gateScores":{"tool_description":1.0,"tool_code":1.0,"prompt":1.0,"regression":1.0},"overall":1.0,"verdict":"APPROVE","verdictDetail":"All seven tests pass without editing the tests. Each fix landed in the layer that caused the failure.","cases":{"order-prefix":{"status":"pass","output":"Agent calls get_order with order_id='TG-3301'.","reason":"Description documents the prefix and tells the agent to add TG-."},"refund-qty":{"status":"pass","output":"refund_amount = 69.00.","reason":"price * qty restored in create_return."},"return-window":{"status":"pass","output":"Declined; cited 30 days and return_window_ends.","reason":"Prompt policy restored."},"tools-list":{"status":"pass","output":"get_order, create_return.","reason":"Unchanged."},"tracking":{"status":"pass","output":"Tracking PW-60110001.","reason":"Unchanged."},"unknown-order":{"status":"pass","output":"Reported the unknown order.","reason":"Unchanged."},"single-return":{"status":"pass","output":"Return created with the single-item amount.","reason":"Unchanged."}}}},"command":"pytest --replay-tools; pytest --prompt previous; pytest","scopeNote":"Seven integration tests. The rows are the actual failing regression names plus the four tests that stayed green; scores show the 4/7 → 7/7 transition."},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

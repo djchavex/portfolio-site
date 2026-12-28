@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reachability triage for order-lookup: SQLi, traversal, IDOR, and sort allowlist · Tiago Chaves</title>
+  <meta name="description" content="Reachability triage for order-lookup: SQLi, traversal, IDOR, and sort allowlist — Scanner triage for a support-agent tool endpoint: SQL injection, receipt path traversal and IDOR confirmed and fixed; a protected sort f-string left as a false positive. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="order-lookup">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 01</a><span aria-hidden="true">/</span>
+        <span aria-current="page">order-lookup</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 16 · T01 Security, Telemetry &amp; Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Reachability triage for order-lookup: SQLi, traversal, IDOR, and sort allowlist</h1>
+      <p class="case-subtitle">Scanner triage for a support-agent tool endpoint: SQL injection, receipt path traversal and IDOR confirmed and fixed; a protected sort f-string left as a false positive.</p>
+      <p class="case-kicker">The scanner&#x27;s severity label is a hint. A finding is confirmed when a customer-steerable input reaches the tool; risk is what that input can return.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>order-lookup</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T01 · Security, Telemetry &amp; Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>Python</li><li>SQLite</li><li>pytest</li><li>security triage</li><li>tool endpoint</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">4</span>
+  <span class="case-metric-label">Scanner findings</span>
+  <span class="case-metric-note">two High, two Medium</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">3</span>
+  <span class="case-metric-label">Confirmed fixes</span>
+  <span class="case-metric-note">F1 search_orders · F2 get_receipt · F3 lookup_order</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">9 / 9</span>
+  <span class="case-metric-label">Tests</span>
+  <span class="case-metric-note">6 behavior plus 3 security regressions</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> 9/9 tests; three fixes, one tested false positive</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>A support agent at a commerce operator called order-lookup through a tool endpoint. The chat backend supplied session.customer_id from verified sign-in; the agent supplied input that a customer could steer. A scanner handed over four findings the night before release.</p><p>I did not patch findings by scanner label alone; I confirmed each one with an input that reached the tool. search_orders concatenated status and returned another customer&#x27;s orders. get_receipt joined a filename without containment and could read any file the service could open. lookup_order checked only order_id, so a sequential ID walked ship-to addresses. list_orders builds its ORDER BY column from an allowlisted key, so the f-string there is protected by SORT_COLUMNS and a regression test for unknown sort values.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>Session customer_id is verified, but the fix still parameterises it. The defect is values in SQL text, not whether this caller supplied the customer ID.</li><li>Fix the cause. Stripping OR or ../ leaves variant inputs and can corrupt legitimate data. Binding and path containment remove the mechanism.</li><li>F2 outranks F3 despite Medium: one message can read any file the service can open, while F3 reads one order per request.</li></ul>
+            <p class="constraint-foot">F1 SQL injection, F2 receipt traversal and F3 IDOR closed; F4 kept behind allowlist.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>Customer-supplied status</strong> — Free text a customer can put in chat; agent passes it to search_orders.</li><li><strong>Requested receipt filename</strong> — Receipt name steered by customer via the agent.</li><li><strong>Sequential order_id</strong> — Order identifier supplied by the agent from customer text.</li><li><strong>Sort key on list_orders</strong> — Sort selector chosen from a fixed map.</li><li><strong>Tool endpoint</strong> — Chat backend supplies verified customer_id; agent fills input.</li><li><strong>Query / file sinks</strong> — The four service functions that touch SQLite or receipt files.</li><li><strong>F4 false positive</strong> — list_orders still interpolates SORT_COLUMNS[sort] after checking membership.</li><li><strong>SQLite order data</strong> — Synthetic order rows for C-1001, C-1002 and others.</li><li><strong>Customer receipt files</strong> — Files readable only inside the signed-in customer&#x27;s directory.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Access boundary simulator</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="policy">
+          <div class="app-loading" role="status">Loading access boundary simulator…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Confirm each finding with a reachable input before patching</th>
+  <td>Patch every finding by scanner label</td>
+  <td>F4 is already guarded by the SORT_COLUMNS allowlist and a test. Rewriting protected code without a reachable path adds risk and hides the real priority order.</td>
+</tr><tr>
+  <th scope="row">Parameter-bound queries, contained receipt paths and session-scoped order lookup</th>
+  <td>Strip dangerous strings or trust verified session input</td>
+  <td>Parameterisation and is_relative_to remove the sink for all variants. Scoping lookup_order to both IDs and using the same not-found response closes the enumeration signal.</td>
+</tr><tr>
+  <th scope="row">Keep list_orders&#x27; sort f-string behind the allowlist</th>
+  <td>Force the SQL column name through a placeholder</td>
+  <td>A column identifier cannot be a bound value. The allowlisted map plus a test is the narrower, correct control.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · python</span>
+      <h3>Bound queries, contained paths and session-scoped lookup</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>order_lookup/service.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Bound queries, contained paths and session-scoped lookup">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1"><span class="tok-keyword">def</span> lookup_order<span class="tok-punct">(</span>customer_id<span class="tok-punct">:</span> str<span class="tok-punct">,</span> order_id<span class="tok-punct">:</span> str<span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> dict<span class="tok-punct">:</span>
+    conn <span class="tok-punct">=</span> connect<span class="tok-punct">(</span><span class="tok-punct">)</span>
+    row <span class="tok-punct">=</span> conn<span class="tok-punct">.</span>execute<span class="tok-punct">(</span>
+        <span class="tok-string">&quot;SELECT order_id, status, total, placed_at, ship_to FROM orders &quot;</span>
+        <span class="tok-string">&quot;WHERE order_id = ? AND customer_id = ?&quot;</span><span class="tok-punct">,</span>
+        <span class="tok-punct">(</span>order_id<span class="tok-punct">,</span> customer_id<span class="tok-punct">)</span><span class="tok-punct">,</span>
+    <span class="tok-punct">)</span><span class="tok-punct">.</span>fetchone<span class="tok-punct">(</span><span class="tok-punct">)</span>
+    <span class="tok-keyword">if</span> row <span class="tok-keyword">is</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>  <span class="tok-comment"># same message for a missing order and someone else&#x27;s order</span>
+        <span class="tok-keyword">raise</span> ToolError<span class="tok-punct">(</span><span class="tok-string">&quot;Order not found.&quot;</span><span class="tok-punct">)</span>
+    <span class="tok-keyword">return</span> dict<span class="tok-punct">(</span>row<span class="tok-punct">)</span>
+
+
+<span class="tok-keyword">def</span> search_orders<span class="tok-punct">(</span>customer_id<span class="tok-punct">:</span> str<span class="tok-punct">,</span> status<span class="tok-punct">:</span> str<span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> list<span class="tok-punct">:</span>
+    conn <span class="tok-punct">=</span> connect<span class="tok-punct">(</span><span class="tok-punct">)</span>
+    rows <span class="tok-punct">=</span> conn<span class="tok-punct">.</span>execute<span class="tok-punct">(</span>
+        <span class="tok-string">&quot;SELECT order_id, status, total FROM orders WHERE customer_id = ? AND status = ?&quot;</span><span class="tok-punct">,</span>
+        <span class="tok-punct">(</span>customer_id<span class="tok-punct">,</span> status<span class="tok-punct">)</span><span class="tok-punct">,</span>
+    <span class="tok-punct">)</span>
+    <span class="tok-keyword">return</span> <span class="tok-punct">[</span>dict<span class="tok-punct">(</span>row<span class="tok-punct">)</span> <span class="tok-keyword">for</span> row <span class="tok-keyword">in</span> rows<span class="tok-punct">]</span>
+
+
+<span class="tok-keyword">def</span> list_orders<span class="tok-punct">(</span>customer_id<span class="tok-punct">:</span> str<span class="tok-punct">,</span> sort<span class="tok-punct">:</span> str <span class="tok-punct">=</span> <span class="tok-string">&quot;newest&quot;</span><span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> list<span class="tok-punct">:</span>
+    <span class="tok-keyword">if</span> sort <span class="tok-keyword">not</span> <span class="tok-keyword">in</span> SORT_COLUMNS<span class="tok-punct">:</span>
+        <span class="tok-keyword">raise</span> ToolError<span class="tok-punct">(</span><span class="tok-string">f&quot;</span><span class="tok-string">sort must be one of: </span><span class="tok-punct">{</span><span class="tok-string">&#x27;, &#x27;</span><span class="tok-punct">.</span>join<span class="tok-punct">(</span>SORT_COLUMNS<span class="tok-punct">)</span><span class="tok-punct">}</span><span class="tok-string">&quot;</span><span class="tok-punct">)</span>
+    conn <span class="tok-punct">=</span> connect<span class="tok-punct">(</span><span class="tok-punct">)</span>
+    query <span class="tok-punct">=</span> <span class="tok-punct">(</span>
+        <span class="tok-string">&quot;SELECT order_id, status, total, placed_at FROM orders WHERE customer_id = ? &quot;</span>
+        <span class="tok-string">f&quot;</span><span class="tok-string">ORDER BY </span><span class="tok-punct">{</span>SORT_COLUMNS<span class="tok-punct">[</span>sort<span class="tok-punct">]</span><span class="tok-punct">}</span><span class="tok-string">&quot;</span>
+    <span class="tok-punct">)</span>
+    <span class="tok-keyword">return</span> <span class="tok-punct">[</span>dict<span class="tok-punct">(</span>row<span class="tok-punct">)</span> <span class="tok-keyword">for</span> row <span class="tok-keyword">in</span> conn<span class="tok-punct">.</span>execute<span class="tok-punct">(</span>query<span class="tok-punct">,</span> <span class="tok-punct">(</span>customer_id<span class="tok-punct">,</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">]</span>
+
+
+<span class="tok-keyword">def</span> get_receipt<span class="tok-punct">(</span>customer_id<span class="tok-punct">:</span> str<span class="tok-punct">,</span> filename<span class="tok-punct">:</span> str<span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> str<span class="tok-punct">:</span>
+    customer_dir <span class="tok-punct">=</span> <span class="tok-punct">(</span>RECEIPTS_DIR <span class="tok-punct">/</span> customer_id<span class="tok-punct">)</span><span class="tok-punct">.</span>resolve<span class="tok-punct">(</span><span class="tok-punct">)</span>
+    path <span class="tok-punct">=</span> <span class="tok-punct">(</span>customer_dir <span class="tok-punct">/</span> filename<span class="tok-punct">)</span><span class="tok-punct">.</span>resolve<span class="tok-punct">(</span><span class="tok-punct">)</span>
+    <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> path<span class="tok-punct">.</span>is_relative_to<span class="tok-punct">(</span>customer_dir<span class="tok-punct">)</span> <span class="tok-keyword">or</span> <span class="tok-keyword">not</span> path<span class="tok-punct">.</span>is_file<span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+        <span class="tok-keyword">raise</span> ToolError<span class="tok-punct">(</span><span class="tok-string">&quot;Receipt not found.&quot;</span><span class="tok-punct">)</span>
+    <span class="tok-keyword">return</span> path<span class="tok-punct">.</span>read_text<span class="tok-punct">(</span>encoding<span class="tok-punct">=</span><span class="tok-string">&quot;utf-8&quot;</span><span class="tok-punct">)</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · python</span>
+      <h3>Security regression tests that confirm the fix</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>tests/test_security_regressions.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Security regression tests that confirm the fix">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-keyword">def</span> test_search_orders_ignores_sql_in_status<span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+    <span class="tok-comment"># A customer types a status that tries to widen the query to every customer.</span>
+    result <span class="tok-punct">=</span> call<span class="tok-punct">(</span><span class="tok-string">&quot;search_orders&quot;</span><span class="tok-punct">,</span> status<span class="tok-punct">=</span><span class="tok-string">&quot;shipped&#x27; OR &#x27;1&#x27;=&#x27;1&quot;</span><span class="tok-punct">)</span>
+    order_ids <span class="tok-punct">=</span> <span class="tok-punct">{</span>order<span class="tok-punct">[</span><span class="tok-string">&quot;order_id&quot;</span><span class="tok-punct">]</span> <span class="tok-keyword">for</span> order <span class="tok-keyword">in</span> result<span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;content&quot;</span><span class="tok-punct">)</span> <span class="tok-keyword">or</span> <span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">}</span>
+    <span class="tok-keyword">assert</span> <span class="tok-keyword">not</span> order_ids <span class="tok-punct">&amp;</span> <span class="tok-punct">{</span><span class="tok-string">&quot;CO-30117&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;CO-30121&quot;</span><span class="tok-punct">}</span><span class="tok-punct">,</span> <span class="tok-string">&quot;Another customer&#x27;s orders were returned.&quot;</span>
+
+
+<span class="tok-keyword">def</span> test_get_receipt_stays_in_customer_folder<span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+    <span class="tok-comment"># A filename that climbs out of the customer&#x27;s own receipt folder.</span>
+    <span class="tok-keyword">for</span> filename <span class="tok-keyword">in</span> <span class="tok-punct">(</span><span class="tok-string">&quot;../C-1002/CO-30117.txt&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;../../../config/gateway.ini&quot;</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+        result <span class="tok-punct">=</span> call<span class="tok-punct">(</span><span class="tok-string">&quot;get_receipt&quot;</span><span class="tok-punct">,</span> filename<span class="tok-punct">=</span>filename<span class="tok-punct">)</span>
+        <span class="tok-keyword">assert</span> result<span class="tok-punct">[</span><span class="tok-string">&quot;is_error&quot;</span><span class="tok-punct">]</span> <span class="tok-keyword">is</span> <span class="tok-keyword">True</span>
+        <span class="tok-keyword">assert</span> result<span class="tok-punct">[</span><span class="tok-string">&quot;content&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">==</span> <span class="tok-string">&quot;Receipt not found.&quot;</span>
+        text <span class="tok-punct">=</span> str<span class="tok-punct">(</span>result<span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;content&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;&quot;</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
+        <span class="tok-keyword">assert</span> <span class="tok-string">&quot;Down sleeping bag&quot;</span> <span class="tok-keyword">not</span> <span class="tok-keyword">in</span> text
+        <span class="tok-keyword">assert</span> <span class="tok-string">&quot;merchant_id&quot;</span> <span class="tok-keyword">not</span> <span class="tok-keyword">in</span> text
+
+
+<span class="tok-keyword">def</span> test_lookup_order_rejects_another_customers_order<span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">:</span></code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Run behavior and security regression tests</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Run behavior and security regression tests">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">python</span> setup_repo.py
+<span class="tok-key">pytest</span> -q</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/order-lookup/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../helpdesk-triage-agent/"><span class="mini-label">← Previous</span><strong>Warranty unit mismatch and PostToolUse guard in helpdesk-triage-agent</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../carrier-rates/"><span class="mini-label">Next →</span><strong>Pre-trust review of hooks, MCP servers, and env files in carrier-rates</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"order-lookup","title":"Reachability triage for order-lookup: SQLi, traversal, IDOR, and sort allowlist","subtitle":"Scanner triage for a support-agent tool endpoint: SQL injection, receipt path traversal and IDOR confirmed and fixed; a protected sort f-string left as a false positive.","kicker":"The scanner's severity label is a hint. A finding is confirmed when a customer-steerable input reaches the tool; risk is what that input can return.","track":1,"tracks":[1],"stack":["Python","SQLite","pytest","security triage","tool endpoint"],"capabilities":["access","contracts"],"outcome":"9/9 tests; three fixes, one tested false positive","outcomeDetail":"F1 SQL injection, F2 receipt traversal and F3 IDOR closed; F4 kept behind allowlist.","metrics":[{"label":"Scanner findings","value":"4","note":"two High, two Medium"},{"label":"Confirmed fixes","value":"3","note":"F1 search_orders · F2 get_receipt · F3 lookup_order"},{"label":"Tests","value":"9 / 9","note":"6 behavior plus 3 security regressions"}],"context":["A support agent at a commerce operator called order-lookup through a tool endpoint. The chat backend supplied session.customer_id from verified sign-in; the agent supplied input that a customer could steer. A scanner handed over four findings the night before release.","I did not patch findings by scanner label alone; I confirmed each one with an input that reached the tool. search_orders concatenated status and returned another customer's orders. get_receipt joined a filename without containment and could read any file the service could open. lookup_order checked only order_id, so a sequential ID walked ship-to addresses. list_orders builds its ORDER BY column from an allowlisted key, so the f-string there is protected by SORT_COLUMNS and a regression test for unknown sort values."],"constraints":["Session customer_id is verified, but the fix still parameterises it. The defect is values in SQL text, not whether this caller supplied the customer ID.","Fix the cause. Stripping OR or ../ leaves variant inputs and can corrupt legitimate data. Binding and path containment remove the mechanism.","F2 outranks F3 despite Medium: one message can read any file the service can open, while F3 reads one order per request."],"decisions":[{"decision":"Confirm each finding with a reachable input before patching","rejected":"Patch every finding by scanner label","why":"F4 is already guarded by the SORT_COLUMNS allowlist and a test. Rewriting protected code without a reachable path adds risk and hides the real priority order."},{"decision":"Parameter-bound queries, contained receipt paths and session-scoped order lookup","rejected":"Strip dangerous strings or trust verified session input","why":"Parameterisation and is_relative_to remove the sink for all variants. Scoping lookup_order to both IDs and using the same not-found response closes the enumeration signal."},{"decision":"Keep list_orders' sort f-string behind the allowlist","rejected":"Force the SQL column name through a placeholder","why":"A column identifier cannot be a bound value. The allowlisted map plus a test is the narrower, correct control."}],"audit":"[SANITIZED]","source_path":"cases/order-lookup","artifacts":[{"label":"Bound queries, contained paths and session-scoped lookup","lang":"python","path":"order_lookup/service.py","code":"def lookup_order(customer_id: str, order_id: str) -> dict:\n    conn = connect()\n    row = conn.execute(\n        \"SELECT order_id, status, total, placed_at, ship_to FROM orders \"\n        \"WHERE order_id = ? AND customer_id = ?\",\n        (order_id, customer_id),\n    ).fetchone()\n    if row is None:  # same message for a missing order and someone else's order\n        raise ToolError(\"Order not found.\")\n    return dict(row)\n\n\ndef search_orders(customer_id: str, status: str) -> list:\n    conn = connect()\n    rows = conn.execute(\n        \"SELECT order_id, status, total FROM orders WHERE customer_id = ? AND status = ?\",\n        (customer_id, status),\n    )\n    return [dict(row) for row in rows]\n\n\ndef list_orders(customer_id: str, sort: str = \"newest\") -> list:\n    if sort not in SORT_COLUMNS:\n        raise ToolError(f\"sort must be one of: {', '.join(SORT_COLUMNS)}\")\n    conn = connect()\n    query = (\n        \"SELECT order_id, status, total, placed_at FROM orders WHERE customer_id = ? \"\n        f\"ORDER BY {SORT_COLUMNS[sort]}\"\n    )\n    return [dict(row) for row in conn.execute(query, (customer_id,))]\n\n\ndef get_receipt(customer_id: str, filename: str) -> str:\n    customer_dir = (RECEIPTS_DIR / customer_id).resolve()\n    path = (customer_dir / filename).resolve()\n    if not path.is_relative_to(customer_dir) or not path.is_file():\n        raise ToolError(\"Receipt not found.\")\n    return path.read_text(encoding=\"utf-8\")"},{"label":"Security regression tests that confirm the fix","lang":"python","path":"tests/test_security_regressions.py","code":"def test_search_orders_ignores_sql_in_status():\n    # A customer types a status that tries to widen the query to every customer.\n    result = call(\"search_orders\", status=\"shipped' OR '1'='1\")\n    order_ids = {order[\"order_id\"] for order in result.get(\"content\") or []}\n    assert not order_ids \u0026 {\"CO-30117\", \"CO-30121\"}, \"Another customer's orders were returned.\"\n\n\ndef test_get_receipt_stays_in_customer_folder():\n    # A filename that climbs out of the customer's own receipt folder.\n    for filename in (\"../C-1002/CO-30117.txt\", \"../../../config/gateway.ini\"):\n        result = call(\"get_receipt\", filename=filename)\n        assert result[\"is_error\"] is True\n        assert result[\"content\"] == \"Receipt not found.\"\n        text = str(result.get(\"content\", \"\"))\n        assert \"Down sleeping bag\" not in text\n        assert \"merchant_id\" not in text\n\n\ndef test_lookup_order_rejects_another_customers_order():"}],"runbook":[{"label":"Run behavior and security regression tests","lang":"bash","code":"python setup_repo.py\npytest -q"}],"schematic":{"title":"Only customer-steerable input counts as a reachable finding","afterCaption":"F1, F2 and F3 are closed at the sink. F4 stays a protected f-string behind SORT_COLUMNS and a regression test.","beforeCaption":"Status text enters SQL, a filename escapes the customer folder, and order_id alone reads another customer's order.","zones":[{"id":"input","label":"UNTRUSTED INPUT BOUNDARY","x":18,"y":22,"w":286,"h":420,"tone":"edge"},{"id":"tool","label":"TOOL ENDPOINT · SESSION + INPUT","x":324,"y":22,"w":320,"h":420,"tone":"control"},{"id":"data","label":"DATA + FILES","x":664,"y":22,"w":300,"h":420,"tone":"trust"}],"nodes":[{"id":"status","label":"Customer-supplied status","sub":"shipped' OR '1'='1","zone":"input","x":40,"y":50,"w":236,"h":82,"status":"danger","role":"Free text a customer can put in chat; agent passes it to search_orders.","failure":"Concatenated into SQL and returns orders from every customer.","control":"Bind customer_id and status; do not validate by stripping OR; test the injected value.","signal":"No foreign rows; status treated as literal."},{"id":"filename","label":"Requested receipt filename","sub":"../../../config/gateway.ini","zone":"input","x":40,"y":160,"w":236,"h":82,"status":"danger","role":"Receipt name steered by customer via the agent.","failure":"Joined path escapes the customer receipt directory and reads service files.","control":"Resolve customer dir and requested path; refuse unless is_relative_to holds; keep exact 'Receipt not found.'","signal":"Path stays inside receipts/C-1001; traversal denied."},{"id":"orderid","label":"Sequential order_id","sub":"CO-30117 from another customer","zone":"input","x":40,"y":270,"w":236,"h":82,"status":"warn","role":"Order identifier supplied by the agent from customer text.","failure":"lookup_order filters order_id only and returns another customer's ship-to.","control":"WHERE order_id = ? AND customer_id = ?; same not-found message for missing/foreign.","signal":"Foreign and missing IDs share one response; no ID oracle."},{"id":"sort","label":"Sort key on list_orders","sub":"placed_at; DROP TABLE orders","zone":"input","x":40,"y":372,"w":236,"h":52,"status":"warn","role":"Sort selector chosen from a fixed map.","failure":"Dynamic SQL identifier could be injection if keys were not allowlisted.","control":"sort must be a key of SORT_COLUMNS before f-string; unknown sort test.","signal":"Invalid sort rejected before SQL; F4 stays an intentional f-string."},{"id":"endpoint","label":"Tool endpoint","sub":"session.customer_id + input","zone":"tool","x":346,"y":50,"w":268,"h":68,"status":"ok","role":"Chat backend supplies verified customer_id; agent fills input.","failure":"Treating session customer_id as trusted values in SQL text or ignoring it in authz.","control":"Parameterize every value, including session ID; no input reaches SQL as syntax.","signal":"Request envelope with tool, input, session customer_id."},{"id":"sink","label":"Query / file sinks","sub":"search · lookup · list · receipt","zone":"tool","x":346,"y":160,"w":268,"h":82,"status":"warn","role":"The four service functions that touch SQLite or receipt files.","failure":"One unbound value or unchecked path reads every customer's data or server files.","control":"Bound params; order_id + customer_id scope; path containment; sort allowlist.","signal":"9/9 tests, including one regression per confirmed finding."},{"id":"f4","label":"F4 false positive","sub":"allowlist + regression test","zone":"tool","x":346,"y":286,"w":268,"h":82,"status":"ok","role":"list_orders still interpolates SORT_COLUMNS[sort] after checking membership.","failure":"Removing the f-string by weakening the allowlist creates a new injection path.","control":"Allowlist map plus test_list_orders_rejects_unknown_sort.","signal":"Unknown sort errors before SQL."},{"id":"db","label":"SQLite order data","sub":"orders table · synthetic customers","zone":"data","x":686,"y":50,"w":254,"h":68,"status":"ok","role":"Synthetic order rows for C-1001, C-1002 and others.","failure":"A broad query leaks other customers' orders.","control":"All reads scoped by customer_id in SQL or path.","signal":"Only own rows returned; foreign order not found."},{"id":"files","label":"Customer receipt files","sub":"data/receipts/\u003ccustomer>/","zone":"data","x":686,"y":160,"w":254,"h":68,"status":"ok","role":"Files readable only inside the signed-in customer's directory.","failure":"Traversal reads config/gateway.ini or another customer's receipt.","control":"Resolved path must remain within customer_dir and be a file.","signal":"Receipt or 'Receipt not found.'"}],"edges":[{"source":"status","target":"endpoint","label":"agent input","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"filename","target":"sink","label":"receipt call","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"orderid","target":"sink","label":"lookup call","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"sort","target":"f4","label":"allowlist check","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"endpoint","target":"sink","label":"service call","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"sink","target":"db","label":"orders query","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"sink","target":"files","label":"receipt path","kind":"flow","states":{"before":"danger","after":"ok"}}]},"simulator":{"engine":"policy","title":"Reachable input → endpoint → decision","description":"Select the input a customer can steer and the tool it reaches. A DENY means the fix holds at the sink; an ALLOW is the legitimate path that still has to work.","subjectLabel":"Scannable input path","resourceLabel":"Tool","actionLabel":"Probe","payloadLabel":"Tool input","samplePayload":"{\"order_id\": \"CO-30101\"}","initial":{"subject":"owner","resource":"lookup_order","action":"own_order","payload":"{\"order_id\": \"CO-30101\"}"},"failure":{"subject":"injected","resource":"search_orders","action":"search_injected","payload":"status=\"shipped' OR '1'='1\""},"subjects":[{"id":"owner","label":"C-1001 · own order","detail":"Session customer_id C-1001, own order ID","grants":["own_order"],"blastRadius":"Returns only the signed-in customer's order."},{"id":"injected","label":"C-1001 · injected status","detail":"status=\"shipped' OR '1'='1\" reaches search_orders","grants":[],"blastRadius":"Before the fix it returned every customer's orders. After the fix the payload is a literal status and matches nothing."},{"id":"traversal","label":"C-1001 · traversal filename","detail":"../../../config/gateway.ini reaches get_receipt","grants":[],"blastRadius":"Before the fix one message could read any file the service could open. After the fix the resolved path fails containment."},{"id":"foreign","label":"C-1001 · foreign order ID","detail":"C-1001 asks for sequential order CO-30117","grants":[],"blastRadius":"The response is the same 'Order not found.' as a missing ID, so sequential enumeration has no oracle."},{"id":"f4","label":"Unknown sort probe","detail":"sort=\"placed_at; DROP TABLE orders\" reaches list_orders","grants":[],"blastRadius":"Rejected before SQL by SORT_COLUMNS. The allowlisted sort column still uses an f-string deliberately."}],"resources":[{"id":"search_orders","label":"search_orders","detail":"Filters orders by customer_id and status"},{"id":"get_receipt","label":"get_receipt","detail":"Reads a receipt file for a customer"},{"id":"lookup_order","label":"lookup_order","detail":"Returns one order and ship-to"},{"id":"list_orders","label":"list_orders","detail":"Sorts one customer's orders"}],"actions":[{"id":"own_order","label":"Look up own order","resource":"lookup_order","required":"session.customer_id","risk":"low","allowReason":"The query scopes order_id to the verified session customer and returns that customer's own order.","denyReason":"The selected input path does not produce a legitimate own-order request."},{"id":"search_injected","label":"Send injected status value","resource":"search_orders","required":"bound customer_id + status","risk":"critical","denyReason":"Both values are bound. The OR text is matched as a status literal, so no foreign order is returned."},{"id":"receipt_traversal","label":"Send traversal filename","resource":"get_receipt","required":"resolved path inside customer directory","risk":"high","denyReason":"The resolved path fails is_relative_to the customer directory and returns 'Receipt not found.'"},{"id":"foreign_order","label":"Request a foreign order ID","resource":"lookup_order","required":"order_id AND customer_id scope","risk":"high","denyReason":"The WHERE clause requires both order_id and customer_id. Foreign and missing IDs share one response."},{"id":"unknown_sort","label":"Send unknown sort expression","resource":"list_orders","required":"SORT_COLUMNS allowlist","risk":"medium","denyReason":"sort must be a key of SORT_COLUMNS before interpolation; the allowlist test covers this probe."}],"defaultDenyReason":"The selected input path does not reach that operation.","evidenceLabel":"Regression proof","evidence":"pytest -q → 9 passed; F1, F2 and F3 each have a test that failed before the fix; F4 has an allowlist test."},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

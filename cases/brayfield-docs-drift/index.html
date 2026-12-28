@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation drift audit against expense-review tool server 2.3.0 · Tiago Chaves</title>
+  <meta name="description" content="Documentation drift audit against expense-review tool server 2.3.0 — A documentation drift audit against expense-review tool server 2.3.0, proving five mismatches by executing every documented call rather than trusting the changelog. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="brayfield-docs-drift">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 03</a><span aria-hidden="true">/</span>
+        <span aria-current="page">brayfield-docs-drift</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 19 · T03 Internal Tooling &amp; Agent Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Documentation drift audit against expense-review tool server 2.3.0</h1>
+      <p class="case-subtitle">A documentation drift audit against expense-review tool server 2.3.0, proving five mismatches by executing every documented call rather than trusting the changelog.</p>
+      <p class="case-kicker">The integration guide described version 2.1.0 while the tool server ran 2.3.0, right before a travel-booking assistant integrated against it.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>brayfield-docs-drift</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T03 · Internal Tooling &amp; Agent Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>MCP tool server</li><li>call_tool.py</li><li>Markdown → PDF</li><li>docs audit</li><li>pytest</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">5</span>
+  <span class="case-metric-label">Drift items</span>
+  <span class="case-metric-note">missing, outdated, inaccurate or obsolete claims</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">$250</span>
+  <span class="case-metric-label">True auto-approve limit</span>
+  <span class="case-metric-note">old guide said $500</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">20 / 60 s</span>
+  <span class="case-metric-label">Rate limit documented</span>
+  <span class="case-metric-note">RATE_LIMITED error added</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> Five drifted claims corrected against live 2.3.0 behavior</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>The finance expense-review guide still described version 2.1.0 while the tool server was at 2.3.0. A travel-booking assistant was about to integrate from those pages. I compared the guide with tools_server.py, config.py, and agent.py, then ran every documented example and compared the fields in each response.</p><p>Five claims had moved. flag_duplicate was absent from the guide after being added in 2.2.0. The amount_limit filter was renamed max_amount, so the old parameter was ignored and a $200 filter returned six reports instead of four. The guide promised auto-approval up to $500, but the constant was $250 and a $420 report routed to a manager. export_csv had been removed. RATE_LIMITED at 20 calls per 60 seconds was missing. Wording changes such as Returns versus Fetch were left alone.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>The changelog is a lead, not the specification. A version entry does not prove which fields the live server returns or whether an old parameter changes behavior.</li><li>Compare behavior, not HTTP 200. A call that succeeds while ignoring the filter still breaks the integration.</li><li>Fix only moved claims. Rewriting still-true auth, turn limits, receipt rules and policy guidance creates fresh drift.</li></ul>
+            <p class="constraint-foot">amount_limit → max_amount; $500 → $250 auto-approve; export_csv removed; flag_duplicate and RATE_LIMITED added.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>expense_review_agent_guide.md</strong> — Integration guide a travel-booking assistant was about to follow.</li><li><strong>Tool list 2.1.0</strong> — Old tool inventory.</li><li><strong>$500 auto-approve</strong> — Old business limit and filter name.</li><li><strong>tools_server / config / agent</strong> — Code, constants and agent settings at version 2.3.0.</li><li><strong>call_tool.py examples</strong> — Runs list/get/policy/approve calls to verify the guide.</li><li><strong>max_amount</strong> — Filter rename.</li><li><strong>$250 limit</strong> — Auto-approve boundary.</li><li><strong>Keep still true</strong> — Material that did not drift.</li><li><strong>Missing / obsolete entries</strong> — Tool and error surface that moved without matching guide text.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Documentation drift console</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="docs">
+          <div class="app-loading" role="status">Loading documentation drift console…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Inventory both sides and run every documented example</th>
+  <td>Update the guide from changelog entries alone</td>
+  <td>The live run showed an ignored parameter, a missing tool and a $250 boundary that the prose did not state. Only field-level comparison caught all five.</td>
+</tr><tr>
+  <th scope="row">Correct only claims that moved and keep the valid material</th>
+  <td>Rewrite the full integration guide</td>
+  <td>Auth, quick start, check_policy, meal and receipt rules, turn count and permission mode were still accurate. Leaving them alone reduces new error surface.</td>
+</tr><tr>
+  <th scope="row">Classify drift as missing, outdated, inaccurate or obsolete</th>
+  <td>Count every wording change as drift</td>
+  <td>Returns versus Fetch does not change a call, while amount_limit versus max_amount silently changes results. Classification keeps the fix list actionable.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · python</span>
+      <h3>Auto-approval limit, rate limit and agent settings from code</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>expense_agent/config.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Auto-approval limit, rate limit and agent settings from code">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1"># Reports at or under this total (USD) that pass the policy check are approved
+# automatically by approve_report. Anything larger is routed to a manager.
+AUTO_APPROVE_LIMIT_USD = 250.00
+
+# Expense policy rules checked by check_policy.
+MEAL_LIMIT_PER_DAY_USD = 75.00
+RECEIPT_REQUIRED_OVER_USD = 25.00
+
+# list_pending_reports never returns more than this many reports.
+MAX_LIST_RESULTS = 50
+
+# Each client (token) can make this many tool calls per rolling window.
+RATE_LIMIT_CALLS = 20
+RATE_LIMIT_WINDOW_SECONDS = 60
+
+# Agent settings.
+AGENT_MAX_TURNS = 12
+AGENT_PERMISSION_MODE = &quot;dontAsk&quot;
+
+# Scope every token needs to use the tool server.
+REQUIRED_SCOPE = &quot;expenses:review&quot;
+
+# Fake, local-only tokens for testing.
+DEV_TOKENS = {</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · python</span>
+      <h3>max_amount parameter that replaced amount_limit</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>expense_agent/tools_server.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy max_amount parameter that replaced amount_limit">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2">    max_amount<span class="tok-punct">:</span> Annotated<span class="tok-punct">[</span>float <span class="tok-punct">|</span> <span class="tok-keyword">None</span><span class="tok-punct">,</span> Field<span class="tok-punct">(</span>ge<span class="tok-punct">=</span><span class="tok-number">0</span><span class="tok-punct">,</span> description<span class="tok-punct">=</span><span class="tok-string">&quot;Only return reports whose total is at or under this amount (USD).&quot;</span><span class="tok-punct">)</span><span class="tok-punct">]</span> <span class="tok-punct">=</span> <span class="tok-keyword">None</span><span class="tok-punct">,</span>
+    department<span class="tok-punct">:</span> Annotated<span class="tok-punct">[</span>str <span class="tok-punct">|</span> <span class="tok-keyword">None</span><span class="tok-punct">,</span> Field<span class="tok-punct">(</span>description<span class="tok-punct">=</span><span class="tok-string">&quot;Only return reports from this department, such as Sales.&quot;</span><span class="tok-punct">)</span><span class="tok-punct">]</span> <span class="tok-punct">=</span> <span class="tok-keyword">None</span><span class="tok-punct">,</span>
+<span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> PendingReports<span class="tok-punct">:</span>
+    <span class="tok-string">&quot;&quot;&quot;List pending expense reports, oldest first (at most 50).&quot;&quot;&quot;</span>
+    _check_rate_limit<span class="tok-punct">(</span><span class="tok-punct">)</span>
+    rows <span class="tok-punct">=</span> <span class="tok-punct">[</span><span class="tok-punct">]</span>
+    <span class="tok-keyword">for</span> report <span class="tok-keyword">in</span> sorted<span class="tok-punct">(</span>REPORTS<span class="tok-punct">.</span>values<span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">,</span> key<span class="tok-punct">=</span><span class="tok-keyword">lambda</span> r<span class="tok-punct">:</span> <span class="tok-punct">(</span>r<span class="tok-punct">[</span><span class="tok-string">&quot;submitted&quot;</span><span class="tok-punct">]</span><span class="tok-punct">,</span> r<span class="tok-punct">[</span><span class="tok-string">&quot;report_id&quot;</span><span class="tok-punct">]</span><span class="tok-punct">)</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+        <span class="tok-keyword">if</span> report<span class="tok-punct">[</span><span class="tok-string">&quot;status&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">!=</span> <span class="tok-string">&quot;pending&quot;</span><span class="tok-punct">:</span>
+            <span class="tok-keyword">continue</span>
+        total <span class="tok-punct">=</span> _total<span class="tok-punct">(</span>report<span class="tok-punct">)</span>
+        <span class="tok-keyword">if</span> max_amount <span class="tok-keyword">is</span> <span class="tok-keyword">not</span> <span class="tok-keyword">None</span> <span class="tok-keyword">and</span> total <span class="tok-punct">&gt;</span> max_amount<span class="tok-punct">:</span>
+            <span class="tok-keyword">continue</span>
+        <span class="tok-keyword">if</span> department <span class="tok-keyword">is</span> <span class="tok-keyword">not</span> <span class="tok-keyword">None</span> <span class="tok-keyword">and</span> report<span class="tok-punct">[</span><span class="tok-string">&quot;department&quot;</span><span class="tok-punct">]</span><span class="tok-punct">.</span>lower<span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">!=</span> department<span class="tok-punct">.</span>lower<span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+            <span class="tok-keyword">continue</span></code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>List tools exposed by the running server</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy List tools exposed by the running server">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">python</span> -m expense_agent.tools_server
+<span class="tok-key">python</span> call_tool.py list</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/brayfield-docs-drift/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../halden-room-booking-docs/"><span class="mini-label">← Previous</span><strong>Pinned integration guide and scope reference for room_booking_server.py</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../fleet-llm-router/"><span class="mini-label">Next →</span><strong>Loopback model router preserving OAuth headers across a 110-machine fleet</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"brayfield-docs-drift","title":"Documentation drift audit against expense-review tool server 2.3.0","subtitle":"A documentation drift audit against expense-review tool server 2.3.0, proving five mismatches by executing every documented call rather than trusting the changelog.","kicker":"The integration guide described version 2.1.0 while the tool server ran 2.3.0, right before a travel-booking assistant integrated against it.","track":3,"tracks":[3],"stack":["MCP tool server","call_tool.py","Markdown → PDF","docs audit","pytest"],"capabilities":["contracts"],"outcome":"Five drifted claims corrected against live 2.3.0 behavior","outcomeDetail":"amount_limit → max_amount; $500 → $250 auto-approve; export_csv removed; flag_duplicate and RATE_LIMITED added.","metrics":[{"label":"Drift items","value":"5","note":"missing, outdated, inaccurate or obsolete claims"},{"label":"True auto-approve limit","value":"$250","note":"old guide said $500"},{"label":"Rate limit documented","value":"20 / 60 s","note":"RATE_LIMITED error added"}],"context":["The finance expense-review guide still described version 2.1.0 while the tool server was at 2.3.0. A travel-booking assistant was about to integrate from those pages. I compared the guide with tools_server.py, config.py, and agent.py, then ran every documented example and compared the fields in each response.","Five claims had moved. flag_duplicate was absent from the guide after being added in 2.2.0. The amount_limit filter was renamed max_amount, so the old parameter was ignored and a $200 filter returned six reports instead of four. The guide promised auto-approval up to $500, but the constant was $250 and a $420 report routed to a manager. export_csv had been removed. RATE_LIMITED at 20 calls per 60 seconds was missing. Wording changes such as Returns versus Fetch were left alone."],"constraints":["The changelog is a lead, not the specification. A version entry does not prove which fields the live server returns or whether an old parameter changes behavior.","Compare behavior, not HTTP 200. A call that succeeds while ignoring the filter still breaks the integration.","Fix only moved claims. Rewriting still-true auth, turn limits, receipt rules and policy guidance creates fresh drift."],"decisions":[{"decision":"Inventory both sides and run every documented example","rejected":"Update the guide from changelog entries alone","why":"The live run showed an ignored parameter, a missing tool and a $250 boundary that the prose did not state. Only field-level comparison caught all five."},{"decision":"Correct only claims that moved and keep the valid material","rejected":"Rewrite the full integration guide","why":"Auth, quick start, check_policy, meal and receipt rules, turn count and permission mode were still accurate. Leaving them alone reduces new error surface."},{"decision":"Classify drift as missing, outdated, inaccurate or obsolete","rejected":"Count every wording change as drift","why":"Returns versus Fetch does not change a call, while amount_limit versus max_amount silently changes results. Classification keeps the fix list actionable."}],"audit":"[SANITIZED]","source_path":"cases/brayfield-docs-drift","artifacts":[{"label":"Auto-approval limit, rate limit and agent settings from code","lang":"python","path":"expense_agent/config.py","code":"# Reports at or under this total (USD) that pass the policy check are approved\n# automatically by approve_report. Anything larger is routed to a manager.\nAUTO_APPROVE_LIMIT_USD = 250.00\n\n# Expense policy rules checked by check_policy.\nMEAL_LIMIT_PER_DAY_USD = 75.00\nRECEIPT_REQUIRED_OVER_USD = 25.00\n\n# list_pending_reports never returns more than this many reports.\nMAX_LIST_RESULTS = 50\n\n# Each client (token) can make this many tool calls per rolling window.\nRATE_LIMIT_CALLS = 20\nRATE_LIMIT_WINDOW_SECONDS = 60\n\n# Agent settings.\nAGENT_MAX_TURNS = 12\nAGENT_PERMISSION_MODE = \"dontAsk\"\n\n# Scope every token needs to use the tool server.\nREQUIRED_SCOPE = \"expenses:review\"\n\n# Fake, local-only tokens for testing.\nDEV_TOKENS = {"},{"label":"max_amount parameter that replaced amount_limit","lang":"python","path":"expense_agent/tools_server.py","code":"    max_amount: Annotated[float | None, Field(ge=0, description=\"Only return reports whose total is at or under this amount (USD).\")] = None,\n    department: Annotated[str | None, Field(description=\"Only return reports from this department, such as Sales.\")] = None,\n) -> PendingReports:\n    \"\"\"List pending expense reports, oldest first (at most 50).\"\"\"\n    _check_rate_limit()\n    rows = []\n    for report in sorted(REPORTS.values(), key=lambda r: (r[\"submitted\"], r[\"report_id\"])):\n        if report[\"status\"] != \"pending\":\n            continue\n        total = _total(report)\n        if max_amount is not None and total > max_amount:\n            continue\n        if department is not None and report[\"department\"].lower() != department.lower():\n            continue"}],"runbook":[{"label":"List tools exposed by the running server","lang":"bash","code":"python -m expense_agent.tools_server\npython call_tool.py list"}],"schematic":{"title":"Guide 2.1.0 → runtime 2.3.0, compared by behavior","afterCaption":"Five claims corrected: flag_duplicate, max_amount, $250 auto-approve, export_csv removed, RATE_LIMITED added. Still-true sections kept.","beforeCaption":"Old guide filters with amount_limit, auto-approves at $500, calls a removed export tool and misses a new tool and rate limit.","zones":[{"id":"guide","label":"GUIDE 2.1.0","x":18,"y":22,"w":278,"h":422,"tone":"control"},{"id":"runtime","label":"RUNTIME 2.3.0","x":316,"y":22,"w":326,"h":422,"tone":"edge"},{"id":"drift","label":"BEHAVIORAL DRIFT","x":662,"y":22,"w":302,"h":422,"tone":"trust"}],"nodes":[{"id":"guide","label":"expense_review_agent_guide.md","sub":"version 2.1.0","zone":"guide","x":40,"y":50,"w":222,"h":82,"status":"warn","role":"Integration guide a travel-booking assistant was about to follow.","failure":"Stale fields and limits become runtime behavior.","control":"Treat documented examples as executable claims.","signal":"five drifted items, one quick start to keep."},{"id":"toolsold","label":"Tool list 2.1.0","sub":"4 tools · no flag_duplicate","zone":"guide","x":40,"y":154,"w":222,"h":82,"status":"warn","role":"Old tool inventory.","failure":"Missing a tool that exists since 2.2.0.","control":"Inventory both sides from source and docs.","signal":"flag_duplicate absent in guide, works with EXP-3104."},{"id":"limitsold","label":"$500 auto-approve","sub":"amount_limit filter","zone":"guide","x":40,"y":258,"w":222,"h":82,"status":"danger","role":"Old business limit and filter name.","failure":"$420 lodging report treated as auto-approved; filter ignored.","control":"Execute documented calls and compare response fields.","signal":"config constant is $250; max_amount returns 4 not 6."},{"id":"source","label":"tools_server / config / agent","sub":"source of truth","zone":"runtime","x":338,"y":50,"w":282,"h":82,"status":"ok","role":"Code, constants and agent settings at version 2.3.0.","failure":"Reading only the changelog misses ignored parameters and removed tools.","control":"Inventory from code, then run every example against the live server.","signal":"AUTO_APPROVE_LIMIT_USD 250; RATE_LIMITED 20/60s."},{"id":"run","label":"call_tool.py examples","sub":"fields and actual results","zone":"runtime","x":338,"y":154,"w":282,"h":82,"status":"ok","role":"Runs list/get/policy/approve calls to verify the guide.","failure":"HTTP 200 with ignored amount_limit is counted as a pass.","control":"Compare fields, counts and values, not status alone.","signal":"auto-approve response routed_to_manager; export_csv Unknown tool."},{"id":"d2","label":"max_amount","sub":"outdated","zone":"drift","x":684,"y":118,"w":258,"h":52,"status":"danger","role":"Filter rename.","failure":"amount_limit silently ignored.","control":"Rename and show 4-report result.","signal":"Drift type: outdated."},{"id":"d3","label":"$250 limit","sub":"inaccurate","zone":"drift","x":684,"y":172,"w":258,"h":52,"status":"danger","role":"Auto-approve boundary.","failure":"$420 report treated as approved.","control":"Set $250 and show routed_to_manager.","signal":"Drift type: inaccurate."},{"id":"keep","label":"Keep still true","sub":"auth · quick start · policy · 12 turns","zone":"drift","x":684,"y":344,"w":258,"h":62,"status":"ok","role":"Material that did not drift.","failure":"Rewriting valid sections adds new mistakes.","control":"Leave unchanged; verify with live calls.","signal":"No drift in auth, turn limit, meal/receipt rules."},{"id":"drest","label":"Missing / obsolete entries","sub":"flag_duplicate · export_csv · RATE_LIMITED","zone":"drift","x":684,"y":226,"w":258,"h":92,"status":"warn","role":"Tool and error surface that moved without matching guide text.","failure":"flag_duplicate is undocumented, export_csv is gone, RATE_LIMITED is missing.","control":"Add flag_duplicate and RATE_LIMITED; remove export_csv; prove each against a live call.","signal":"Two missing entries (flag_duplicate, RATE_LIMITED) and one obsolete entry (export_csv)."}],"edges":[{"source":"guide","target":"toolsold","label":"claims","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"guide","target":"limitsold","label":"claims","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"toolsold","target":"source","label":"compare inventory","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"limitsold","target":"run","label":"execute examples","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"run","target":"d2","label":"max_amount=200 → 4","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"run","target":"d3","label":"EXP-3102 routed","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"run","target":"drest","label":"tool list + error codes","kind":"telemetry","states":{"before":"danger","after":"ok"}}]},"simulator":{"engine":"docs","title":"Guide against live tool server 2.3.0","description":"Compare the 2.1.0 guide's claims with the fields and values the running 2.3.0 server returns. A wording change is harmless; a silently ignored filter is not.","docLabel":"Guide under audit","runtimeLabel":"Runtime under test","runtimeVersion":"tools_server.py + config.py + agent.py @ 2.3.0","compareLabel":"Compare guide to runtime","fixLabel":"Apply corrected guide","initial":"guide-210","failure":"guide-210","documents":[{"id":"guide-210","label":"expense_review_agent_guide.md","version":"2.1.0","path":"docs/expense_review_agent_guide.md","claims":[{"id":"flag-duplicate","title":"flag_duplicate tool","status":"missing","severity":"medium","docText":"The guide lists four tools and never mentions flag_duplicate.","runtimeText":"flag_duplicate exists in 2.3.0, added in 2.2.0. The tested call flags a duplicate report.","fix":"Add the tool entry, a tested example and its result.","evidence":"Tool inventory shows five tools, not four."},{"id":"amount-limit","title":"amount_limit filter","status":"drift","severity":"high","docText":"Call list_pending_reports with amount_limit=200 to get reports under $200.","runtimeText":"The parameter is max_amount. amount_limit is ignored, so a $200 request returns 6 reports instead of 4.","fix":"Rename the parameter to max_amount and show the four-report result.","evidence":"count 6 → 4; field name and response count both changed."},{"id":"auto-approve","title":"$500 auto-approval","status":"drift","severity":"critical","docText":"Reports at or under $500 are approved automatically. EXP-3102 for $420 is approved.","runtimeText":"AUTO_APPROVE_LIMIT_USD is 250.00. EXP-3102 at $420 returns routed_to_manager, not approved.","fix":"Set the limit to $250 and show EXP-3102's routed_to_manager result.","evidence":"AUTO_APPROVE_LIMIT_USD = 250.00; live result routed_to_manager at $250."},{"id":"export-csv","title":"export_csv for month-end","status":"obsolete","severity":"high","docText":"Call export_csv to export month-end expense reports.","runtimeText":"export_csv was removed in 2.3.0. The call returns Unknown tool.","fix":"Remove the section and point readers to the current supported surface.","evidence":"call_tool.py list has no export_csv; live call returns Unknown tool."},{"id":"rate-limited","title":"RATE_LIMITED error","status":"missing","severity":"medium","docText":"The error table lists four tool error codes.","runtimeText":"RATE_LIMITED also exists: 20 calls per 60-second rolling window.","fix":"Add RATE_LIMITED and the 20 / 60 s limit to the error table.","evidence":"RATE_LIMIT_CALLS = 20; RATE_LIMIT_WINDOW_SECONDS = 60."},{"id":"quickstart","title":"Quick start, auth and agent limits","status":"match","severity":"low","docText":"Bearer auth, check_policy, meal and receipt rules, 12 turns, dontAsk.","runtimeText":"Still true. The quick start, scopes, policy checks and agent limits are unchanged.","fix":"Keep this section exactly as written.","evidence":"Auth, config and handler still enforce these values."}]}],"evidenceLabel":"Comparison commands","evidence":"python call_tool.py list · live get_expense_report / list_pending_reports / approve_report calls · field and value comparison"},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

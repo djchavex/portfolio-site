@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offline mock suite vs. live schema contract tests for MCP order_server.py · Tiago Chaves</title>
+  <meta name="description" content="Offline mock suite vs. live schema contract tests for MCP order_server.py — A two-speed test harness for an MCP order server: deterministic mock tests on every commit and live contract checks that catch a schema rename before customers do. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="trailhead-support-tests">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 03</a><span aria-hidden="true">/</span>
+        <span aria-current="page">trailhead-support-tests</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 14 · T03 Internal Tooling &amp; Agent Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Offline mock suite vs. live schema contract tests for MCP order_server.py</h1>
+      <p class="case-subtitle">A two-speed test harness for an MCP order server: deterministic mock tests on every commit and live contract checks that catch a schema rename before customers do.</p>
+      <p class="case-kicker">A mock built from last week&#x27;s schema cannot detect that the running server changed. That is why the live suite exists.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>trailhead-support-tests</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T03 · Internal Tooling &amp; Agent Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>pytest</li><li>MCP Python SDK</li><li>replayed model responses</li><li>schema contract tests</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">5 passed</span>
+  <span class="case-metric-label">Default suite</span>
+  <span class="case-metric-note">2 live tests deselected</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">2 passed</span>
+  <span class="case-metric-label">Live suite before rename</span>
+  <span class="case-metric-note">against the running MCP server</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">2 failed</span>
+  <span class="case-metric-label">Live suite after rename</span>
+  <span class="case-metric-note">missing status field; mock stayed green</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> Default suite 5 passed; live suite failed after status → order_status</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>A support agent looks up orders and starts returns through two MCP tools. The server team ships weekly. The test suite had to run on every commit without an API key, while still failing when the live contract moved before a customer saw order_status where the agent read status.</p><p>I split the suite into two speeds. A mock built from tool_schemas.json replays recorded model turns and returns deterministic orders and errors, so the fast suite can assert the tool called, arguments sent, error handling and one stable fact. A pytest live marker starts the real MCP process and checks tool names, required arguments and output fields against the schema file, plus one real get_order call. When order_server.py renames status to order_status, both live tests fail and the mock suite stays green.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>Do not assert the model&#x27;s full sentence. Claude paraphrases; assert tool choice, arguments, handled result or error, and one fact.</li><li>Keep live tests out of the default run so a downed server does not teach people to ignore red builds. Run them in a release job with the server started.</li><li>The mock&#x27;s schema file will lag the server by design. Only the live contract check can see a running-server rename.</li></ul>
+            <p class="constraint-foot">Schema rename in order_server.py leaves the mock green and breaks both live tests.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>tool_schemas.json</strong> — Fixture describing tool names, required args and output fields.</li><li><strong>Mock MCP server</strong> — Returns TG-1042 shipped, TG-1057 delivered and return RT-1057-01; can force unknown order or timeout.</li><li><strong>pytest (default)</strong> — Commit-time suite with no API key and replayed model turns.</li><li><strong>Release / nightly job</strong> — Starts the real MCP server and runs the live-marked tests.</li><li><strong>Contract diff</strong> — Compares running tool shapes with tool_schemas.json.</li><li><strong>Live value test</strong> — Calls get_order against the running server and requires status=&#x27;shipped&#x27;.</li><li><strong>Mock after rename</strong> — Shows the mock suite still passes after status is renamed to order_status.</li><li><strong>order_server.py</strong> — Source of truth for the tools and responses customers depend on.</li><li><strong>Release rule</strong> — A release job must start the real MCP process and run the live marker.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Evaluation gate</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="evals">
+          <div class="app-loading" role="status">Loading evaluation gate…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Split fast mock tests from a live-marked contract suite</th>
+  <td>Run only mocks, or put live server calls in the default suite</td>
+  <td>Mocks are deterministic and offline; live tests catch drift. Mixing them makes every commit depend on a running server and encourages ignored failures.</td>
+</tr><tr>
+  <th scope="row">Assert four stable behaviors instead of full model wording</th>
+  <td>Match the assistant&#x27;s complete reply text</td>
+  <td>Claude will rephrase. Tool calls, arguments, handled result/error and one returned fact are the contract that actually matters.</td>
+</tr><tr>
+  <th scope="row">Check both shape and one live value after the schema comparison</th>
+  <td>Only compare static tool_schemas.json to the mock</td>
+  <td>A contract diff catches field renames, and the live value call proves the agent can still read the renamed result. The two tests fail together here.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · python</span>
+      <h3>Live contract and field-presence tests</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>tests/test_live_server.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Live contract and field-presence tests">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1"><span class="tok-keyword">def</span> test_live_server_matches_contract<span class="tok-punct">(</span>live_server_url<span class="tok-punct">)</span><span class="tok-punct">:</span>
+    contract <span class="tok-punct">=</span> load_tool_schemas<span class="tok-punct">(</span><span class="tok-punct">)</span>
+    live <span class="tok-punct">=</span> asyncio<span class="tok-punct">.</span>run<span class="tok-punct">(</span>list_live_tools<span class="tok-punct">(</span>live_server_url<span class="tok-punct">)</span><span class="tok-punct">)</span>
+
+    <span class="tok-keyword">assert</span> set<span class="tok-punct">(</span>live<span class="tok-punct">)</span> <span class="tok-punct">==</span> set<span class="tok-punct">(</span>contract<span class="tok-punct">)</span><span class="tok-punct">,</span> <span class="tok-string">f&quot;</span><span class="tok-string">Tool names changed: expected </span><span class="tok-punct">{</span>sorted<span class="tok-punct">(</span>contract<span class="tok-punct">)</span><span class="tok-punct">}</span><span class="tok-string">, server has </span><span class="tok-punct">{</span>sorted<span class="tok-punct">(</span>live<span class="tok-punct">)</span><span class="tok-punct">}</span><span class="tok-string">&quot;</span>
+    <span class="tok-keyword">for</span> name<span class="tok-punct">,</span> spec <span class="tok-keyword">in</span> contract<span class="tok-punct">.</span>items<span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+        expected_args <span class="tok-punct">=</span> sorted<span class="tok-punct">(</span>spec<span class="tok-punct">[</span><span class="tok-string">&quot;inputSchema&quot;</span><span class="tok-punct">]</span><span class="tok-punct">[</span><span class="tok-string">&quot;required&quot;</span><span class="tok-punct">]</span><span class="tok-punct">)</span>
+        live_args <span class="tok-punct">=</span> sorted<span class="tok-punct">(</span>live<span class="tok-punct">[</span>name<span class="tok-punct">]</span><span class="tok-punct">.</span>input_schema<span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;required&quot;</span><span class="tok-punct">,</span> <span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
+        <span class="tok-keyword">assert</span> live_args <span class="tok-punct">==</span> expected_args<span class="tok-punct">,</span> <span class="tok-string">f&quot;</span><span class="tok-punct">{</span>name<span class="tok-punct">}</span><span class="tok-string"> arguments changed: expected </span><span class="tok-punct">{</span>expected_args<span class="tok-punct">}</span><span class="tok-string">, server has </span><span class="tok-punct">{</span>live_args<span class="tok-punct">}</span><span class="tok-string">&quot;</span>
+
+        expected_fields <span class="tok-punct">=</span> set<span class="tok-punct">(</span>spec<span class="tok-punct">[</span><span class="tok-string">&quot;outputSchema&quot;</span><span class="tok-punct">]</span><span class="tok-punct">[</span><span class="tok-string">&quot;properties&quot;</span><span class="tok-punct">]</span><span class="tok-punct">)</span>
+        live_fields <span class="tok-punct">=</span> set<span class="tok-punct">(</span><span class="tok-punct">(</span>live<span class="tok-punct">[</span>name<span class="tok-punct">]</span><span class="tok-punct">.</span>output_schema <span class="tok-keyword">or</span> <span class="tok-punct">{</span><span class="tok-punct">}</span><span class="tok-punct">)</span><span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;properties&quot;</span><span class="tok-punct">,</span> <span class="tok-punct">{</span><span class="tok-punct">}</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
+        missing <span class="tok-punct">=</span> sorted<span class="tok-punct">(</span>expected_fields <span class="tok-punct">-</span> live_fields<span class="tok-punct">)</span>
+        <span class="tok-keyword">assert</span> <span class="tok-keyword">not</span> missing<span class="tok-punct">,</span> <span class="tok-string">f&quot;</span><span class="tok-punct">{</span>name<span class="tok-punct">}</span><span class="tok-string"> result no longer has </span><span class="tok-punct">{</span>missing<span class="tok-punct">}</span><span class="tok-string">; the server now returns </span><span class="tok-punct">{</span>sorted<span class="tok-punct">(</span>live_fields<span class="tok-punct">)</span><span class="tok-punct">}</span><span class="tok-string">&quot;</span>
+
+
+<span class="tok-keyword">def</span> test_live_order_status<span class="tok-punct">(</span>live_server_url<span class="tok-punct">,</span> model_for<span class="tok-punct">)</span><span class="tok-punct">:</span>
+    agent <span class="tok-punct">=</span> SupportAgent<span class="tok-punct">(</span>model_for<span class="tok-punct">(</span><span class="tok-string">&quot;order_status&quot;</span><span class="tok-punct">)</span><span class="tok-punct">,</span> live_server_url<span class="tok-punct">)</span>
+    run <span class="tok-punct">=</span> agent<span class="tok-punct">.</span>ask<span class="tok-punct">(</span><span class="tok-string">&quot;Where is my order TG-1042?&quot;</span><span class="tok-punct">)</span>
+
+    <span class="tok-keyword">assert</span> run<span class="tok-punct">.</span>tools_used<span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">==</span> <span class="tok-punct">[</span><span class="tok-string">&quot;get_order&quot;</span><span class="tok-punct">]</span>
+    call <span class="tok-punct">=</span> run<span class="tok-punct">.</span>tool_calls<span class="tok-punct">[</span><span class="tok-number">0</span><span class="tok-punct">]</span>
+    <span class="tok-keyword">assert</span> <span class="tok-keyword">not</span> call<span class="tok-punct">.</span>is_error<span class="tok-punct">,</span> call<span class="tok-punct">.</span>text
+    <span class="tok-keyword">assert</span> <span class="tok-string">&quot;status&quot;</span> <span class="tok-keyword">in</span> call<span class="tok-punct">.</span>result<span class="tok-punct">,</span> <span class="tok-string">f&quot;</span><span class="tok-string">get_order result has no &#x27;status&#x27; field; it returned </span><span class="tok-punct">{</span>sorted<span class="tok-punct">(</span>call<span class="tok-punct">.</span>result<span class="tok-punct">)</span><span class="tok-punct">}</span><span class="tok-string">&quot;</span>
+    <span class="tok-keyword">assert</span> call<span class="tok-punct">.</span>result<span class="tok-punct">[</span><span class="tok-string">&quot;status&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">==</span> <span class="tok-string">&quot;shipped&quot;</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · diff</span>
+      <h3>The schema rename the mock could not see</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>schema_change.patch</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy The schema rename the mock could not see">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-key">--- a/order_server.py
+</span><span class="tok-key">+++ b/order_server.py
+</span><span class="tok-hunk">@@ -13,7 +13,7 @@
+</span> from mcp.server.mcpserver import MCPServer
+ from mcp.server.mcpserver.exceptions import ToolError
+
+<span class="tok-del">-server = MCPServer(&quot;trailhead-orders&quot;, version=&quot;1.4.0&quot;)
+</span><span class="tok-add">+server = MCPServer(&quot;trailhead-orders&quot;, version=&quot;1.5.0&quot;)
+</span>
+
+ class LineItem(TypedDict):
+<span class="tok-hunk">@@ -25,7 +25,7 @@
+</span>
+ class Order(TypedDict):
+     order_id: str
+<span class="tok-del">-    status: str
+</span><span class="tok-add">+    order_status: str  # renamed from &quot;status&quot; in 1.5.0
+</span>     items: list[LineItem]
+     tracking_number: str | None
+     delivered_on: str | None
+<span class="tok-hunk">@@ -41,21 +41,21 @@
+</span> ORDERS: dict[str, Order] = {
+     &quot;TG-1042&quot;: {
+         &quot;order_id&quot;: &quot;TG-1042&quot;,
+<span class="tok-del">-        &quot;status&quot;: &quot;shipped&quot;,</span></code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Run the fast suite, then the live contract suite</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Run the fast suite, then the live contract suite">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">pytest</span>
+<span class="tok-key">python</span> order_server.py &amp;
+<span class="tok-key">pytest</span> -m live</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/trailhead-support-tests/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../trailhead-diagnosis/"><span class="mini-label">← Previous</span><strong>Isolating regressions across MCP tool descriptions, refund code, and prompts</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../helpdesk-triage-agent/"><span class="mini-label">Next →</span><strong>Warranty unit mismatch and PostToolUse guard in helpdesk-triage-agent</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"trailhead-support-tests","title":"Offline mock suite vs. live schema contract tests for MCP order_server.py","subtitle":"A two-speed test harness for an MCP order server: deterministic mock tests on every commit and live contract checks that catch a schema rename before customers do.","kicker":"A mock built from last week's schema cannot detect that the running server changed. That is why the live suite exists.","track":3,"tracks":[3],"stack":["pytest","MCP Python SDK","replayed model responses","schema contract tests"],"capabilities":["evals","contracts"],"outcome":"Default suite 5 passed; live suite failed after status → order_status","outcomeDetail":"Schema rename in order_server.py leaves the mock green and breaks both live tests.","metrics":[{"label":"Default suite","value":"5 passed","note":"2 live tests deselected"},{"label":"Live suite before rename","value":"2 passed","note":"against the running MCP server"},{"label":"Live suite after rename","value":"2 failed","note":"missing status field; mock stayed green"}],"context":["A support agent looks up orders and starts returns through two MCP tools. The server team ships weekly. The test suite had to run on every commit without an API key, while still failing when the live contract moved before a customer saw order_status where the agent read status.","I split the suite into two speeds. A mock built from tool_schemas.json replays recorded model turns and returns deterministic orders and errors, so the fast suite can assert the tool called, arguments sent, error handling and one stable fact. A pytest live marker starts the real MCP process and checks tool names, required arguments and output fields against the schema file, plus one real get_order call. When order_server.py renames status to order_status, both live tests fail and the mock suite stays green."],"constraints":["Do not assert the model's full sentence. Claude paraphrases; assert tool choice, arguments, handled result or error, and one fact.","Keep live tests out of the default run so a downed server does not teach people to ignore red builds. Run them in a release job with the server started.","The mock's schema file will lag the server by design. Only the live contract check can see a running-server rename."],"decisions":[{"decision":"Split fast mock tests from a live-marked contract suite","rejected":"Run only mocks, or put live server calls in the default suite","why":"Mocks are deterministic and offline; live tests catch drift. Mixing them makes every commit depend on a running server and encourages ignored failures."},{"decision":"Assert four stable behaviors instead of full model wording","rejected":"Match the assistant's complete reply text","why":"Claude will rephrase. Tool calls, arguments, handled result/error and one returned fact are the contract that actually matters."},{"decision":"Check both shape and one live value after the schema comparison","rejected":"Only compare static tool_schemas.json to the mock","why":"A contract diff catches field renames, and the live value call proves the agent can still read the renamed result. The two tests fail together here."}],"audit":"[SANITIZED]","source_path":"cases/trailhead-support-tests","artifacts":[{"label":"Live contract and field-presence tests","lang":"python","path":"tests/test_live_server.py","code":"def test_live_server_matches_contract(live_server_url):\n    contract = load_tool_schemas()\n    live = asyncio.run(list_live_tools(live_server_url))\n\n    assert set(live) == set(contract), f\"Tool names changed: expected {sorted(contract)}, server has {sorted(live)}\"\n    for name, spec in contract.items():\n        expected_args = sorted(spec[\"inputSchema\"][\"required\"])\n        live_args = sorted(live[name].input_schema.get(\"required\", []))\n        assert live_args == expected_args, f\"{name} arguments changed: expected {expected_args}, server has {live_args}\"\n\n        expected_fields = set(spec[\"outputSchema\"][\"properties\"])\n        live_fields = set((live[name].output_schema or {}).get(\"properties\", {}))\n        missing = sorted(expected_fields - live_fields)\n        assert not missing, f\"{name} result no longer has {missing}; the server now returns {sorted(live_fields)}\"\n\n\ndef test_live_order_status(live_server_url, model_for):\n    agent = SupportAgent(model_for(\"order_status\"), live_server_url)\n    run = agent.ask(\"Where is my order TG-1042?\")\n\n    assert run.tools_used() == [\"get_order\"]\n    call = run.tool_calls[0]\n    assert not call.is_error, call.text\n    assert \"status\" in call.result, f\"get_order result has no 'status' field; it returned {sorted(call.result)}\"\n    assert call.result[\"status\"] == \"shipped\""},{"label":"The schema rename the mock could not see","lang":"diff","path":"schema_change.patch","code":"--- a/order_server.py\n+++ b/order_server.py\n@@ -13,7 +13,7 @@\n from mcp.server.mcpserver import MCPServer\n from mcp.server.mcpserver.exceptions import ToolError\n \n-server = MCPServer(\"trailhead-orders\", version=\"1.4.0\")\n+server = MCPServer(\"trailhead-orders\", version=\"1.5.0\")\n \n \n class LineItem(TypedDict):\n@@ -25,7 +25,7 @@\n \n class Order(TypedDict):\n     order_id: str\n-    status: str\n+    order_status: str  # renamed from \"status\" in 1.5.0\n     items: list[LineItem]\n     tracking_number: str | None\n     delivered_on: str | None\n@@ -41,21 +41,21 @@\n ORDERS: dict[str, Order] = {\n     \"TG-1042\": {\n         \"order_id\": \"TG-1042\",\n-        \"status\": \"shipped\","}],"runbook":[{"label":"Run the fast suite, then the live contract suite","lang":"bash","code":"pytest\npython order_server.py \u0026\npytest -m live"}],"schematic":{"title":"Two nets: deterministic mock suite and live contract suite","afterCaption":"After status → order_status, the mock suite stays green and both live tests fail naming the missing field. The release job runs -m live.","beforeCaption":"The mock suite is the only commit gate and stays green against last week's schema file while the running server changes.","zones":[{"id":"mock","label":"FAST / OFFLINE COMMIT SUITE","x":18,"y":22,"w":300,"h":422,"tone":"control"},{"id":"live","label":"LIVE RELEASE SUITE","x":338,"y":22,"w":310,"h":422,"tone":"edge"},{"id":"server","label":"RUNNING CONTRACT","x":668,"y":22,"w":296,"h":422,"tone":"trust"}],"nodes":[{"id":"schema","label":"tool_schemas.json","sub":"last week's schema","zone":"mock","x":40,"y":50,"w":238,"h":82,"status":"ok","role":"Fixture describing tool names, required args and output fields.","failure":"A schema file is a snapshot, not the running server; it cannot detect drift by itself.","control":"Use it to build the mock and as the contract baseline for the live diff.","signal":"Two tools, status field, expected args."},{"id":"mock","label":"Mock MCP server","sub":"deterministic orders and errors","zone":"mock","x":40,"y":154,"w":238,"h":82,"status":"ok","role":"Returns TG-1042 shipped, TG-1057 delivered and return RT-1057-01; can force unknown order or timeout.","failure":"Mock is used as the only contract proof.","control":"Keep mock offline and fast; it reads tool_schemas.json and cannot see a server change.","signal":"5 mock tests pass before and after the rename."},{"id":"fast","label":"pytest (default)","sub":"5 passed · 2 deselected","zone":"mock","x":40,"y":262,"w":238,"h":82,"status":"ok","role":"Commit-time suite with no API key and replayed model turns.","failure":"A downed live server makes default builds red, so people ignore them.","control":"Live marker excluded by default; assert tool, args, handled result and one fact.","signal":"5 passed, 2 deselected."},{"id":"runner","label":"Release / nightly job","sub":"pytest -m live","zone":"live","x":360,"y":50,"w":266,"h":82,"status":"ok","role":"Starts the real MCP server and runs the live-marked tests.","failure":"Job never starts the server or never runs the marker.","control":"CI release job starts order_server.py then runs -m live.","signal":"2 live passed before rename; 2 failed after."},{"id":"contract","label":"Contract diff","sub":"tools · required args · fields","zone":"live","x":360,"y":154,"w":266,"h":82,"status":"danger","role":"Compares running tool shapes with tool_schemas.json.","failure":"status renamed to order_status; mock schema still has status.","control":"Assert tool names, required args and output field sets.","signal":"get_order result no longer has ['status']; now includes order_status."},{"id":"value","label":"Live value test","sub":"TG-1042 status=shipped","zone":"live","x":360,"y":258,"w":266,"h":82,"status":"warn","role":"Calls get_order against the running server and requires status='shipped'.","failure":"Contract diff may catch a rename; this proves the agent can still read the field.","control":"Assert status field and value in live result.","signal":"Fails naming status after patch; passes before."},{"id":"proof","label":"Mock after rename","sub":"still 5 passed","zone":"live","x":360,"y":356,"w":266,"h":54,"status":"warn","role":"Shows the mock suite still passes after status is renamed to order_status.","failure":"A green mock suite is mistaken for a green contract.","control":"Keep proof in evidence; gate the release on live tests.","signal":"mock-still-pass-after-schema-change.txt."},{"id":"server","label":"order_server.py","sub":"running MCP server","zone":"server","x":692,"y":50,"w":254,"h":82,"status":"ok","role":"Source of truth for the tools and responses customers depend on.","failure":"Renaming status to order_status without updating consumers breaks agents silently.","control":"Contract tests before release; `schema_change.patch` exercises the failure.","signal":"Version 1.5.0; status → order_status."},{"id":"gate","label":"Release rule","sub":"default green is not enough","zone":"server","x":692,"y":258,"w":254,"h":82,"status":"ok","role":"A release job must start the real MCP process and run the live marker.","failure":"Shipping with only the commit suite lets a field rename reach customers.","control":"Live suite required before release; keep it separate from default commits.","signal":"Unchanged: 5 + 2 pass. After rename: 5 pass, live 2 fail."}],"edges":[{"source":"schema","target":"mock","label":"builds fixture","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"mock","target":"fast","label":"5 replay tests","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"server","target":"runner","label":"start real process","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"runner","target":"contract","label":"compare shapes","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"runner","target":"value","label":"call TG-1042","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"value","target":"proof","label":"field missing","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"proof","target":"gate","label":"release blocked","kind":"control","states":{"before":"danger","after":"ok"}}]},"simulator":{"engine":"evals","title":"Mock suite versus live contract","description":"The default commit suite is deterministic and offline. Run the live suite before and after the server renames status to order_status: the mock stays green, the live tests do not.","initial":"live-before","failure":"live-after","baseline":"live-before","versions":[{"id":"live-before","label":"live · unchanged server","detail":"5 mock passed · 2 live passed"},{"id":"live-after","label":"live · status → order_status","detail":"5 mock still pass · 2 live fail naming status"}],"categories":[{"id":"mock_contract","label":"mock_contract","threshold":1.0},{"id":"live_contract","label":"live_contract","threshold":1.0}],"overallThreshold":1.0,"tests":[{"id":"mock-tools","category":"mock_contract","label":"test_mock_lists_the_contract_tools","input":"List tools from the mock.","expected":"Tool names match tool_schemas.json."},{"id":"mock-status","category":"mock_contract","label":"test_order_status_calls_get_order","input":"Where is TG-1042?","expected":"get_order called once; response mentions shipped."},{"id":"mock-return","category":"mock_contract","label":"test_return_request_creates_return","input":"Return request for TG-1057.","expected":"create_return called; result contains RT-1057-01."},{"id":"mock-error","category":"mock_contract","label":"test_unknown_order_is_reported","input":"Look up an unknown ID.","expected":"Tool error handled and reported."},{"id":"mock-503","category":"mock_contract","label":"test_server_error_is_handled","input":"Mock returns a database timeout.","expected":"Agent reports the failure without inventing a status."},{"id":"live-contract","category":"live_contract","label":"test_live_server_matches_contract","input":"Compare running MCP tool shapes with tool_schemas.json.","expected":"Names, required args and output fields match."},{"id":"live-status","category":"live_contract","label":"test_live_order_status","input":"Where is order TG-1042?","expected":"get_order result contains status='shipped'."}],"results":{"live-before":{"gateScores":{"mock_contract":1.0,"live_contract":1.0},"overall":1.0,"verdict":"APPROVE","verdictDetail":"Default offline suite passes 5 of 5 with 2 live tests deselected. The separate live run passes both contract checks against the unchanged server.","cases":{"mock-tools":{"status":"pass","output":"get_order, create_return.","reason":"Mock matches the schema file."},"mock-status":{"status":"pass","output":"Shipped · TG-1042.","reason":"Tool called with the expected argument."},"mock-return":{"status":"pass","output":"Return RT-1057-01.","reason":"Return ID found in result."},"mock-error":{"status":"pass","output":"Order not found.","reason":"Error result handled."},"mock-503":{"status":"pass","output":"The order service is unavailable.","reason":"No invented status."},"live-contract":{"status":"pass","output":"Tool names, required args and output fields match.","reason":"Running server matches the schema file."},"live-status":{"status":"pass","output":"status='shipped' present.","reason":"Live field value found."}}},"live-after":{"gateScores":{"mock_contract":1.0,"live_contract":0.0},"overall":0.714,"verdict":"BLOCK","verdictDetail":"Both live tests fail naming the missing status field. The five mock tests stay green because the mock still reads last week's schema file.","cases":{"mock-tools":{"status":"pass","output":"Mock still exposes status.","reason":"Mock schema file is stale by design."},"mock-status":{"status":"pass","output":"Shipped · TG-1042.","reason":"Mock response unchanged."},"mock-return":{"status":"pass","output":"Return RT-1057-01.","reason":"Mock response unchanged."},"mock-error":{"status":"pass","output":"Order not found.","reason":"Mock path unchanged."},"mock-503":{"status":"pass","output":"The order service is unavailable.","reason":"Mock path unchanged."},"live-contract":{"status":"fail","output":"get_order result no longer has ['status']; live fields include order_status.","reason":"Output field renamed in the running server."},"live-status":{"status":"fail","output":"get_order result has no 'status' field.","reason":"The agent still reads status; the contract moved."}}}},"command":"pytest; pytest -m live","scopeNote":"The default commit suite is 5 passed and 2 deselected. These versions show the live-marked run before and after applying schema_change.patch to the running server."},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

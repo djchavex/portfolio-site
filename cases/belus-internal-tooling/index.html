@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FastAPI control plane and RBAC boundary for 19 ported Retool apps · Tiago Chaves</title>
+  <meta name="description" content="FastAPI control plane and RBAC boundary for 19 ported Retool apps — A working replacement for a Retool-heavy internal tool estate: one FastAPI control plane, versioned query YAML, shared ops modules, RBAC, audit and a safe write preview. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="belus-internal-tooling">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 03</a><span aria-hidden="true">/</span>
+        <span aria-current="page">belus-internal-tooling</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 07 · T03 Internal Tooling &amp; Agent Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">FastAPI control plane and RBAC boundary for 19 ported Retool apps</h1>
+      <p class="case-subtitle">A working replacement for a Retool-heavy internal tool estate: one FastAPI control plane, versioned query YAML, shared ops modules, RBAC, audit and a safe write preview.</p>
+      <p class="case-kicker">Putting credentials, queries and permissions behind one reviewable boundary is the hard part of replacing nineteen screens.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>belus-internal-tooling</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T03 · Internal Tooling &amp; Agent Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>FastAPI</li><li>PostgreSQL</li><li>Keycloak</li><li>React 19</li><li>Docker Compose</li><li>Kustomize</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">19 / 20</span>
+  <span class="case-metric-label">Retool apps ported</span>
+  <span class="case-metric-note">support, event ops and onboarding surfaces</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">656</span>
+  <span class="case-metric-label">Library queries</span>
+  <span class="case-metric-note">97 shared Retool queries mapped by id</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">1,424</span>
+  <span class="case-metric-label">Automated tests</span>
+  <span class="case-metric-note">connectors and apps in the prototype</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> 19 of 20 apps ported; 1,424 automated tests</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>Internal tools at Belus ran across three Retool spaces. Logic was copied between apps, access mixed groups with hard-coded emails, changes went from a Retool branch to live with no staging path, and queries drifted after tables moved. A platform team already had a service account that could connect to everything, which was convenient and hard to audit.</p><p>I built a replacement that keeps what Retool does well—a resource layer, shared query library, quick app building, and workflows—while owning the platform. Every app calls POST /api/q/&lt;slug&gt;. The API checks app access and user roles, validates parameters, applies the write guard, runs the query with the signed-in person&#x27;s resource key and writes an audit row. Nineteen apps share one kit and one ops module rather than nineteen copies.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>No credentials in frontend code. Calls use the signed-in person&#x27;s own API key, not an org-wide service key.</li><li>A large port cannot touch production on day one. Writes preview in Test mode and require an explicit live-write role.</li><li>The prototype is not production. Real data is not connected; the next phase is read-only sources, then a separate deployment plan.</li></ul>
+            <p class="constraint-foot">Prototype only; real data not connected, writes remain in Test mode until team sign-off.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>19 app frontends</strong> — Support and event-ops apps rendered from one design system and app kit.</li><li><strong>Shared ops modules</strong> — One import path for modules used across ops apps.</li><li><strong>FastAPI control plane</strong> — Validates app access, user roles and params; applies write guard; runs the query with the signed-in user&#x27;s key.</li><li><strong>Versioned query library</strong> — Git-reviewable definitions for resource binding, params and app scope.</li><li><strong>Write guard + Test mode</strong> — Shows exact write effects before enabling a live mutation.</li><li><strong>Postgres resources</strong> — Data sources reached through connectors, not from the browser.</li><li><strong>RBAC + audit</strong> — Records grants, overrides, library publishes, previews and live writes.</li><li><strong>Workflows</strong> — Ports the two Retool workflows onto the same identity and audit plane.</li><li><strong>Prototype boundary</strong> — Real data is not connected; MIC-Entry remains unported.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Access boundary simulator</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="policy">
+          <div class="app-loading" role="status">Loading access boundary simulator…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">One shared FastAPI backend owns resources, queries, RBAC and audit</th>
+  <td>Put SQL and connectors in each of nineteen frontends</td>
+  <td>Per-app credentials and queries repeat the Retool failure mode. One audited API lets the frontends stay thin and makes permissions enforceable in one place.</td>
+</tr><tr>
+  <th scope="row">Versioned query library in git-reviewed YAML</th>
+  <td>Keep queries as opaque app state</td>
+  <td>A shared library keeps parameter schemas, resource binding and app scope reviewable. Admin can publish versions without losing the git record.</td>
+</tr><tr>
+  <th scope="row">Test mode is the default for every write</th>
+  <td>Enable live writes with the first wave of ports</td>
+  <td>Operators can inspect exactly what a write would do before any team signs off. Live execution stays behind a separate role.</td>
+</tr><tr>
+  <th scope="row">Shared ops modules imported by every ops app</th>
+  <td>Continue maintaining per-app Create Event and event drawer copies</td>
+  <td>One fix reaches every app, and the event time-zone change lands where apps already import it.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · yaml</span>
+      <h3>Versioned query definition with typed parameters and app scope</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>belus-tooling-api/queries/access_items/list.yaml</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Versioned query definition with typed parameters and app scope">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1">name: Access items
+description: Shared logins analysts use to sign up / sign in to company events and websites (name<span class="tok-punct">,</span> username<span class="tok-punct">,</span> password<span class="tok-punct">,</span> URL<span class="tok-punct">,</span>
+  notes<span class="tok-punct">,</span> status<span class="tok-punct">,</span> created / modified)<span class="tok-punct">,</span> optionally filtered by ids<span class="tok-punct">,</span> statuses and name. Classic shared query AccessItemsQuery
+  (EventOpsHeader<span class="tok-string">&#x27;s access-items drawer; it passes status &#x27;</span>active<span class="tok-string">&#x27; unless &quot;show inactive&quot; is on). The classic inputs ids
+  / status / itemName bind $accessItemIds / $accessItemStatus / $accessItemItemName.
+resource: production-gql
+kind: graphql
+mutates: false
+graphql_file: list.graphql
+variables:
+  accessItemIds: &#x27;</span><span class="tok-punct">{</span><span class="tok-punct">{</span>ids<span class="tok-punct">}</span><span class="tok-punct">}</span><span class="tok-string">&#x27;
+  accessItemStatus: &#x27;</span><span class="tok-punct">{</span><span class="tok-punct">{</span>status<span class="tok-punct">}</span><span class="tok-punct">}</span><span class="tok-string">&#x27;
+  accessItemItemName: &#x27;</span><span class="tok-punct">{</span><span class="tok-punct">{</span>itemName<span class="tok-punct">}</span><span class="tok-punct">}</span>&#x27;
+params:
+<span class="tok-punct">-</span> name<span class="tok-punct">:</span> ids
+  type: array
+  items: integer
+  description: Only these access items
+<span class="tok-punct">-</span> name<span class="tok-punct">:</span> status
+  type: array
+  items: string
+  description: Statuses to include<span class="tok-punct">,</span> e.g. <span class="tok-punct">[</span>active<span class="tok-punct">]</span>; <span class="tok-keyword">null</span> = all
+<span class="tok-punct">-</span> name<span class="tok-punct">:</span> itemName
+  type: string
+  description: Item name filter</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · python</span>
+      <h3>Built-in roles and write-guard intent</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>belus-tooling-api/app/auth/rbac.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Built-in roles and write-guard intent">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2">    {&quot;name&quot;: &quot;platform-admin&quot;, &quot;description&quot;: &quot;Everything: resources, secrets, apps, users, roles, all queries. &quot;
+     &quot;Implies every permission.&quot;, &quot;builtin&quot;: True},
+    {&quot;name&quot;: &quot;builder&quot;, &quot;description&quot;: &quot;Create, edit and publish library queries and workflows; run them from the &quot;
+     &quot;editor.&quot;, &quot;builtin&quot;: True},
+    {&quot;name&quot;: &quot;tooling-user&quot;, &quot;description&quot;: &quot;Use internal apps and run their read queries (every signed-in user).&quot;,
+     &quot;builtin&quot;: True},
+    {&quot;name&quot;: &quot;tooling-writer&quot;, &quot;description&quot;: &quot;Run write queries LIVE (Test mode off) in every app. Others can only &quot;
+     &quot;preview.&quot;, &quot;builtin&quot;: True},
+    {&quot;name&quot;: &quot;onboarding-auditor&quot;, &quot;description&quot;: &quot;Open the onboarding audit dashboard: list and download the sheets &quot;
+     &quot;and run logs Batch User Creation archives in S3 (they hold customer data).&quot;, &quot;builtin&quot;: True},
+    {&quot;name&quot;: &quot;onboarding-audit-admin&quot;, &quot;description&quot;: &quot;Delete archived onboarding sheets and logs from the audit &quot;
+     &quot;dashboard (live, Test mode off).&quot;, &quot;builtin&quot;: True},
+    {&quot;name&quot;: &quot;sourcing-quality-admin&quot;, &quot;description&quot;: &quot;Intake Coaching&#x27;s Admin page: team-wide KPIs, trends, by &quot;</code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Inspect the API test inventory</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Inspect the API test inventory">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">cd</span> belus-tooling-api
+<span class="tok-key">pytest</span> --collect-only -q</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/belus-internal-tooling/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../edge-fleet-remediation-lab/"><span class="mini-label">← Previous</span><strong>Bounded remediation and K3s overlay lab for edge fleets</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../tidewell-connector-rbac/"><span class="mini-label">Next →</span><strong>Group-derived OAuth scopes and HTTP 403 enforcement on MCP tools</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"belus-internal-tooling","title":"FastAPI control plane and RBAC boundary for 19 ported Retool apps","subtitle":"A working replacement for a Retool-heavy internal tool estate: one FastAPI control plane, versioned query YAML, shared ops modules, RBAC, audit and a safe write preview.","kicker":"Putting credentials, queries and permissions behind one reviewable boundary is the hard part of replacing nineteen screens.","track":3,"tracks":[2,3],"stack":["FastAPI","PostgreSQL","Keycloak","React 19","Docker Compose","Kustomize"],"capabilities":["platform","access","network"],"outcome":"19 of 20 apps ported; 1,424 automated tests","outcomeDetail":"Prototype only; real data not connected, writes remain in Test mode until team sign-off.","metrics":[{"label":"Retool apps ported","value":"19 / 20","note":"support, event ops and onboarding surfaces"},{"label":"Library queries","value":"656","note":"97 shared Retool queries mapped by id"},{"label":"Automated tests","value":"1,424","note":"connectors and apps in the prototype"}],"context":["Internal tools at Belus ran across three Retool spaces. Logic was copied between apps, access mixed groups with hard-coded emails, changes went from a Retool branch to live with no staging path, and queries drifted after tables moved. A platform team already had a service account that could connect to everything, which was convenient and hard to audit.","I built a replacement that keeps what Retool does well—a resource layer, shared query library, quick app building, and workflows—while owning the platform. Every app calls POST /api/q/\u003cslug>. The API checks app access and user roles, validates parameters, applies the write guard, runs the query with the signed-in person's resource key and writes an audit row. Nineteen apps share one kit and one ops module rather than nineteen copies."],"constraints":["No credentials in frontend code. Calls use the signed-in person's own API key, not an org-wide service key.","A large port cannot touch production on day one. Writes preview in Test mode and require an explicit live-write role.","The prototype is not production. Real data is not connected; the next phase is read-only sources, then a separate deployment plan."],"decisions":[{"decision":"One shared FastAPI backend owns resources, queries, RBAC and audit","rejected":"Put SQL and connectors in each of nineteen frontends","why":"Per-app credentials and queries repeat the Retool failure mode. One audited API lets the frontends stay thin and makes permissions enforceable in one place."},{"decision":"Versioned query library in git-reviewed YAML","rejected":"Keep queries as opaque app state","why":"A shared library keeps parameter schemas, resource binding and app scope reviewable. Admin can publish versions without losing the git record."},{"decision":"Test mode is the default for every write","rejected":"Enable live writes with the first wave of ports","why":"Operators can inspect exactly what a write would do before any team signs off. Live execution stays behind a separate role."},{"decision":"Shared ops modules imported by every ops app","rejected":"Continue maintaining per-app Create Event and event drawer copies","why":"One fix reaches every app, and the event time-zone change lands where apps already import it."}],"audit":"[SANITIZED]","source_path":"cases/belus-internal-tooling","artifacts":[{"label":"Versioned query definition with typed parameters and app scope","lang":"yaml","path":"belus-tooling-api/queries/access_items/list.yaml","code":"name: Access items\ndescription: Shared logins analysts use to sign up / sign in to company events and websites (name, username, password, URL,\n  notes, status, created / modified), optionally filtered by ids, statuses and name. Classic shared query AccessItemsQuery\n  (EventOpsHeader's access-items drawer; it passes status 'active' unless \"show inactive\" is on). The classic inputs ids\n  / status / itemName bind $accessItemIds / $accessItemStatus / $accessItemItemName.\nresource: production-gql\nkind: graphql\nmutates: false\ngraphql_file: list.graphql\nvariables:\n  accessItemIds: '{{ids}}'\n  accessItemStatus: '{{status}}'\n  accessItemItemName: '{{itemName}}'\nparams:\n- name: ids\n  type: array\n  items: integer\n  description: Only these access items\n- name: status\n  type: array\n  items: string\n  description: Statuses to include, e.g. [active]; null = all\n- name: itemName\n  type: string\n  description: Item name filter"},{"label":"Built-in roles and write-guard intent","lang":"python","path":"belus-tooling-api/app/auth/rbac.py","code":"    {\"name\": \"platform-admin\", \"description\": \"Everything: resources, secrets, apps, users, roles, all queries. \"\n     \"Implies every permission.\", \"builtin\": True},\n    {\"name\": \"builder\", \"description\": \"Create, edit and publish library queries and workflows; run them from the \"\n     \"editor.\", \"builtin\": True},\n    {\"name\": \"tooling-user\", \"description\": \"Use internal apps and run their read queries (every signed-in user).\",\n     \"builtin\": True},\n    {\"name\": \"tooling-writer\", \"description\": \"Run write queries LIVE (Test mode off) in every app. Others can only \"\n     \"preview.\", \"builtin\": True},\n    {\"name\": \"onboarding-auditor\", \"description\": \"Open the onboarding audit dashboard: list and download the sheets \"\n     \"and run logs Batch User Creation archives in S3 (they hold customer data).\", \"builtin\": True},\n    {\"name\": \"onboarding-audit-admin\", \"description\": \"Delete archived onboarding sheets and logs from the audit \"\n     \"dashboard (live, Test mode off).\", \"builtin\": True},\n    {\"name\": \"sourcing-quality-admin\", \"description\": \"Intake Coaching's Admin page: team-wide KPIs, trends, by \""}],"runbook":[{"label":"Inspect the API test inventory","lang":"bash","code":"cd belus-tooling-api\npytest --collect-only -q"}],"schematic":{"title":"One audited backend behind nineteen thin apps","afterCaption":"Apps call /api/q/\u003cslug>; the API checks role, app, parameters, write guard, resource key and audit in one boundary.","beforeCaption":"Per-app Retool copies carry their own queries, credentials and group checks; a fix lands in one screen and drifts in another.","zones":[{"id":"client","label":"CLIENT BOUNDARY · NO RESOURCE CREDENTIALS","x":18,"y":22,"w":248,"h":420,"tone":"edge"},{"id":"api","label":"SHARED API BOUNDARY","x":286,"y":22,"w":356,"h":420,"tone":"control"},{"id":"data","label":"DATA + EVIDENCE BOUNDARY","x":662,"y":22,"w":302,"h":420,"tone":"trust"}],"nodes":[{"id":"apps","label":"19 app frontends","sub":"React 19 · shared kit","zone":"client","x":40,"y":46,"w":198,"h":68,"status":"ok","role":"Support and event-ops apps rendered from one design system and app kit.","failure":"Generated apps present controls that bypass server-side permission.","control":"No resource credentials in the browser; app membership and write permission enforced by the API.","signal":"App slug, signed-in OIDC user, UI build hash."},{"id":"opsui","label":"Shared ops modules","sub":"Create Event · event drawer · header","zone":"client","x":40,"y":150,"w":198,"h":68,"status":"ok","role":"One import path for modules used across ops apps.","failure":"Copy-paste modules drift when one app gets a fix.","control":"Single @belus/ops-ui package; one change reaches every consumer.","signal":"Component build version and import graph in tests."},{"id":"api","label":"FastAPI control plane","sub":"POST /api/q/\u003cslug>","zone":"api","x":312,"y":46,"w":304,"h":68,"status":"ok","role":"Validates app access, user roles and params; applies write guard; runs the query with the signed-in user's key.","failure":"SQL or connectors live in frontends; a shared backend key makes every app overprivileged.","control":"OIDC identity, RBAC, per-app permissions, write preview, audit, uploads.","signal":"Request slug, principal, effective roles, decision and audit row."},{"id":"library","label":"Versioned query library","sub":"656 queries · YAML in git","zone":"api","x":312,"y":154,"w":304,"h":68,"status":"ok","role":"Git-reviewable definitions for resource binding, params and app scope.","failure":"Opaque app state or an unpublishable library makes every fix a redeploy.","control":"Admin version/publish; YAML remains reviewable source of truth.","signal":"Query revision, parameter schema, mutates flag, app list."},{"id":"guard","label":"Write guard + Test mode","sub":"Preview by default · live needs role","zone":"api","x":312,"y":260,"w":304,"h":68,"status":"warn","role":"Shows exact write effects before enabling a live mutation.","failure":"The first port can touch production with no staging environment.","control":"tooling-writer or platform-admin required for live; app write permission for preview.","signal":"Preview diff, live-write role check and audit event."},{"id":"db","label":"Postgres resources","sub":"Prod analytics + Retool parity","zone":"data","x":686,"y":46,"w":254,"h":68,"status":"ok","role":"Data sources reached through connectors, not from the browser.","failure":"A connector that reads a moved table ships silently.","control":"77 connector types tested against fakes and real engines where available.","signal":"Connector result, query timing and sanitized error class."},{"id":"audit","label":"RBAC + audit","sub":"Roles · overrides · query runs","zone":"data","x":686,"y":156,"w":254,"h":68,"status":"ok","role":"Records grants, overrides, library publishes, previews and live writes.","failure":"Frontend hiding is mistaken for enforcement; user-id allowlists live in app code.","control":"API refuses unauthorized calls; Admin manages roles and per-user overrides.","signal":"Audit row with actor, role, app, query, preview/live and result."},{"id":"workflows","label":"Workflows","sub":"Batch onboarding · support ticket","zone":"data","x":686,"y":266,"w":254,"h":68,"status":"ok","role":"Ports the two Retool workflows onto the same identity and audit plane.","failure":"A workflow runs under a different service account with no shared audit.","control":"Workflows use the shared principal, query library and write guard.","signal":"Workflow run, step result, actor and upstream query ID."},{"id":"scope","label":"Prototype boundary","sub":"19 of 20 · read-only phase next","zone":"data","x":686,"y":366,"w":254,"h":52,"status":"warn","role":"Real data is not connected; MIC-Entry remains unported.","failure":"A reviewed prototype is mistaken for production readiness.","control":"Writes stay Test mode until each team signs off; phase 1 connects read-only sources.","signal":"Dataset mode, per-app sign-off and open port list."}],"edges":[{"source":"apps","target":"api","label":"/api/q/\u003cslug>","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"opsui","target":"apps","label":"shared modules","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"api","target":"library","label":"resolve + validate","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"library","target":"guard","label":"params + mutates","kind":"control","states":{"before":"off","after":"ok"}},{"source":"api","target":"db","label":"connector call","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"guard","target":"db","label":"preview or live","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"api","target":"audit","label":"identity + decision","kind":"telemetry","states":{"before":"warn","after":"ok"}},{"source":"workflows","target":"audit","label":"run record","kind":"telemetry","states":{"before":"warn","after":"ok"}},{"source":"library","target":"scope","label":"coverage boundary","kind":"control","states":{"before":"off","after":"ok"}}]},"simulator":{"engine":"policy","title":"Role × app operation, enforced in the API","description":"Test the role boundary behind the shared backend. Even when the UI hides a button, the API applies its policy, write guard and audit rule.","subjectLabel":"Role","resourceLabel":"Surface","actionLabel":"Operation","payloadLabel":"Request evidence","samplePayload":"POST /api/q/events/create\n{ \"title\": \"Ops standup\", \"timezone\": \"Europe/Lisbon\" }","initial":{"subject":"tooling-user","resource":"write","action":"preview_write","payload":"POST /api/q/events/create\n{ \"title\": \"Ops standup\", \"timezone\": \"Europe/Lisbon\" }"},"failure":{"subject":"tooling-user","resource":"write","action":"live_write","payload":"POST /api/q/events/create\n{ \"title\": \"Ops standup\", \"live\": true }"},"subjects":[{"id":"tooling-user","label":"Tooling user","detail":"Every signed-in user; app membership decides which read queries they see","grants":["run_read","preview_write"],"blastRadius":"Reads permitted library queries and previews writes in allowed apps. Live writes stay in Test mode."},{"id":"builder","label":"Builder","detail":"Authors and publishes versioned YAML queries and workflows","grants":["run_read","preview_write","edit_publish"],"blastRadius":"Can change the shared query library and publish a version. Cannot turn off Test mode in an app."},{"id":"tooling-writer","label":"Tooling writer","detail":"Separate role for live execution","grants":["run_read","preview_write","live_write"],"blastRadius":"Can run write queries LIVE in every app. This is why the role is separate from builder."},{"id":"platform-admin","label":"Platform admin","detail":"Owns resources, secrets, apps, users, roles and all queries","grants":["run_read","preview_write","live_write","edit_publish","grant_role"],"blastRadius":"Full control-plane authority. Every grant, publish and role change should land in the audit log."}],"resources":[{"id":"query","label":"Versioned query library","detail":"queries/\u003cdomain>/\u003cname>.yaml, published through Admin or git"},{"id":"write","label":"Write execution","detail":"Test-mode preview versus live backend mutation"},{"id":"admin","label":"Roles and overrides","detail":"Per-app permissions, managed in Admin"}],"actions":[{"id":"run_read","label":"Run a read query through POST /api/q/\u003cslug>","resource":"query","required":"app membership + read role","risk":"low","allowReason":"The API checks app and user roles, validates params and runs with the signed-in person's resource key.","denyReason":"The selected role has no read grant in this app."},{"id":"edit_publish","label":"Edit and publish a query","resource":"query","required":"builder or platform-admin","risk":"medium","allowReason":"Builder can publish a versioned YAML query from the shared library.","denyReason":"Query editing and publishing require builder or platform-admin."},{"id":"preview_write","label":"Preview a write in Test mode","resource":"write","required":"write permission on the app","risk":"low","allowReason":"The write guard previews exactly what would run and leaves live data untouched.","denyReason":"The selected role has no write permission on the app."},{"id":"live_write","label":"Run a write LIVE with Test mode off","resource":"write","required":"tooling-writer or platform-admin","risk":"high","denyReason":"Only tooling-writer and platform-admin may disable Test mode. React can hide the button, but the API still enforces that rule."},{"id":"grant_role","label":"Grant a role or per-user override","resource":"admin","required":"platform-admin","risk":"high","allowReason":"Platform admin manages roles and writes the audit record.","denyReason":"Role and override changes require platform-admin."}],"defaultDenyReason":"The selected role does not hold this permission in the API.","evidenceLabel":"Enforcement point","evidence":"Shared FastAPI backend → require_permission / write guard / audit. The API rejects unauthorized calls even when the frontend hides controls."},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

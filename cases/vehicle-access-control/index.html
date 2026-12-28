@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiered entitlements, three trust roots, and replay guards for vehicle commands · Tiago Chaves</title>
+  <meta name="description" content="Tiered entitlements, three trust roots, and replay guards for vehicle commands — Atomic entitlements, a security tier and three independent trust roots govern remote vehicle commands. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="vehicle-access-control">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 01</a><span aria-hidden="true">/</span>
+        <span aria-current="page">vehicle-access-control</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 21 · T01 Security, Telemetry &amp; Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Tiered entitlements, three trust roots, and replay guards for vehicle commands</h1>
+      <p class="case-subtitle">Atomic entitlements, a security tier and three independent trust roots govern remote vehicle commands.</p>
+      <p class="case-kicker">A console can request a remote start; the vehicle still has to agree with the right tier, entitlement, signature and nonce.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>vehicle-access-control</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T01 · Security, Telemetry &amp; Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>Zephyr</li><li>nRF5340</li><li>nRF91</li><li>FastAPI</li><li>Flutter</li><li>mTLS</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">3</span>
+  <span class="case-metric-label">Trust roots</span>
+  <span class="case-metric-note">device mTLS · entitlement CA · command-signing key</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">14</span>
+  <span class="case-metric-label">Vehicle entitlements</span>
+  <span class="case-metric-note">+2 cloud-console entitlements never written to the vehicle bitset</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">28</span>
+  <span class="case-metric-label">Test files</span>
+  <span class="case-metric-note">cloud, bridge, protocol lock and mobile; no recorded pipelines</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> 14 vehicle entitlements + 2 console entitlements; 28 test files</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>The vehicle control MCU, telematics companion, cloud API, web admin and mobile key all need to agree on who may unlock or start a vehicle. A cloud console that simply sends a command is not enough: the vehicle must fail closed when a grant is missing, stale or badly signed, and a high plan tier must not override the current safety setting.</p><p>I separated atomic entitlements from the security tier. Factory default is Tier C: remote unlock only. Even with remote_start_full granted, a remotely cranked start is blocked until the owner raises the tier. Three independent roots keep device identity, entitlement signing and command signing from substituting for each other; used nonces, command TTL and session-derived actor slots bound replay and impersonation. C headers, Python constants and Dart IDs are pinned together by a protocol-lock test.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>Missing, expired, unreadable or badly signed entitlement blobs are treated as empty. The vehicle does not trust the last cloud response indefinitely.</li><li>Tier and entitlement are both required: entitlement answers whether a capability exists; tier answers whether it is allowed under the current safety setting.</li><li>Device mTLS, entitlement signing and command signing use separate roots. Staging and production refuse development-only HMAC blobs.</li><li>Replaying a command must fail even for a valid Tier A owner. Used nonces and command TTL are part of the gate, not an optimisation.</li></ul>
+            <p class="constraint-foot">Fail-closed entitlement and tier policy; hardware bring-up remains incomplete in the source README.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>Flutter BLE key</strong> — Primary digital key with entitled remote actions.</li><li><strong>Security tier</strong> — Current safety setting; Tier C allows remote unlock only.</li><li><strong>Signed entitlement blob</strong> — Vehicle cache of the cloud grant, signed by the entitlement CA.</li><li><strong>Policy FSM</strong> — On-vehicle decision point for unlock, arm and crank.</li><li><strong>Remote command gate</strong> — Validates signed command wire bytes and binds them to the authenticated session actor.</li><li><strong>Web / fleet admin</strong> — Human-facing console issuing entitled commands.</li><li><strong>Cloud API</strong> — Source of truth for grants; signs commands after authorization.</li><li><strong>Trust audits + events</strong> — Records why a command or trust assertion was refused.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Access boundary simulator</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="policy">
+          <div class="app-loading" role="status">Loading access boundary simulator…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Check atomic entitlement IDs and the security tier together on the vehicle</th>
+  <td>Check a SKU or bundle on the vehicle, or let the cloud tier decide alone</td>
+  <td>Bundles are a mapping layer. Atomically identified capabilities are stable and auditable, and the safety tier still blocks remote crank even when the entitlement is granted.</td>
+</tr><tr>
+  <th scope="row">Fail closed on stale, missing or invalid entitlement blobs</th>
+  <td>Trust the last cached cloud response until a refresh arrives</td>
+  <td>A stale cache can outlive a revoked plan or an expired grant. Treating it as empty gives the vehicle a safe default and makes refresh observable.</td>
+</tr><tr>
+  <th scope="row">Keep three independent trust roots</th>
+  <td>Reuse one CA or signing key for device auth, entitlements and commands</td>
+  <td>Compromise of the device TLS purpose must not become authority to mint entitlement blobs or remote commands.</td>
+</tr><tr>
+  <th scope="row">Bind commands to a used nonce, TTL and authenticated actor slot</th>
+  <td>Rely on an idempotent command ID alone</td>
+  <td>A retransmitted valid command is cheap to attempt. Replay rejection and a short expiry belong at the command gate.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · markdown</span>
+      <h3>Fail-closed entitlement and tier contract</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/entitlements-contract.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Fail-closed entitlement and tier contract">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1"><span class="tok-heading">## Atomic entitlements — fail closed
+</span>
+Authorize by atomic entitlement ID only. Bundles and SKUs are a later mapping
+layer and must never be the check on the vehicle.
+
+- Missing entitlement -&gt; deny that capability.
+- Expired or unreadable entitlement blob -&gt; treat as empty (deny gated features).
+- Signature verification failure -&gt; deny.
+- Staging/production refuse development-only HMAC blobs.
+
+<span class="tok-heading">## Tier overlay
+</span>
+The entitlement answers &quot;allowed to use&quot;. The security tier answers &quot;allowed
+under the current safety setting&quot;. Even with <span class="tok-string">`remote_start_full`</span> granted,
+Security Tier C still blocks remote crank until the owner raises the tier.
+
+Factory default: **Tier C — remote unlock only**.
+
+<span class="tok-heading">## Vehicle entitlement catalog (stable IDs)
+</span>
+<span class="tok-table">| ID | Capability |
+</span><span class="tok-table">| --- | --- |
+</span><span class="tok-table">| <span class="tok-string">`ble_digital_key`</span> | Proximity BLE ECDSA unlock |
+</span><span class="tok-table">| <span class="tok-string">`fingerprint_start`</span> | On-car biometric start factor |
+</span><span class="tok-table">| <span class="tok-string">`multi_phone_slots`</span> | More than one enrolled phone key |
+</span><span class="tok-table">| <span class="tok-string">`audit_on_device`</span> | Local who/when/where audit buffer |
+</span><span class="tok-table">| <span class="tok-string">`audit_cloud_sync`</span> | Upload audit events to cloud |
+</span><span class="tok-table">| <span class="tok-string">`history_web_timeline`</span> | Web/app event timeline |
+</span><span class="tok-table">| <span class="tok-string">`history_web_map`</span> | Map view of events |
+</span><span class="tok-table">| <span class="tok-string">`remote_unlock`</span> | Cloud/app remote unlock |
+</span><span class="tok-table">| <span class="tok-string">`remote_start_arm`</span> | Tier B remote authorize only |
+</span><span class="tok-table">| <span class="tok-string">`remote_start_full`</span> | Tier A remote crank |
+</span><span class="tok-table">| <span class="tok-string">`remote_lock`</span> | Cloud/app remote lock |
+</span><span class="tok-table">| <span class="tok-string">`remote_accessory_hvac`</span> | Cabin preparation / HVAC |
+</span><span class="tok-table">| <span class="tok-string">`security_tier_select`</span> | Leave factory Tier C |
+</span><span class="tok-table">| <span class="tok-string">`intrusion_alerts_push`</span> | Push intrusion alerts |
+</span>
+Two fleet-console entitlements (<span class="tok-string">`fleet_notifications`</span>, <span class="tok-string">`fleet_reports`</span>) are
+cloud/web only and must never appear in the vehicle bitset or signed blob.
+
+<span class="tok-heading">## Cached blob
+</span>
+Cloud is the source of truth. The vehicle caches a versioned signed blob with
+bitset, expiry and signature. The entitlement CA is pinned independently of
+the device TLS CA and command-signing key. A stale blob is treated as empty
+until the companion refreshes it from the cloud.</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · markdown</span>
+      <h3>Three independent trust roots and replay boundary</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/trust-roots.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Three independent trust roots and replay boundary">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-heading">## Three independent trust roots
+</span>
+Do not reuse one CA or key for another purpose.
+
+<span class="tok-heading">### 1. Device TLS CA (mTLS)
+</span>
+- Authenticates the telematics / Wi-Fi companion to the cloud API.
+- Certificate CN or SAN equals the vehicle edge ID.
+- Production accepts the identity only after the TLS terminator proves a
+  verified handshake with a shared terminator secret.
+- Never trust a client-supplied CN header alone.
+- Development <span class="tok-string">`Authorization: Device ...`</span> is refused in staging/production.
+
+<span class="tok-heading">### 2. Entitlement-signing CA
+</span>
+- Signs the cached vehicle entitlement blob.
+- Production uses ECDSA P-256; HMAC-SHA512 is development/test only.
+- Pinned independently of the device TLS CA and command-signing key.
+- Signature/staleness failure -&gt; empty entitlements -&gt; deny gated features.
+
+<span class="tok-heading">### 3. Cloud command-signing key
+</span>
+- ECDSA P-256 signature over packed remote-command wire bytes.
+- Pending-command response includes the signed envelope; vehicles pin the
+  command public key independently.
+- Replay key: <span class="tok-string">`(vehicle_id, nonce)`</span> in <span class="tok-string">`used_nonces`</span>.
+- Queued commands expire after the configured TTL (default 900 seconds).
+- <span class="tok-string">`actor_slot`</span> comes from the authenticated session; a mismatch supplied by
+  the client is rejected before signing.
+
+<span class="tok-heading">## Audit outcomes
+</span>
+Trust audits record unsigned, wrong-key, replay, unverified mTLS, unknown CN,
+revoked device identity, actor mismatch, command authorization denial and
+command expiry.</code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Run host policy, cloud tests and the protocol lock</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Run host policy, cloud tests and the protocol lock">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">make</span> test-host
+<span class="tok-key">cd</span> cloud &amp;&amp; <span class="tok-key">pytest</span> -q
+<span class="tok-key">make</span> test-protocol</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/vehicle-access-control/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../fleet-llm-router/"><span class="mini-label">← Previous</span><strong>Loopback model router preserving OAuth headers across a 110-machine fleet</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../lab-change-gate/"><span class="mini-label">Next →</span><strong>OpenTofu create/replace guard and manual apply gates for Proxmox guests</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"vehicle-access-control","title":"Tiered entitlements, three trust roots, and replay guards for vehicle commands","subtitle":"Atomic entitlements, a security tier and three independent trust roots govern remote vehicle commands.","kicker":"A console can request a remote start; the vehicle still has to agree with the right tier, entitlement, signature and nonce.","track":1,"tracks":[1,2],"stack":["Zephyr","nRF5340","nRF91","FastAPI","Flutter","mTLS"],"capabilities":["access","platform","contracts"],"outcome":"14 vehicle entitlements + 2 console entitlements; 28 test files","outcomeDetail":"Fail-closed entitlement and tier policy; hardware bring-up remains incomplete in the source README.","metrics":[{"label":"Trust roots","value":"3","note":"device mTLS · entitlement CA · command-signing key"},{"label":"Vehicle entitlements","value":"14","note":"+2 cloud-console entitlements never written to the vehicle bitset"},{"label":"Test files","value":"28","note":"cloud, bridge, protocol lock and mobile; no recorded pipelines"}],"context":["The vehicle control MCU, telematics companion, cloud API, web admin and mobile key all need to agree on who may unlock or start a vehicle. A cloud console that simply sends a command is not enough: the vehicle must fail closed when a grant is missing, stale or badly signed, and a high plan tier must not override the current safety setting.","I separated atomic entitlements from the security tier. Factory default is Tier C: remote unlock only. Even with remote_start_full granted, a remotely cranked start is blocked until the owner raises the tier. Three independent roots keep device identity, entitlement signing and command signing from substituting for each other; used nonces, command TTL and session-derived actor slots bound replay and impersonation. C headers, Python constants and Dart IDs are pinned together by a protocol-lock test."],"constraints":["Missing, expired, unreadable or badly signed entitlement blobs are treated as empty. The vehicle does not trust the last cloud response indefinitely.","Tier and entitlement are both required: entitlement answers whether a capability exists; tier answers whether it is allowed under the current safety setting.","Device mTLS, entitlement signing and command signing use separate roots. Staging and production refuse development-only HMAC blobs.","Replaying a command must fail even for a valid Tier A owner. Used nonces and command TTL are part of the gate, not an optimisation."],"decisions":[{"decision":"Check atomic entitlement IDs and the security tier together on the vehicle","rejected":"Check a SKU or bundle on the vehicle, or let the cloud tier decide alone","why":"Bundles are a mapping layer. Atomically identified capabilities are stable and auditable, and the safety tier still blocks remote crank even when the entitlement is granted."},{"decision":"Fail closed on stale, missing or invalid entitlement blobs","rejected":"Trust the last cached cloud response until a refresh arrives","why":"A stale cache can outlive a revoked plan or an expired grant. Treating it as empty gives the vehicle a safe default and makes refresh observable."},{"decision":"Keep three independent trust roots","rejected":"Reuse one CA or signing key for device auth, entitlements and commands","why":"Compromise of the device TLS purpose must not become authority to mint entitlement blobs or remote commands."},{"decision":"Bind commands to a used nonce, TTL and authenticated actor slot","rejected":"Rely on an idempotent command ID alone","why":"A retransmitted valid command is cheap to attempt. Replay rejection and a short expiry belong at the command gate."}],"audit":"[SANITIZED]","source_path":"cases/vehicle-access-control","artifacts":[{"label":"Fail-closed entitlement and tier contract","lang":"markdown","path":"artifacts/entitlements-contract.md","code":"## Atomic entitlements — fail closed\n\nAuthorize by atomic entitlement ID only. Bundles and SKUs are a later mapping\nlayer and must never be the check on the vehicle.\n\n- Missing entitlement -> deny that capability.\n- Expired or unreadable entitlement blob -> treat as empty (deny gated features).\n- Signature verification failure -> deny.\n- Staging/production refuse development-only HMAC blobs.\n\n## Tier overlay\n\nThe entitlement answers \"allowed to use\". The security tier answers \"allowed\nunder the current safety setting\". Even with `remote_start_full` granted,\nSecurity Tier C still blocks remote crank until the owner raises the tier.\n\nFactory default: **Tier C — remote unlock only**.\n\n## Vehicle entitlement catalog (stable IDs)\n\n| ID | Capability |\n| --- | --- |\n| `ble_digital_key` | Proximity BLE ECDSA unlock |\n| `fingerprint_start` | On-car biometric start factor |\n| `multi_phone_slots` | More than one enrolled phone key |\n| `audit_on_device` | Local who/when/where audit buffer |\n| `audit_cloud_sync` | Upload audit events to cloud |\n| `history_web_timeline` | Web/app event timeline |\n| `history_web_map` | Map view of events |\n| `remote_unlock` | Cloud/app remote unlock |\n| `remote_start_arm` | Tier B remote authorize only |\n| `remote_start_full` | Tier A remote crank |\n| `remote_lock` | Cloud/app remote lock |\n| `remote_accessory_hvac` | Cabin preparation / HVAC |\n| `security_tier_select` | Leave factory Tier C |\n| `intrusion_alerts_push` | Push intrusion alerts |\n\nTwo fleet-console entitlements (`fleet_notifications`, `fleet_reports`) are\ncloud/web only and must never appear in the vehicle bitset or signed blob.\n\n## Cached blob\n\nCloud is the source of truth. The vehicle caches a versioned signed blob with\nbitset, expiry and signature. The entitlement CA is pinned independently of\nthe device TLS CA and command-signing key. A stale blob is treated as empty\nuntil the companion refreshes it from the cloud."},{"label":"Three independent trust roots and replay boundary","lang":"markdown","path":"artifacts/trust-roots.md","code":"## Three independent trust roots\n\nDo not reuse one CA or key for another purpose.\n\n### 1. Device TLS CA (mTLS)\n\n- Authenticates the telematics / Wi-Fi companion to the cloud API.\n- Certificate CN or SAN equals the vehicle edge ID.\n- Production accepts the identity only after the TLS terminator proves a\n  verified handshake with a shared terminator secret.\n- Never trust a client-supplied CN header alone.\n- Development `Authorization: Device ...` is refused in staging/production.\n\n### 2. Entitlement-signing CA\n\n- Signs the cached vehicle entitlement blob.\n- Production uses ECDSA P-256; HMAC-SHA512 is development/test only.\n- Pinned independently of the device TLS CA and command-signing key.\n- Signature/staleness failure -> empty entitlements -> deny gated features.\n\n### 3. Cloud command-signing key\n\n- ECDSA P-256 signature over packed remote-command wire bytes.\n- Pending-command response includes the signed envelope; vehicles pin the\n  command public key independently.\n- Replay key: `(vehicle_id, nonce)` in `used_nonces`.\n- Queued commands expire after the configured TTL (default 900 seconds).\n- `actor_slot` comes from the authenticated session; a mismatch supplied by\n  the client is rejected before signing.\n\n## Audit outcomes\n\nTrust audits record unsigned, wrong-key, replay, unverified mTLS, unknown CN,\nrevoked device identity, actor mismatch, command authorization denial and\ncommand expiry."}],"runbook":[{"label":"Run host policy, cloud tests and the protocol lock","lang":"bash","code":"make test-host\ncd cloud \u0026\u0026 pytest -q\nmake test-protocol"}],"schematic":{"title":"Two independent checks, three independent trust roots","afterCaption":"Tier ∩ atomic entitlement on the vehicle; command signature, nonce, TTL and actor slot at the command gate. Stale or unsigned blobs fail closed and the audit records why.","beforeCaption":"A console request or cached entitlement is treated as authority; tier, signature age, replay and actor binding collapse into one trusted command.","zones":[{"id":"edge","label":"VEHICLE / KEY BOUNDARY","x":18,"y":22,"w":242,"h":420,"tone":"edge"},{"id":"policy","label":"CONTROL MCU · TIER ∩ ENTITLEMENT","x":280,"y":22,"w":354,"h":420,"tone":"control"},{"id":"cloud","label":"CLOUD + EVIDENCE","x":654,"y":22,"w":310,"h":420,"tone":"trust"}],"nodes":[{"id":"key","label":"Flutter BLE key","sub":"proximity ECDSA unlock","zone":"edge","x":40,"y":58,"w":198,"h":68,"status":"ok","role":"Primary digital key with entitled remote actions.","failure":"A valid phone is treated as full vehicle authority instead of one factor.","control":"BLE ECDSA proximity unlock; entitlement + tier still gate remote actions.","signal":"Command request and audit event tied to the authenticated actor."},{"id":"tier","label":"Security tier","sub":"Tier C default → B → A","zone":"edge","x":40,"y":188,"w":198,"h":68,"status":"warn","role":"Current safety setting; Tier C allows remote unlock only.","failure":"An entitlement is trusted without the safety tier, permitting a crank the owner did not enable.","control":"Tier C blocks crank even when remote_start_full is granted; owner selects Tier A for crank.","signal":"Tier value included in policy decision and audit event."},{"id":"blob","label":"Signed entitlement blob","sub":"bitset + expiry + ECDSA P-256","zone":"policy","x":302,"y":50,"w":310,"h":68,"status":"warn","role":"Vehicle cache of the cloud grant, signed by the entitlement CA.","failure":"Stale, missing, unreadable or badly signed blobs are trusted instead of treated as empty.","control":"Verify with pinned entitlement CA; missing/stale/bad signature → empty bitset → deny gated features.","signal":"Blob expiry, signature state and refresh path in trust audit."},{"id":"fsm","label":"Policy FSM","sub":"atomic entitlement ∩ security tier","zone":"policy","x":302,"y":156,"w":310,"h":68,"status":"ok","role":"On-vehicle decision point for unlock, arm and crank.","failure":"A SKU/bundle is checked alone, or tier is allowed to grant a capability without an entitlement.","control":"Check exact atomic ID plus tier; missing entitlement or stale blob fails closed.","signal":"Decision gate event: entitlement ID, tier, blob state."},{"id":"command","label":"Remote command gate","sub":"nonce + TTL + actor slot","zone":"policy","x":302,"y":262,"w":310,"h":68,"status":"warn","role":"Validates signed command wire bytes and binds them to the authenticated session actor.","failure":"A valid command is replayed, delayed beyond TTL or forged for another actor slot.","control":"Used-nonce set keyed by (vehicle_id, nonce), command TTL and session-derived actor_slot.","signal":"Command verdict and `trust_audits`: replay, actor_mismatch, expired, wrong_key."},{"id":"console","label":"Web / fleet admin","sub":"live actor context","zone":"cloud","x":674,"y":50,"w":270,"h":68,"status":"ok","role":"Human-facing console issuing entitled commands.","failure":"A console or client header asserts its own actor instead of using the authenticated session.","control":"Cloud copies actor_slot only from the authenticated session; mismatch is rejected before signing.","signal":"Session actor, command request and signed envelope."},{"id":"api","label":"Cloud API","sub":"mTLS + command signing","zone":"cloud","x":674,"y":154,"w":270,"h":68,"status":"ok","role":"Source of truth for grants; signs commands after authorization.","failure":"One shared root or a client-supplied CN header becomes trusted authority.","control":"Three independent roots; trusted terminator proof header; sign only after session authorization.","signal":"Trust audit outcomes and command envelope signature."},{"id":"audit","label":"Trust audits + events","sub":"unsigned · replay · expired","zone":"cloud","x":674,"y":266,"w":270,"h":68,"status":"ok","role":"Records why a command or trust assertion was refused.","failure":"Failures are silent and the operator cannot see whether policy, signature or replay caused a denial.","control":"Structured audit categories for unsigned, wrong-key, replay, mTLS and actor mismatch.","signal":"Trust audit row + vehicle event with policy inputs excluded from exposure."}],"edges":[{"source":"key","target":"fsm","label":"BLE ECDSA","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"tier","target":"fsm","label":"safety overlay","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"blob","target":"fsm","label":"signed bits + expiry","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"console","target":"api","label":"authenticated session","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"api","target":"command","label":"signed command","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"command","target":"fsm","label":"approved command","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"fsm","target":"audit","label":"policy verdict","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"command","target":"audit","label":"trust outcome","kind":"telemetry","states":{"before":"off","after":"ok"}}]},"simulator":{"engine":"policy","resultTitle":"Authorization decision","allowedLabel":"ALLOW","deniedLabel":"DENY","executeLabel":"Attempt command","title":"Vehicle command authorization and replay check","description":"Pick a vehicle state and a remote command. The gate requires both the atomic entitlement and the security tier; stale blobs, bad signatures and reused nonces fail closed.","subjectLabel":"Vehicle state / tier","resourceLabel":"Command class","actionLabel":"Remote command","payloadLabel":"Command envelope (modeled)","payloadPreviewLabel":"COMMAND PREVIEW · MODELED","payloadNote":"Modeled command fields only. No tokens, keys or real vehicle identifiers are present.","samplePayload":"command: remote_start_full\nnonce: 7c3e2a19\nttl: 900s\nactor_slot: owner\nblob: signed · fresh · tier C","initial":{"subject":"tier-c","resource":"start","action":"remote_start_full","payload":"command: remote_start_full\nnonce: 7c3e2a19\nttl: 900s\nactor_slot: owner\nblob: signed · fresh · tier C"},"failure":{"subject":"stale-blob","resource":"unlock","action":"remote_unlock","payload":"command: remote_unlock\nblob: expired entitlement cache\ncloud grant: still active"},"subjects":[{"id":"tier-c","label":"Tier C · factory default","detail":"Fresh signed blob; full vehicle bitset; nonce unused","grants":["remote_unlock"],"blastRadius":"Remote unlock only. Remote crank is blocked even when remote_start_full is granted; the owner must raise the tier first.","denyReasons":{"remote_start_arm":"Tier C cannot remotely arm the start path; raise the safety tier.","remote_start_full":"Tier C blocks remote crank even though the signed blob contains remote_start_full.","replay_command":"Replaying a used nonce is rejected independently of tier."}},{"id":"tier-b","label":"Tier B · remote arm only","detail":"Fresh signed blob; remote_start_arm and remote_start_full in bitset","grants":["remote_unlock","remote_start_arm"],"blastRadius":"Remote unlock and remote arm are allowed. Remote crank remains blocked below Tier A.","denyReasons":{"remote_start_full":"Tier B can remotely arm but not crank; crank requires Tier A.","replay_command":"Replaying a used nonce is rejected independently of tier."}},{"id":"tier-a","label":"Tier A · full remote access","detail":"Fresh signed blob; owner actor; unused nonce; TTL valid","grants":["remote_unlock","remote_start_arm","remote_start_full"],"blastRadius":"Remote crank is allowed for this fresh, signed, actor-bound command only. A reused nonce still fails.","denyReasons":{"replay_command":"Nonce is already in used_nonces; a valid Tier A key cannot replay it."}},{"id":"stale-blob","label":"Tier A · expired entitlement blob","detail":"Cloud grant still active; vehicle cache is stale","grants":[],"blastRadius":"The stale blob is treated as empty. Gated remote features are denied until the companion refreshes the signed blob.","denyReasons":{"remote_unlock":"Expired/stale entitlement blob is treated as empty; remote unlock is denied until refresh."}},{"id":"invalid-signature","label":"Tier A · bad blob signature","detail":"Blob fails entitlement-CA verification","grants":[],"blastRadius":"Signature verification fails closed. The development HMAC path is not accepted in staging or production.","denyReasons":{"remote_unlock":"Signature verification failed against the pinned entitlement CA; the blob is treated as empty."}}],"resources":[{"id":"unlock","label":"Remote unlock","detail":"Allowed at Tier C with remote_unlock entitlement"},{"id":"start","label":"Remote start","detail":"Arm at Tier B; crank at Tier A only"}],"actions":[{"id":"remote_unlock","label":"Remote unlock","resource":"unlock","required":"remote_unlock + fresh signed blob","risk":"medium","allowReason":"Tier C is sufficient for remote unlock when the signed blob is fresh and the entitlement is present.","denyReason":"Remote unlock requires the remote_unlock entitlement and a valid, non-stale signed blob."},{"id":"remote_start_arm","label":"Remote start arm","resource":"start","required":"remote_start_arm + Tier B or A","risk":"medium","allowReason":"Tier B or A can remotely arm the start path; crank remains a separate capability.","denyReason":"Remote arm requires remote_start_arm and at least Tier B with a valid signed blob."},{"id":"remote_start_full","label":"Remote crank","resource":"start","required":"remote_start_full + Tier A","risk":"high","allowReason":"Tier A plus remote_start_full allows the crank for this nonce and actor-bound command.","denyReason":"Even with remote_start_full, Tier C/B cannot crank. Raise the tier and send a fresh, replay-protected command."},{"id":"replay_command","label":"Replay an already-used command","resource":"start","required":"unused nonce + TTL","risk":"critical","denyReason":"The nonce is already in used_nonces; replay is rejected regardless of tier or entitlement."}],"defaultDenyReason":"The selected vehicle state cannot authorize this command.","evidenceLabel":"Contract and test evidence","evidence":"docs/contracts/entitlements.md · docs/contracts/trust-roots.md · 28 test files across cloud, bridge, protocol lock and mobile; no recorded pipelines."},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

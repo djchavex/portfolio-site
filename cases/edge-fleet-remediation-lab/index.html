@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bounded remediation and K3s overlay lab for edge fleets · Tiago Chaves</title>
+  <meta name="description" content="Bounded remediation and K3s overlay lab for edge fleets — A synthetic edge fleet lab with bounded remediation, ring promotion gates, append-only audit, a dual-mode agent and an Ansible-managed K3s layer. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="edge-fleet-remediation-lab">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 02</a><span aria-hidden="true">/</span>
+        <span aria-current="page">edge-fleet-remediation-lab</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 06 · T02 Multi-Site SD-WAN, Virtualization &amp; Kubernetes <span class="bracket">]</span></p>
+      <h1 id="case-title">Bounded remediation and K3s overlay lab for edge fleets</h1>
+      <p class="case-subtitle">A synthetic edge fleet lab with bounded remediation, ring promotion gates, append-only audit, a dual-mode agent and an Ansible-managed K3s layer.</p>
+      <p class="case-kicker">What stops the loop, what proves a ring is safe to move, and what happens when the WAN carrying the control plane fails.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>edge-fleet-remediation-lab</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T02 · Multi-Site SD-WAN, Virtualization &amp; Kubernetes</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>FastAPI</li><li>PostgreSQL</li><li>WireGuard</li><li>K3s</li><li>Ansible</li><li>Prometheus</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">3</span>
+  <span class="case-metric-label">Retries before OPEN</span>
+  <span class="case-metric-note">bounded per node + playbook; manual reset only</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">3 rings</span>
+  <span class="case-metric-label">Dry-run/apply gates</span>
+  <span class="case-metric-note">canary → pilot → broad, blockers rechecked on apply</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">0</span>
+  <span class="case-metric-label">Demo rows by default</span>
+  <span class="case-metric-note">synthetic seed is an explicit opt-in</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> Empty-by-default lab; breaker trips after three failures</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>A signing player loses its tunnel at 02:47. The old loop restarts the same service again and again; the alert keeps firing and nothing tells the loop when to stop. The lab rebuilds the operational pattern around four missing constraints: retries need bounded state, ring promotion needs a preview, evidence needs to live outside monitoring, and an agent must not make synthetic inventory look real.</p><p>I built a FastAPI control plane, a stdlib Python agent with emulator and host modes, a self-hosted WireGuard overlay, and an Ansible-managed K3s lab layer. Central Ansible installs K3s on fleet-ctrl-01, joins edge nodes over the overlay with org/ring/node labels, and applies restricted Pod Security, read-only RBAC, default-deny NetworkPolicy and one read-only probe DaemonSet. The single stretched cluster is explicitly lab-only; the production direction is per-site clusters plus central GitOps.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>Empty is the default. Only ring definitions exist until an operator opts into synthetic data or host-mode registration.</li><li>The API never SSHes to a host. Promotions and rollbacks are control-plane bookkeeping; real applies stay in Ansible or the installer.</li><li>A WAN or overlay failure can take down the path to the K3s API. Break-glass console access and sealed recovery material must not depend on that overlay.</li><li>Kubeconfigs and join tokens never enter reports, manifests or git. Token material lives in no_log facts or root-only 0600 files.</li></ul>
+            <p class="constraint-foot">Dry-run gates, manual reset, ephemeral join token, hardened Kustomize manifests.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>Operator shell</strong> — Owns real host changes: playbook applies, agent install and overlay repair.</li><li><strong>FastAPI control plane</strong> — Owns lifecycle state and exposes dry-run gates, breakers and sanitized Kubernetes reports.</li><li><strong>Circuit breaker</strong> — Bounds retries per node and playbook with cooldown and manual reset.</li><li><strong>Remediation worker</strong> — Consumes pending alerts and simulates remediation using fault_persists.</li><li><strong>K3s server · fleet-ctrl-01</strong> — Runs the cluster API, records node labels and applies central manifests.</li><li><strong>Edge site probe</strong> — One non-root, read-only-rootfs probe pod per edge node.</li><li><strong>Audit + report store</strong> — Separate record of who changed what; latest sanitized cluster report feeds the UI.</li><li><strong>Management console</strong> — Operator view across fleet, rings, overlay, Ansible, incidents and Kubernetes.</li><li><strong>Runbooks + break-glass</strong> — Documented recovery when control-plane state, overlay or cluster is unhealthy.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Reachability lab</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="network">
+          <div class="app-loading" role="status">Loading reachability lab…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Per-node, per-playbook circuit breaker with manual reset and independent quarantine</th>
+  <td>Retry indefinitely or silence the alert</td>
+  <td>A persistent fault creates churn without progress. OPEN and quarantine are different operational states: one stops retry exhaustion, the other suppresses attempts outright.</td>
+</tr><tr>
+  <th scope="row">Dry-run ring promotion that rechecks blockers on apply; rollback ignores breaker state</th>
+  <td>Promote directly and remember the prior version</td>
+  <td>The apply path must not trust an earlier preview. Rollback stays available while a breaker is open because incident recovery cannot wait for retry state.</td>
+</tr><tr>
+  <th scope="row">Append-only audit, separate from telemetry, with a sanitized Kubernetes report API</th>
+  <td>Treat alert silence or a green dashboard as evidence</td>
+  <td>Audit must survive seed/reset and record who changed what. Reports carry nodes, allowlisted labels and probe status only, never kubeconfigs or tokens.</td>
+</tr><tr>
+  <th scope="row">Single K3s lab cluster managed by central Ansible</th>
+  <td>Stretch a production edge fleet across one WAN-dependent cluster</td>
+  <td>A single cluster makes the integration runnable in a lab and gives the UI real joins to inspect. Production isolation needs per-site clusters and a central GitOps plane.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · python</span>
+      <h3>Breaker trip after retry exhaustion</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>app/remediation.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Breaker trip after retry exhaustion">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1">        breaker<span class="tok-punct">.</span>failure_count <span class="tok-punct">+=</span> <span class="tok-number">1</span>
+        breaker<span class="tok-punct">.</span>retry_count <span class="tok-punct">+=</span> <span class="tok-number">1</span>
+        breaker<span class="tok-punct">.</span>last_failure_at <span class="tok-punct">=</span> now_s
+
+        <span class="tok-keyword">if</span> breaker<span class="tok-punct">.</span>retry_count <span class="tok-punct">&gt;=</span> breaker<span class="tok-punct">.</span>max_retries<span class="tok-punct">:</span>
+            breaker<span class="tok-punct">.</span>state <span class="tok-punct">=</span> <span class="tok-string">&quot;OPEN&quot;</span>
+            breaker<span class="tok-punct">.</span>opened_at <span class="tok-punct">=</span> now_s
+            breaker<span class="tok-punct">.</span>next_attempt_at <span class="tok-punct">=</span> <span class="tok-keyword">None</span>
+            breaker<span class="tok-punct">.</span>last_state_change_at <span class="tok-punct">=</span> now_s
+            breaker<span class="tok-punct">.</span>last_transition_reason <span class="tok-punct">=</span> <span class="tok-string">&quot;max retries exhausted&quot;</span>
+            alert<span class="tok-punct">.</span>processed <span class="tok-punct">=</span> <span class="tok-keyword">True</span>
+            alert<span class="tok-punct">.</span>processed_at <span class="tok-punct">=</span> now_s
+            summary<span class="tok-punct">[</span><span class="tok-string">&quot;tripped&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">+=</span> <span class="tok-number">1</span>
+            recompute_node_status<span class="tok-punct">(</span>session<span class="tok-punct">,</span> node<span class="tok-punct">)</span>
+            <span class="tok-keyword">if</span> node<span class="tok-punct">.</span>status <span class="tok-punct">==</span> <span class="tok-string">&quot;healthy&quot;</span><span class="tok-punct">:</span>
+                node<span class="tok-punct">.</span>status <span class="tok-punct">=</span> <span class="tok-string">&quot;degraded&quot;</span>
+            _audit_transition<span class="tok-punct">(</span>
+                session<span class="tok-punct">,</span>
+                breaker<span class="tok-punct">,</span>
+                node<span class="tok-punct">,</span>
+                previous_state<span class="tok-punct">,</span>
+                <span class="tok-string">&quot;OPEN&quot;</span><span class="tok-punct">,</span>
+                <span class="tok-string">&quot;max retries exhausted&quot;</span><span class="tok-punct">,</span>
+                now_s<span class="tok-punct">,</span>
+                <span class="tok-punct">{</span><span class="tok-string">&quot;alert_id&quot;</span><span class="tok-punct">:</span> alert<span class="tok-punct">.</span>id<span class="tok-punct">,</span> <span class="tok-string">&quot;alert_key&quot;</span><span class="tok-punct">:</span> alert<span class="tok-punct">.</span>alert_key<span class="tok-punct">}</span><span class="tok-punct">,</span>
+            <span class="tok-punct">)</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · yaml</span>
+      <h3>Default-deny NetworkPolicy with narrow DNS and probe rules</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>k8s/networkpolicy.yaml</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Default-deny NetworkPolicy with narrow DNS and probe rules">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2">apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default<span class="tok-punct">-</span>deny
+  namespace: edge<span class="tok-punct">-</span>fleet
+spec:
+  podSelector: <span class="tok-punct">{</span><span class="tok-punct">}</span>
+  policyTypes:
+    <span class="tok-punct">-</span> Ingress
+    <span class="tok-punct">-</span> Egress
+<span class="tok-punct">-</span><span class="tok-punct">-</span><span class="tok-punct">-</span>
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow<span class="tok-punct">-</span>edge<span class="tok-punct">-</span>site<span class="tok-punct">-</span>probe
+  namespace: edge<span class="tok-punct">-</span>fleet
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: edge<span class="tok-punct">-</span>site<span class="tok-punct">-</span>probe
+  policyTypes:
+    <span class="tok-punct">-</span> Ingress
+    <span class="tok-punct">-</span> Egress
+  ingress:
+    <span class="tok-punct">-</span> from<span class="tok-punct">:</span>
+        <span class="tok-punct">-</span> podSelector<span class="tok-punct">:</span> <span class="tok-punct">{</span><span class="tok-punct">}</span>
+      ports:
+        <span class="tok-punct">-</span> protocol<span class="tok-punct">:</span> TCP
+          port: <span class="tok-number">8080</span>
+  egress:
+    <span class="tok-punct">-</span> to<span class="tok-punct">:</span>
+        <span class="tok-punct">-</span> namespaceSelector<span class="tok-punct">:</span>
+            matchLabels:
+              kubernetes.io/metadata.name: kube<span class="tok-punct">-</span>system
+      ports:
+        <span class="tok-punct">-</span> protocol<span class="tok-punct">:</span> UDP
+          port: <span class="tok-number">53</span>
+        <span class="tok-punct">-</span> protocol<span class="tok-punct">:</span> TCP
+          port: <span class="tok-number">53</span></code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Read-only Kubernetes and edge-node check</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Read-only Kubernetes and edge-node check">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">ansible-playbook</span> -i ansible/inventory/hosts.yml \
+  ansible/playbooks/k8s-check.yml --check --diff
+<span class="tok-key">make</span> test</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/edge-fleet-remediation-lab/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../corvane-connector-issues/"><span class="mini-label">← Previous</span><strong>August connector telemetry review: auth regressions, APAC p95, and retention drop</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../belus-internal-tooling/"><span class="mini-label">Next →</span><strong>FastAPI control plane and RBAC boundary for 19 ported Retool apps</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"edge-fleet-remediation-lab","title":"Bounded remediation and K3s overlay lab for edge fleets","subtitle":"A synthetic edge fleet lab with bounded remediation, ring promotion gates, append-only audit, a dual-mode agent and an Ansible-managed K3s layer.","kicker":"What stops the loop, what proves a ring is safe to move, and what happens when the WAN carrying the control plane fails.","track":2,"tracks":[1,2],"stack":["FastAPI","PostgreSQL","WireGuard","K3s","Ansible","Prometheus"],"capabilities":["access","network","platform","telemetry"],"outcome":"Empty-by-default lab; breaker trips after three failures","outcomeDetail":"Dry-run gates, manual reset, ephemeral join token, hardened Kustomize manifests.","metrics":[{"label":"Retries before OPEN","value":"3","note":"bounded per node + playbook; manual reset only"},{"label":"Dry-run/apply gates","value":"3 rings","note":"canary → pilot → broad, blockers rechecked on apply"},{"label":"Demo rows by default","value":"0","note":"synthetic seed is an explicit opt-in"}],"context":["A signing player loses its tunnel at 02:47. The old loop restarts the same service again and again; the alert keeps firing and nothing tells the loop when to stop. The lab rebuilds the operational pattern around four missing constraints: retries need bounded state, ring promotion needs a preview, evidence needs to live outside monitoring, and an agent must not make synthetic inventory look real.","I built a FastAPI control plane, a stdlib Python agent with emulator and host modes, a self-hosted WireGuard overlay, and an Ansible-managed K3s lab layer. Central Ansible installs K3s on fleet-ctrl-01, joins edge nodes over the overlay with org/ring/node labels, and applies restricted Pod Security, read-only RBAC, default-deny NetworkPolicy and one read-only probe DaemonSet. The single stretched cluster is explicitly lab-only; the production direction is per-site clusters plus central GitOps."],"constraints":["Empty is the default. Only ring definitions exist until an operator opts into synthetic data or host-mode registration.","The API never SSHes to a host. Promotions and rollbacks are control-plane bookkeeping; real applies stay in Ansible or the installer.","A WAN or overlay failure can take down the path to the K3s API. Break-glass console access and sealed recovery material must not depend on that overlay.","Kubeconfigs and join tokens never enter reports, manifests or git. Token material lives in no_log facts or root-only 0600 files."],"decisions":[{"decision":"Per-node, per-playbook circuit breaker with manual reset and independent quarantine","rejected":"Retry indefinitely or silence the alert","why":"A persistent fault creates churn without progress. OPEN and quarantine are different operational states: one stops retry exhaustion, the other suppresses attempts outright."},{"decision":"Dry-run ring promotion that rechecks blockers on apply; rollback ignores breaker state","rejected":"Promote directly and remember the prior version","why":"The apply path must not trust an earlier preview. Rollback stays available while a breaker is open because incident recovery cannot wait for retry state."},{"decision":"Append-only audit, separate from telemetry, with a sanitized Kubernetes report API","rejected":"Treat alert silence or a green dashboard as evidence","why":"Audit must survive seed/reset and record who changed what. Reports carry nodes, allowlisted labels and probe status only, never kubeconfigs or tokens."},{"decision":"Single K3s lab cluster managed by central Ansible","rejected":"Stretch a production edge fleet across one WAN-dependent cluster","why":"A single cluster makes the integration runnable in a lab and gives the UI real joins to inspect. Production isolation needs per-site clusters and a central GitOps plane."}],"audit":"[SANITIZED]","source_path":"cases/edge-fleet-remediation-lab","artifacts":[{"label":"Breaker trip after retry exhaustion","lang":"python","path":"app/remediation.py","code":"        breaker.failure_count += 1\n        breaker.retry_count += 1\n        breaker.last_failure_at = now_s\n\n        if breaker.retry_count >= breaker.max_retries:\n            breaker.state = \"OPEN\"\n            breaker.opened_at = now_s\n            breaker.next_attempt_at = None\n            breaker.last_state_change_at = now_s\n            breaker.last_transition_reason = \"max retries exhausted\"\n            alert.processed = True\n            alert.processed_at = now_s\n            summary[\"tripped\"] += 1\n            recompute_node_status(session, node)\n            if node.status == \"healthy\":\n                node.status = \"degraded\"\n            _audit_transition(\n                session,\n                breaker,\n                node,\n                previous_state,\n                \"OPEN\",\n                \"max retries exhausted\",\n                now_s,\n                {\"alert_id\": alert.id, \"alert_key\": alert.alert_key},\n            )"},{"label":"Default-deny NetworkPolicy with narrow DNS and probe rules","lang":"yaml","path":"k8s/networkpolicy.yaml","code":"apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny\n  namespace: edge-fleet\nspec:\n  podSelector: {}\n  policyTypes:\n    - Ingress\n    - Egress\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-edge-site-probe\n  namespace: edge-fleet\nspec:\n  podSelector:\n    matchLabels:\n      app.kubernetes.io/name: edge-site-probe\n  policyTypes:\n    - Ingress\n    - Egress\n  ingress:\n    - from:\n        - podSelector: {}\n      ports:\n        - protocol: TCP\n          port: 8080\n  egress:\n    - to:\n        - namespaceSelector:\n            matchLabels:\n              kubernetes.io/metadata.name: kube-system\n      ports:\n        - protocol: UDP\n          port: 53\n        - protocol: TCP\n          port: 53"}],"runbook":[{"label":"Read-only Kubernetes and edge-node check","lang":"bash","code":"ansible-playbook -i ansible/inventory/hosts.yml \\\n  ansible/playbooks/k8s-check.yml --check --diff\nmake test"}],"schematic":{"title":"Bounded control plane over an overlay-dependent cluster","afterCaption":"Breaker and ring gates hold the control plane; K3s policy sits above an overlay that can fail independently. Break-glass stays on console.","beforeCaption":"The retry loop, ring rollout and host changes share no bounded state; a WAN failure can remove the path to the cluster API.","zones":[{"id":"operator","label":"OPERATOR BOUNDARY · CONSOLE / ANSIBLE","x":18,"y":18,"w":946,"h":88,"tone":"edge"},{"id":"control","label":"CONTROL PLANE · FASTAPI + POSTGRES","x":18,"y":122,"w":640,"h":168,"tone":"control"},{"id":"edge","label":"EDGE FLEET · OVERLAY + K3S AGENTS","x":18,"y":306,"w":640,"h":168,"tone":"data"},{"id":"trust","label":"EVIDENCE + REVIEW SURFACES","x":678,"y":122,"w":286,"h":352,"tone":"trust"}],"nodes":[{"id":"operator","label":"Operator shell","sub":"Ansible · installer · break-glass","zone":"operator","x":42,"y":34,"w":274,"h":68,"status":"ok","role":"Owns real host changes: playbook applies, agent install and overlay repair.","failure":"The API is treated as a remote shell and no human reviews the apply.","control":"API never runs Ansible; Kubeconfig/token in no_log facts or root-only 0600; console path independent of overlay.","signal":"Ansible check/apply output, console session, install run and audit actor."},{"id":"api","label":"FastAPI control plane","sub":"Rings · releases · alerts · reports","zone":"control","x":42,"y":144,"w":252,"h":68,"status":"ok","role":"Owns lifecycle state and exposes dry-run gates, breakers and sanitized Kubernetes reports.","failure":"Operator authentication absent; CORS mistaken for auth; confirm before shared exposure.","control":"Localhost-bound lab API; optional EDGE_AGENT_TOKEN on report ingest; reset leaves audit.","signal":"Meta/inventory API, release/rollback audit, breaker transitions, report ingest."},{"id":"breaker","label":"Circuit breaker","sub":"CLOSED → HALF_OPEN → OPEN","zone":"control","x":336,"y":144,"w":286,"h":68,"status":"warn","role":"Bounds retries per node and playbook with cooldown and manual reset.","failure":"Persistent fault loops forever; silent alert is read as a fix.","control":"3 retries then OPEN; OPEN never auto-closes; quarantine independent.","signal":"failure_count, retry_count, next_attempt_at, transition reason, audit row."},{"id":"worker","label":"Remediation worker","sub":"Synthetic attempts only","zone":"control","x":42,"y":214,"w":252,"h":48,"status":"ok","role":"Consumes pending alerts and simulates remediation using fault_persists.","failure":"Simulation boundary mistaken for real host remediation.","control":"No SSH or playbook execution; real applies from operator shell.","signal":"Worker summary, alert processed state, suppression when breaker open."},{"id":"k3s","label":"K3s server · fleet-ctrl-01","sub":"Control plane · labels · reports","zone":"edge","x":42,"y":326,"w":252,"h":68,"status":"ok","role":"Runs the cluster API, records node labels and applies central manifests.","failure":"Single stretched cluster means an overlay partition removes the API path; no HA or backup automation.","control":"K3s secrets encryption, TLS SANs, restricted kubeconfig, WireGuard-only API. Per-site clusters are the production direction.","signal":"Node Ready/labels, DaemonSet status, API /readyz, sanitized report."},{"id":"probe","label":"Edge site probe","sub":"DaemonSet · non-root · read-only","zone":"edge","x":336,"y":326,"w":286,"h":68,"status":"warn","role":"One non-root, read-only-rootfs probe pod per edge node.","failure":"Probe pod down or NotReady; DNS-only egress blocks API and internet by policy.","control":"Restricted Pod Security, default-deny NetworkPolicy, automountServiceAccountToken false, drop ALL caps.","signal":"Pod placement/readiness, overlay join state joined from inventory, probe healthz."},{"id":"audit","label":"Audit + report store","sub":"Append-only · sanitized K8s","zone":"trust","x":702,"y":144,"w":238,"h":68,"status":"ok","role":"Separate record of who changed what; latest sanitized cluster report feeds the UI.","failure":"Dashboard silence mistaken for evidence; token/kubeconfig included in a report.","control":"DB triggers + ORM guard; audit survives reseed; report strips labels outside allowlist and never accepts secrets.","signal":"release.*, circuit_breaker.*, job.*, kubernetes.report_ingested."},{"id":"ui","label":"Management console","sub":"6 views · overlay state join","zone":"trust","x":702,"y":266,"w":238,"h":68,"status":"ok","role":"Operator view across fleet, rings, overlay, Ansible, incidents and Kubernetes.","failure":"UI status diverges from inventory or hides an empty dataset.","control":"Empty-by-default; overlay health joined from inventory; synthetic demo opt-in.","signal":"Node and pod tables, blocker list, breaker state, job evidence."},{"id":"runbooks","label":"Runbooks + break-glass","sub":"Rollback · tunnel · recovery","zone":"trust","x":702,"y":376,"w":238,"h":68,"status":"warn","role":"Documented recovery when control-plane state, overlay or cluster is unhealthy.","failure":"An overlay-only recovery path locks operators out during the exact failure it should solve.","control":"Console/BMC/serial outside overlay; sealed WireGuard recovery material; do not print node-token or kubeconfig.","signal":"Incident record, restore/rollback evidence, verified console path."}],"edges":[{"source":"operator","target":"api","label":"dry-run / reset / apply","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"api","target":"breaker","label":"retry policy","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"breaker","target":"worker","label":"suppression + cooldown","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"operator","target":"k3s","label":"Ansible + kubectl over overlay","kind":"control","states":{"before":"danger","after":"warn"}},{"source":"k3s","target":"probe","label":"labels + NetworkPolicy","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"k3s","target":"audit","label":"sanitized report","kind":"telemetry","states":{"before":"off","after":"ok"}},{"source":"probe","target":"audit","label":"readiness / pod state","kind":"telemetry","states":{"before":"warn","after":"ok"}},{"source":"audit","target":"ui","label":"evidence + latest report","kind":"telemetry","states":{"before":"off","after":"ok"}},{"source":"runbooks","target":"operator","label":"out-of-band recovery","kind":"control","states":{"before":"warn","after":"ok"}}]},"simulator":{"engine":"network","title":"Overlay transport vs Kubernetes policy","description":"Send a request from a pod or the control host, then drop a site WAN tunnel. NetworkPolicy and the overlay are separate layers: one can allow a path that the other cannot carry.","overlayLabel":"WireGuard wg0 + K3s flannel","policyLabel":"k8s/networkpolicy.yaml","policyVersion":"edge-fleet namespace · default-deny ingress + egress","sourceLabel":"Source","destinationLabel":"Destination","failureLabel":"Injected failure","policyNotes":["Default-deny applies to all pods in edge-fleet.","edge-site-probe may receive TCP 8080 from pods in the same namespace.","edge-site-probe may send DNS to kube-system on UDP/TCP 53.","The ServiceAccount does not mount an API token; API egress is also denied."],"sources":[{"id":"probe-ntw","label":"edge-site-probe · ntw-gw-01","kind":"probe","node":"ntw-gw-01","detail":"ring-0 · northwind-transit"},{"id":"probe-srs","label":"edge-site-probe · srs-ply-02","kind":"probe","node":"srs-ply-02","detail":"ring-1 · solstice-retail"},{"id":"probe-fck","label":"edge-site-probe · fck-gw-03","kind":"probe","node":"fck-gw-03","detail":"ring-2 · fjord-civic"},{"id":"control","label":"kubectl / Ansible · fleet-ctrl-01","kind":"control","node":"fleet-ctrl-01","detail":"central control host; local K3s API"}],"destinations":[{"id":"dns","label":"CoreDNS · kube-system :53","kind":"dns","node":null,"central":true,"port":53,"detail":"cluster DNS service"},{"id":"api","label":"K3s API · fleet-ctrl-01 :6443","kind":"api","node":"fleet-ctrl-01","central":true,"port":6443,"detail":"control-plane endpoint"},{"id":"probe-ntw-pod","label":"edge-site-probe · ntw-gw-01 :8080","kind":"probe","node":"ntw-gw-01","port":8080,"detail":"same-namespace HTTP service"},{"id":"probe-srs-pod","label":"edge-site-probe · srs-ply-02 :8080","kind":"probe","node":"srs-ply-02","port":8080,"detail":"same-namespace HTTP service"},{"id":"probe-fck-pod","label":"edge-site-probe · fck-gw-03 :8080","kind":"probe","node":"fck-gw-03","port":8080,"detail":"same-namespace HTTP service"},{"id":"internet","label":"Public internet · TCP 443","kind":"internet","node":null,"port":443,"detail":"outside the cluster"}],"policyRules":[{"sourceKind":"probe","destKind":"probe","port":8080,"allow":true,"reason":"Ingress allows pods in the same namespace to reach edge-site-probe on TCP 8080. Default-deny closes every other port and source."},{"sourceKind":"probe","destKind":"dns","port":53,"allow":true,"reason":"Egress explicitly allows kube-system on UDP/TCP 53 for CoreDNS lookups."},{"sourceKind":"probe","destKind":"api","allow":false,"reason":"Egress is default-deny and no rule allows TCP 6443. The pod also has automountServiceAccountToken: false."},{"sourceKind":"probe","destKind":"internet","allow":false,"reason":"No egress rule permits public internet access from edge-fleet pods."},{"sourceKind":"control","destKind":"api","allow":true,"reason":"The control host talks to its local K3s API. Workload NetworkPolicy does not govern host processes; RBAC and the kubeconfig boundary do."}],"defaultPolicyReason":"No rule permits this source kind to reach that destination. A host process is not a pod in edge-fleet.","failures":[{"id":"none","label":"No failure injected","summary":"WireGuard handshakes are fresh and all four K3s nodes are Ready.","downNodes":[]},{"id":"wan-srs","label":"Drop WAN tunnel at srs-ply-02","summary":"The ring-1 site loses its WireGuard tunnel. Local pod traffic on srs-ply-02 still works; anything that crosses the overlay cannot.","downNodes":["srs-ply-02"]},{"id":"wan-ntw","label":"Drop WAN tunnel at ntw-gw-01","summary":"The ring-0 site loses its WireGuard tunnel. Cross-node and cluster-service paths fail; same-node pod traffic remains local.","downNodes":["ntw-gw-01"]},{"id":"wan-fck","label":"Drop WAN tunnel at fck-gw-03","summary":"The ring-2 site loses its WireGuard tunnel. K3s marks the edge Node NotReady after lease expiry; break-glass access stays out of band.","downNodes":["fck-gw-03"]}],"initial":{"source":"probe-ntw","destination":"probe-srs-pod","failure":"none"},"failure":{"source":"probe-srs","destination":"dns","failure":"wan-srs"},"evidenceLabel":"Manifests and operator check","evidence":"k8s/networkpolicy.yaml · k8s/daemonset.yaml · k8s/rbac.yaml · ansible/playbooks/k8s-check.yml --check --diff"},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

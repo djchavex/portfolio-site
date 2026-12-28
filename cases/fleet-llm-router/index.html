@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loopback model router preserving OAuth headers across a 110-machine fleet · Tiago Chaves</title>
+  <meta name="description" content="Loopback model router preserving OAuth headers across a 110-machine fleet — A local reverse proxy that classifies developer prompts, routes across model tiers and leaves enterprise OAuth headers untouched. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="fleet-llm-router">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 03</a><span aria-hidden="true">/</span>
+        <span aria-current="page">fleet-llm-router</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 20 · T03 Internal Tooling &amp; Agent Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Loopback model router preserving OAuth headers across a 110-machine fleet</h1>
+      <p class="case-subtitle">A local reverse proxy that classifies developer prompts, routes across model tiers and leaves enterprise OAuth headers untouched.</p>
+      <p class="case-kicker">The fleet wants cheaper model selection without making a gateway the custodian of every developer&#x27;s token.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>fleet-llm-router</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T03 · Internal Tooling &amp; Agent Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>Python</li><li>FastAPI</li><li>Laya System 1</li><li>macOS PKG</li><li>Windows</li><li>SSE</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">12</span>
+  <span class="case-metric-label">Test modules</span>
+  <span class="case-metric-note">about 1,100 test lines; OAuth, SSE, routing and token savings</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">3</span>
+  <span class="case-metric-label">Model tiers</span>
+  <span class="case-metric-note">LIGHTWEIGHT · STANDARD · HEAVY with heuristic fallback</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">≈110</span>
+  <span class="case-metric-label">Rollout target</span>
+  <span class="case-metric-note">documented developer-fleet target in the source README</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> 12 test modules; OAuth and model rewrite proven end to end</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>Developer machines running Claude Code and Codex get a flat model list. A fleet admin can pin a model, but a one-line status check and a multi-repo root-cause investigation still go to the same model unless something routes each request.</p><p>I placed a loopback-only proxy at the client&#x27;s ANTHROPIC_BASE_URL. It forwards Authorization and anthropic-* headers untouched, classifies prompt complexity with a resident Laya System 1 model and a deterministic heuristic fallback, and rewrites only the JSON model field on inference paths. Non-inference routes pass through without body mutation, SSE bytes are returned unchanged, and optional sticky-session, prompt-cache and max_tokens controls reduce the cost of routing.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>The enterprise OAuth token must stay on the path the client already trusts. A central gateway terminating developer tokens would turn a local optimisation into a credential custodian.</li><li>A model classifier cannot be a hard dependency. If Laya fails to load or misses its latency budget, the deterministic heuristic must keep the agent moving.</li><li>Do not truncate conversation history or tool results to save tokens; that breaks coding agents and their prompt-cache layout.</li><li>Training-free operation matters: route logs and metrics stay local, dated and anonymised, without prompts, paths, users or hostnames.</li></ul>
+            <p class="constraint-foot">No recorded pipelines. Local pytest / smoke scripts cover OAuth pass-through, model rewriting, SSE streaming, sticky sessions and caps.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>Claude Code / Codex</strong> — The developer&#x27;s existing coding client; OAuth login and conversation state stay here.</li><li><strong>MDM model map</strong> — Fleet admin can pin tier→model IDs via a file pushed to each developer machine.</li><li><strong>Auth passthrough</strong> — Strips hop-by-hop headers and forwards credential and provider headers as received.</li><li><strong>Complexity classifier</strong> — Maps a prompt to LIGHTWEIGHT, STANDARD or HEAVY.</li><li><strong>Body rewriter</strong> — Rewrites only the JSON model field on inference paths and applies optional savings controls.</li><li><strong>Anthropic / OpenAI upstream</strong> — Receives the rewritten request from the local hop.</li><li><strong>Local route logs</strong> — Daily JSONL and model-count metrics for operator review.</li><li><strong>Fleet packaging</strong> — Installs daemon, injects ANTHROPIC_BASE_URL and supports clean uninstall/purge.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Routing inspector</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="router">
+          <div class="app-loading" role="status">Loading routing inspector…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Loopback proxy forwards OAuth and anthropic-* headers untouched</th>
+  <td>Central gateway that terminates and re-issues credentials</td>
+  <td>The token never leaves the existing client-to-provider trust path. The proxy only needs local routing metadata and can remain fail-open when it is not running.</td>
+</tr><tr>
+  <th scope="row">Laya classifier with a deterministic heuristic fallback</th>
+  <td>Hard dependency on a large classifier or manual tier selection on every turn</td>
+  <td>A failed or slow classifier must not stall the coding session. The fallback is cheap and keeps a usable tier decision.</td>
+</tr><tr>
+  <th scope="row">Rewrite model plus optional cache/cap hints only</th>
+  <td>Rewrite messages, tools or conversation history</td>
+  <td>Truncation breaks agents and cache prefixes. Limiting mutation to the model field and explicit hints keeps the proxy&#x27;s blast radius small.</td>
+</tr><tr>
+  <th scope="row">Upgrade-only sticky sessions</th>
+  <td>Reclassify every turn with no session memory</td>
+  <td>A mid-chat downgrade changes the model and can invalidate Anthropic prompt-cache prefixes; sticking to the session tier until a heavier turn is cheaper and less surprising.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · python</span>
+      <h3>OAuth header preservation and model rewrite end to end</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/oauth-passthrough.txt</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy OAuth header preservation and model rewrite end to end">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1"><span class="tok-keyword">def</span> test_header_filter_preserves_oauth_and_anthropic_headers<span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+    headers <span class="tok-punct">=</span> <span class="tok-punct">{</span>
+        <span class="tok-string">&quot;Authorization&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;Bearer &lt;synthetic-oauth-token&gt;&quot;</span><span class="tok-punct">,</span>
+        <span class="tok-string">&quot;anthropic-version&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;2023-06-01&quot;</span><span class="tok-punct">,</span>
+        <span class="tok-string">&quot;anthropic-beta&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;oauth-2025-04-20&quot;</span><span class="tok-punct">,</span>
+        <span class="tok-string">&quot;content-type&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;application/json&quot;</span><span class="tok-punct">,</span>
+        <span class="tok-string">&quot;host&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;127.0.0.1:3456&quot;</span><span class="tok-punct">,</span>
+        <span class="tok-string">&quot;content-length&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;123&quot;</span><span class="tok-punct">,</span>
+        <span class="tok-string">&quot;connection&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;keep-alive&quot;</span><span class="tok-punct">,</span>
+        <span class="tok-string">&quot;x-api-key&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;should-also-pass&quot;</span><span class="tok-punct">,</span>
+    <span class="tok-punct">}</span>
+    filtered <span class="tok-punct">=</span> util_filter<span class="tok-punct">(</span>headers<span class="tok-punct">)</span>
+    <span class="tok-keyword">assert</span> filtered<span class="tok-punct">[</span><span class="tok-string">&quot;Authorization&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">==</span> headers<span class="tok-punct">[</span><span class="tok-string">&quot;Authorization&quot;</span><span class="tok-punct">]</span>
+    <span class="tok-keyword">assert</span> filtered<span class="tok-punct">[</span><span class="tok-string">&quot;anthropic-version&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">==</span> <span class="tok-string">&quot;2023-06-01&quot;</span>
+    <span class="tok-keyword">assert</span> filtered<span class="tok-punct">[</span><span class="tok-string">&quot;anthropic-beta&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">==</span> <span class="tok-string">&quot;oauth-2025-04-20&quot;</span>
+    <span class="tok-keyword">assert</span> filtered<span class="tok-punct">[</span><span class="tok-string">&quot;x-api-key&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">==</span> <span class="tok-string">&quot;should-also-pass&quot;</span>
+    <span class="tok-keyword">assert</span> <span class="tok-string">&quot;host&quot;</span> <span class="tok-keyword">not</span> <span class="tok-keyword">in</span> <span class="tok-punct">{</span>k<span class="tok-punct">.</span>lower<span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-keyword">for</span> k <span class="tok-keyword">in</span> filtered<span class="tok-punct">}</span>
+    <span class="tok-keyword">assert</span> <span class="tok-string">&quot;content-length&quot;</span> <span class="tok-keyword">not</span> <span class="tok-keyword">in</span> <span class="tok-punct">{</span>k<span class="tok-punct">.</span>lower<span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-keyword">for</span> k <span class="tok-keyword">in</span> filtered<span class="tok-punct">}</span>
+
+
+<span class="tok-keyword">def</span> test_proxy_rewrites_model_and_forwards_headers<span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+    <span class="tok-string">&quot;&quot;&quot;End-to-end: client -&gt; proxy -&gt; mock upstream with header + model checks.&quot;&quot;&quot;</span>
+    <span class="tok-comment"># ... mock upstream returns text/event-stream ...</span>
+    resp <span class="tok-punct">=</span> client<span class="tok-punct">.</span>post<span class="tok-punct">(</span>
+        <span class="tok-string">&quot;/v1/messages&quot;</span><span class="tok-punct">,</span>
+        headers<span class="tok-punct">=</span><span class="tok-punct">{</span>
+            <span class="tok-string">&quot;Authorization&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;Bearer &lt;synthetic-oauth-token&gt;&quot;</span><span class="tok-punct">,</span>
+            <span class="tok-string">&quot;anthropic-version&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;2023-06-01&quot;</span><span class="tok-punct">,</span>
+            <span class="tok-string">&quot;anthropic-beta&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;oauth-2025-04-20&quot;</span><span class="tok-punct">,</span>
+            <span class="tok-string">&quot;content-type&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;application/json&quot;</span><span class="tok-punct">,</span>
+        <span class="tok-punct">}</span><span class="tok-punct">,</span>
+        json<span class="tok-punct">=</span><span class="tok-punct">{</span>
+            <span class="tok-string">&quot;model&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;claude-opus-4&quot;</span><span class="tok-punct">,</span>
+            <span class="tok-string">&quot;max_tokens&quot;</span><span class="tok-punct">:</span> <span class="tok-number">64</span><span class="tok-punct">,</span>
+            <span class="tok-string">&quot;messages&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-punct">{</span><span class="tok-string">&quot;role&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;user&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;content&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;git status&quot;</span><span class="tok-punct">}</span><span class="tok-punct">]</span><span class="tok-punct">,</span>
+            <span class="tok-string">&quot;stream&quot;</span><span class="tok-punct">:</span> <span class="tok-keyword">True</span><span class="tok-punct">,</span>
+        <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-punct">)</span>
+    <span class="tok-keyword">assert</span> resp<span class="tok-punct">.</span>status_code <span class="tok-punct">==</span> <span class="tok-number">200</span>
+    <span class="tok-keyword">assert</span> <span class="tok-string">&quot;message_start&quot;</span> <span class="tok-keyword">in</span> resp<span class="tok-punct">.</span>text
+    <span class="tok-keyword">assert</span> <span class="tok-string">&quot;[DONE]&quot;</span> <span class="tok-keyword">in</span> resp<span class="tok-punct">.</span>text
+    <span class="tok-keyword">assert</span> captured<span class="tok-punct">[</span><span class="tok-string">&quot;headers&quot;</span><span class="tok-punct">]</span><span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;authorization&quot;</span><span class="tok-punct">)</span> <span class="tok-punct">==</span> <span class="tok-string">&quot;Bearer &lt;synthetic-oauth-token&gt;&quot;</span>
+    <span class="tok-keyword">assert</span> captured<span class="tok-punct">[</span><span class="tok-string">&quot;headers&quot;</span><span class="tok-punct">]</span><span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;anthropic-version&quot;</span><span class="tok-punct">)</span> <span class="tok-punct">==</span> <span class="tok-string">&quot;2023-06-01&quot;</span>
+    <span class="tok-keyword">assert</span> captured<span class="tok-punct">[</span><span class="tok-string">&quot;headers&quot;</span><span class="tok-punct">]</span><span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;anthropic-beta&quot;</span><span class="tok-punct">)</span> <span class="tok-punct">==</span> <span class="tok-string">&quot;oauth-2025-04-20&quot;</span>
+    <span class="tok-keyword">assert</span> captured<span class="tok-punct">[</span><span class="tok-string">&quot;body&quot;</span><span class="tok-punct">]</span><span class="tok-punct">[</span><span class="tok-string">&quot;model&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">==</span> DEFAULT_ANTHROPIC<span class="tok-punct">[</span><span class="tok-string">&quot;LIGHTWEIGHT&quot;</span><span class="tok-punct">]</span>
+    <span class="tok-keyword">assert</span> resp<span class="tok-punct">.</span>headers<span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;x-llm-router&quot;</span><span class="tok-punct">)</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · python</span>
+      <h3>Sticky sessions, prompt cache and tier caps</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/token-savings.txt</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Sticky sessions, prompt cache and tier caps">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-keyword">def</span> test_ensure_prompt_cache_adds_when_missing<span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+    payload<span class="tok-punct">:</span> dict <span class="tok-punct">=</span> <span class="tok-punct">{</span><span class="tok-string">&quot;model&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;claude-sonnet-5&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;messages&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">}</span>
+    <span class="tok-keyword">assert</span> ensure_prompt_cache<span class="tok-punct">(</span>payload<span class="tok-punct">,</span> provider<span class="tok-punct">=</span><span class="tok-string">&quot;anthropic&quot;</span><span class="tok-punct">)</span> <span class="tok-keyword">is</span> <span class="tok-keyword">True</span>
+    <span class="tok-keyword">assert</span> payload<span class="tok-punct">[</span><span class="tok-string">&quot;cache_control&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">==</span> <span class="tok-punct">{</span><span class="tok-string">&quot;type&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;ephemeral&quot;</span><span class="tok-punct">}</span>
+    <span class="tok-keyword">assert</span> ensure_prompt_cache<span class="tok-punct">(</span>payload<span class="tok-punct">,</span> provider<span class="tok-punct">=</span><span class="tok-string">&quot;anthropic&quot;</span><span class="tok-punct">)</span> <span class="tok-keyword">is</span> <span class="tok-keyword">False</span>
+
+
+<span class="tok-keyword">def</span> test_ensure_prompt_cache_skips_explicit_blocks<span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+    payload <span class="tok-punct">=</span> <span class="tok-punct">{</span>
+        <span class="tok-string">&quot;system&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-punct">{</span><span class="tok-string">&quot;type&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;text&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;text&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;hi&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;cache_control&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span><span class="tok-string">&quot;type&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;ephemeral&quot;</span><span class="tok-punct">}</span><span class="tok-punct">}</span><span class="tok-punct">]</span><span class="tok-punct">,</span>
+        <span class="tok-string">&quot;messages&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">,</span>
+    <span class="tok-punct">}</span>
+    <span class="tok-keyword">assert</span> ensure_prompt_cache<span class="tok-punct">(</span>payload<span class="tok-punct">,</span> provider<span class="tok-punct">=</span><span class="tok-string">&quot;anthropic&quot;</span><span class="tok-punct">)</span> <span class="tok-keyword">is</span> <span class="tok-keyword">False</span>
+
+
+<span class="tok-keyword">def</span> test_max_tokens_cap_light<span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+    payload <span class="tok-punct">=</span> <span class="tok-punct">{</span><span class="tok-string">&quot;max_tokens&quot;</span><span class="tok-punct">:</span> <span class="tok-number">64000</span><span class="tok-punct">}</span>
+    <span class="tok-keyword">assert</span> apply_max_tokens_cap<span class="tok-punct">(</span>payload<span class="tok-punct">,</span> Tier<span class="tok-punct">.</span>LIGHTWEIGHT<span class="tok-punct">)</span> <span class="tok-punct">==</span> <span class="tok-number">4096</span>
+    <span class="tok-keyword">assert</span> payload<span class="tok-punct">[</span><span class="tok-string">&quot;max_tokens&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">==</span> <span class="tok-number">4096</span>
+
+
+<span class="tok-keyword">def</span> test_sticky_upgrade_keeps_heavier<span class="tok-punct">(</span><span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+    key <span class="tok-punct">=</span> <span class="tok-string">&quot;sess-1&quot;</span>
+    t1<span class="tok-punct">,</span> m1<span class="tok-punct">,</span> hit1<span class="tok-punct">,</span> up1 <span class="tok-punct">=</span> apply_sticky<span class="tok-punct">(</span>
+        key<span class="tok-punct">=</span>key<span class="tok-punct">,</span>
+        classified_tier<span class="tok-punct">=</span>Tier<span class="tok-punct">.</span>LIGHTWEIGHT<span class="tok-punct">,</span>
+        classified_model<span class="tok-punct">=</span>model_for<span class="tok-punct">(</span>Tier<span class="tok-punct">.</span>LIGHTWEIGHT<span class="tok-punct">)</span><span class="tok-punct">,</span>
+        model_for_tier<span class="tok-punct">=</span>model_for<span class="tok-punct">,</span>
+        mode<span class="tok-punct">=</span><span class="tok-string">&quot;upgrade&quot;</span><span class="tok-punct">,</span>
+    <span class="tok-punct">)</span>
+    <span class="tok-keyword">assert</span> <span class="tok-punct">(</span>t1<span class="tok-punct">,</span> hit1<span class="tok-punct">,</span> up1<span class="tok-punct">)</span> <span class="tok-punct">==</span> <span class="tok-punct">(</span>Tier<span class="tok-punct">.</span>LIGHTWEIGHT<span class="tok-punct">,</span> <span class="tok-keyword">False</span><span class="tok-punct">,</span> <span class="tok-keyword">False</span><span class="tok-punct">)</span>
+    t2<span class="tok-punct">,</span> m2<span class="tok-punct">,</span> hit2<span class="tok-punct">,</span> up2 <span class="tok-punct">=</span> apply_sticky<span class="tok-punct">(</span>
+        key<span class="tok-punct">=</span>key<span class="tok-punct">,</span>
+        classified_tier<span class="tok-punct">=</span>Tier<span class="tok-punct">.</span>LIGHTWEIGHT<span class="tok-punct">,</span>
+        classified_model<span class="tok-punct">=</span>model_for<span class="tok-punct">(</span>Tier<span class="tok-punct">.</span>LIGHTWEIGHT<span class="tok-punct">)</span><span class="tok-punct">,</span>
+        model_for_tier<span class="tok-punct">=</span>model_for<span class="tok-punct">,</span>
+        mode<span class="tok-punct">=</span><span class="tok-string">&quot;upgrade&quot;</span><span class="tok-punct">,</span>
+    <span class="tok-punct">)</span>
+    <span class="tok-keyword">assert</span> hit2 <span class="tok-keyword">is</span> <span class="tok-keyword">True</span> <span class="tok-keyword">and</span> up2 <span class="tok-keyword">is</span> <span class="tok-keyword">False</span>
+    <span class="tok-keyword">assert</span> m2 <span class="tok-punct">==</span> m1</code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Run unit tests and the no-provider smoke check</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Run unit tests and the no-provider smoke check">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">pytest</span> -q
+./scripts/smoke_test.sh</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/fleet-llm-router/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../brayfield-docs-drift/"><span class="mini-label">← Previous</span><strong>Documentation drift audit against expense-review tool server 2.3.0</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../vehicle-access-control/"><span class="mini-label">Next →</span><strong>Tiered entitlements, three trust roots, and replay guards for vehicle commands</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"fleet-llm-router","title":"Loopback model router preserving OAuth headers across a 110-machine fleet","subtitle":"A local reverse proxy that classifies developer prompts, routes across model tiers and leaves enterprise OAuth headers untouched.","kicker":"The fleet wants cheaper model selection without making a gateway the custodian of every developer's token.","track":3,"tracks":[1,3],"stack":["Python","FastAPI","Laya System 1","macOS PKG","Windows","SSE"],"capabilities":["platform","access","telemetry"],"outcome":"12 test modules; OAuth and model rewrite proven end to end","outcomeDetail":"No recorded pipelines. Local pytest / smoke scripts cover OAuth pass-through, model rewriting, SSE streaming, sticky sessions and caps.","metrics":[{"label":"Test modules","value":"12","note":"about 1,100 test lines; OAuth, SSE, routing and token savings"},{"label":"Model tiers","value":"3","note":"LIGHTWEIGHT · STANDARD · HEAVY with heuristic fallback"},{"label":"Rollout target","value":"≈110","note":"documented developer-fleet target in the source README"}],"context":["Developer machines running Claude Code and Codex get a flat model list. A fleet admin can pin a model, but a one-line status check and a multi-repo root-cause investigation still go to the same model unless something routes each request.","I placed a loopback-only proxy at the client's ANTHROPIC_BASE_URL. It forwards Authorization and anthropic-* headers untouched, classifies prompt complexity with a resident Laya System 1 model and a deterministic heuristic fallback, and rewrites only the JSON model field on inference paths. Non-inference routes pass through without body mutation, SSE bytes are returned unchanged, and optional sticky-session, prompt-cache and max_tokens controls reduce the cost of routing."],"constraints":["The enterprise OAuth token must stay on the path the client already trusts. A central gateway terminating developer tokens would turn a local optimisation into a credential custodian.","A model classifier cannot be a hard dependency. If Laya fails to load or misses its latency budget, the deterministic heuristic must keep the agent moving.","Do not truncate conversation history or tool results to save tokens; that breaks coding agents and their prompt-cache layout.","Training-free operation matters: route logs and metrics stay local, dated and anonymised, without prompts, paths, users or hostnames."],"decisions":[{"decision":"Loopback proxy forwards OAuth and anthropic-* headers untouched","rejected":"Central gateway that terminates and re-issues credentials","why":"The token never leaves the existing client-to-provider trust path. The proxy only needs local routing metadata and can remain fail-open when it is not running."},{"decision":"Laya classifier with a deterministic heuristic fallback","rejected":"Hard dependency on a large classifier or manual tier selection on every turn","why":"A failed or slow classifier must not stall the coding session. The fallback is cheap and keeps a usable tier decision."},{"decision":"Rewrite model plus optional cache/cap hints only","rejected":"Rewrite messages, tools or conversation history","why":"Truncation breaks agents and cache prefixes. Limiting mutation to the model field and explicit hints keeps the proxy's blast radius small."},{"decision":"Upgrade-only sticky sessions","rejected":"Reclassify every turn with no session memory","why":"A mid-chat downgrade changes the model and can invalidate Anthropic prompt-cache prefixes; sticking to the session tier until a heavier turn is cheaper and less surprising."}],"audit":"[SANITIZED]","source_path":"cases/fleet-llm-router","artifacts":[{"label":"OAuth header preservation and model rewrite end to end","lang":"python","path":"artifacts/oauth-passthrough.txt","code":"def test_header_filter_preserves_oauth_and_anthropic_headers() -> None:\n    headers = {\n        \"Authorization\": \"Bearer \u003csynthetic-oauth-token>\",\n        \"anthropic-version\": \"2023-06-01\",\n        \"anthropic-beta\": \"oauth-2025-04-20\",\n        \"content-type\": \"application/json\",\n        \"host\": \"127.0.0.1:3456\",\n        \"content-length\": \"123\",\n        \"connection\": \"keep-alive\",\n        \"x-api-key\": \"should-also-pass\",\n    }\n    filtered = util_filter(headers)\n    assert filtered[\"Authorization\"] == headers[\"Authorization\"]\n    assert filtered[\"anthropic-version\"] == \"2023-06-01\"\n    assert filtered[\"anthropic-beta\"] == \"oauth-2025-04-20\"\n    assert filtered[\"x-api-key\"] == \"should-also-pass\"\n    assert \"host\" not in {k.lower() for k in filtered}\n    assert \"content-length\" not in {k.lower() for k in filtered}\n\n\ndef test_proxy_rewrites_model_and_forwards_headers() -> None:\n    \"\"\"End-to-end: client -> proxy -> mock upstream with header + model checks.\"\"\"\n    # ... mock upstream returns text/event-stream ...\n    resp = client.post(\n        \"/v1/messages\",\n        headers={\n            \"Authorization\": \"Bearer \u003csynthetic-oauth-token>\",\n            \"anthropic-version\": \"2023-06-01\",\n            \"anthropic-beta\": \"oauth-2025-04-20\",\n            \"content-type\": \"application/json\",\n        },\n        json={\n            \"model\": \"claude-opus-4\",\n            \"max_tokens\": 64,\n            \"messages\": [{\"role\": \"user\", \"content\": \"git status\"}],\n            \"stream\": True,\n        },\n    )\n    assert resp.status_code == 200\n    assert \"message_start\" in resp.text\n    assert \"[DONE]\" in resp.text\n    assert captured[\"headers\"].get(\"authorization\") == \"Bearer \u003csynthetic-oauth-token>\"\n    assert captured[\"headers\"].get(\"anthropic-version\") == \"2023-06-01\"\n    assert captured[\"headers\"].get(\"anthropic-beta\") == \"oauth-2025-04-20\"\n    assert captured[\"body\"][\"model\"] == DEFAULT_ANTHROPIC[\"LIGHTWEIGHT\"]\n    assert resp.headers.get(\"x-llm-router\")"},{"label":"Sticky sessions, prompt cache and tier caps","lang":"python","path":"artifacts/token-savings.txt","code":"def test_ensure_prompt_cache_adds_when_missing() -> None:\n    payload: dict = {\"model\": \"claude-sonnet-5\", \"messages\": []}\n    assert ensure_prompt_cache(payload, provider=\"anthropic\") is True\n    assert payload[\"cache_control\"] == {\"type\": \"ephemeral\"}\n    assert ensure_prompt_cache(payload, provider=\"anthropic\") is False\n\n\ndef test_ensure_prompt_cache_skips_explicit_blocks() -> None:\n    payload = {\n        \"system\": [{\"type\": \"text\", \"text\": \"hi\", \"cache_control\": {\"type\": \"ephemeral\"}}],\n        \"messages\": [],\n    }\n    assert ensure_prompt_cache(payload, provider=\"anthropic\") is False\n\n\ndef test_max_tokens_cap_light() -> None:\n    payload = {\"max_tokens\": 64000}\n    assert apply_max_tokens_cap(payload, Tier.LIGHTWEIGHT) == 4096\n    assert payload[\"max_tokens\"] == 4096\n\n\ndef test_sticky_upgrade_keeps_heavier() -> None:\n    key = \"sess-1\"\n    t1, m1, hit1, up1 = apply_sticky(\n        key=key,\n        classified_tier=Tier.LIGHTWEIGHT,\n        classified_model=model_for(Tier.LIGHTWEIGHT),\n        model_for_tier=model_for,\n        mode=\"upgrade\",\n    )\n    assert (t1, hit1, up1) == (Tier.LIGHTWEIGHT, False, False)\n    t2, m2, hit2, up2 = apply_sticky(\n        key=key,\n        classified_tier=Tier.LIGHTWEIGHT,\n        classified_model=model_for(Tier.LIGHTWEIGHT),\n        model_for_tier=model_for,\n        mode=\"upgrade\",\n    )\n    assert hit2 is True and up2 is False\n    assert m2 == m1"}],"runbook":[{"label":"Run unit tests and the no-provider smoke check","lang":"bash","code":"pytest -q\n./scripts/smoke_test.sh"}],"schematic":{"title":"A loopback hop that changes one field, not the trust path","afterCaption":"Client points at 127.0.0.1; OAuth and anthropic-* headers pass untouched; only model and explicit cache/cap hints change. Route logs stay local and anonymised.","beforeCaption":"Without a local router, every turn uses a pinned or manually selected model, and any added gateway becomes a new custodian of enterprise OAuth tokens.","zones":[{"id":"dev","label":"DEVELOPER MACHINE","x":18,"y":22,"w":264,"h":420,"tone":"edge"},{"id":"router","label":"LOOPBACK ROUTER · 127.0.0.1:3456","x":300,"y":22,"w":350,"h":420,"tone":"control"},{"id":"upstream","label":"PROVIDER + LOCAL EVIDENCE","x":668,"y":22,"w":296,"h":420,"tone":"trust"}],"nodes":[{"id":"client","label":"Claude Code / Codex","sub":"client → ANTHROPIC_BASE_URL","zone":"dev","x":40,"y":54,"w":220,"h":68,"status":"ok","role":"The developer's existing coding client; OAuth login and conversation state stay here.","failure":"A custom gateway in the request path becomes a new place that can see or rewrite credentials and prompts.","control":"Point the client at loopback only; forward Authorization and anthropic-* headers untouched.","signal":"Client request headers and SSE stream stay under the user's existing login."},{"id":"mdm","label":"MDM model map","sub":"models.json · hot reload 5 s","zone":"dev","x":40,"y":188,"w":220,"h":68,"status":"warn","role":"Fleet admin can pin tier→model IDs via a file pushed to each developer machine.","failure":"A model map that requires restart or manual editing drifts from the fleet's intended tiers.","control":"Atomic write and mtime watch; env overrides still win.","signal":"mtime change picked up within the reload poll; `models --show` shows active map."},{"id":"headers","label":"Auth passthrough","sub":"OAuth + anthropic-* untouched","zone":"router","x":322,"y":54,"w":306,"h":68,"status":"ok","role":"Strips hop-by-hop headers and forwards credential and provider headers as received.","failure":"Rewriting or terminating Authorization makes the local proxy a token custodian.","control":"Keep loopback-only bind; tests assert Authorization and anthropic-beta equality.","signal":"End-to-end test compares captured upstream headers with client headers."},{"id":"classifier","label":"Complexity classifier","sub":"Laya System 1 + heuristic fallback","zone":"router","x":322,"y":162,"w":306,"h":68,"status":"warn","role":"Maps a prompt to LIGHTWEIGHT, STANDARD or HEAVY.","failure":"A slow or unavailable classifier stalls coding, or a heuristic under-rates a terse complex request.","control":"Resident Laya with bounded-latency call; deterministic sub-millisecond fallback if it cannot load or misses budget.","signal":"Route log records engine=laya or heuristic, tier, provider and model without prompt text."},{"id":"rewriter","label":"Body rewriter","sub":"model + optional cache / cap hints","zone":"router","x":322,"y":270,"w":306,"h":68,"status":"warn","role":"Rewrites only the JSON model field on inference paths and applies optional savings controls.","failure":"Message/tool rewriting or history truncation breaks agents and prompt-cache layout.","control":"Change only model; add max_tokens/cache_control hints when enabled; pass SSE response bytes through.","signal":"Proxy tests compare sent body against client payload and check SSE bytes/headers."},{"id":"provider","label":"Anthropic / OpenAI upstream","sub":"messages + tools unchanged; SSE streamed","zone":"upstream","x":690,"y":54,"w":252,"h":68,"status":"ok","role":"Receives the rewritten request from the local hop.","failure":"A body mutation outside model/caching breaks conversation or tool semantics.","control":"SSL/provider request only on inference path; non-inference routes bypass body rewriting.","signal":"Mock upstream captures URL, headers, body and SSE response."},{"id":"logs","label":"Local route logs","sub":"anonymised tiers · no prompts","zone":"upstream","x":690,"y":184,"w":252,"h":68,"status":"ok","role":"Daily JSONL and model-count metrics for operator review.","failure":"Prompt, path, user or hostname leaks into telemetry.","control":"Record engine, tier, provider, model and timestamp only; keep local with day/size rotation.","signal":"Route and metrics summaries are available from the local CLI."},{"id":"rollout","label":"Fleet packaging","sub":"macOS PKG · Windows script","zone":"upstream","x":690,"y":314,"w":252,"h":68,"status":"ok","role":"Installs daemon, injects ANTHROPIC_BASE_URL and supports clean uninstall/purge.","failure":"Manual installs drift or uninstall leaves settings pointing at a dead port.","control":"Signed PKG/Jamf path, wheel+PowerShell outliers, atomic settings inject/rollback.","signal":"`doctor`/`status` predictably show daemon and settings health."}],"edges":[{"source":"client","target":"headers","label":"request · loopback","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"headers","target":"classifier","label":"same headers","kind":"control","states":{"before":"off","after":"ok"}},{"source":"classifier","target":"rewriter","label":"tier decision","kind":"control","states":{"before":"off","after":"ok"}},{"source":"mdm","target":"classifier","label":"hot map","kind":"control","states":{"before":"off","after":"ok"}},{"source":"rewriter","target":"provider","label":"model field only","kind":"flow","states":{"before":"off","after":"ok"}},{"source":"rewriter","target":"logs","label":"tier + engine","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"rollout","target":"client","label":"install + loopback URL","kind":"control","states":{"before":"off","after":"ok"}}]},"simulator":{"engine":"router","title":"Inspect one routing decision","description":"Pick a prompt sample, classifier and provider, then toggle the proxy's savings features. The credential path and SSE stream do not change; only the model and explicit hints do.","initial":{"sample":"status","classifier":"laya","provider":"anthropic","sticky":true,"cache":true,"caps":true},"failure":{"sample":"ambiguous","classifier":"heuristic","provider":"anthropic","sticky":false,"cache":false,"caps":false},"samples":[{"id":"status","label":"Routine status check","prompt":"Show git status and summarise the last commit in one line.","tiers":{"laya":"LIGHTWEIGHT","heuristic":"LIGHTWEIGHT"},"why":"Short lookup/status intent with no multi-file change."},{"id":"refactor","label":"Multi-file refactor","prompt":"Refactor the connector retry logic across four modules and keep the public API stable.","tiers":{"laya":"STANDARD","heuristic":"STANDARD"},"why":"Ordinary engineering change across several files."},{"id":"rootcause","label":"Cross-repo root cause","prompt":"Trace why deferred retries duplicate after a stale cache entry, compare gateway and worker paths, and propose a safe migration.","tiers":{"laya":"HEAVY","heuristic":"STANDARD"},"why":"Long, multi-step, high-risk system reasoning. A terse heuristic can under-classify it."},{"id":"ambiguous","label":"Terse ambiguous request","prompt":"fix the sync","tiers":{"laya":"STANDARD","heuristic":"LIGHTWEIGHT"},"why":"The short text looks cheap to the heuristic, but sync repair is ordinary engineering. This is the failure case."}],"tiers":[{"id":"LIGHTWEIGHT","label":"LIGHTWEIGHT","anthropic":"claude-haiku-4-5","openai":"gpt-5.4-mini","cap":4096,"note":"Status checks, diffs and trivial tools."},{"id":"STANDARD","label":"STANDARD","anthropic":"claude-sonnet-5","openai":"gpt-5.4","cap":16384,"note":"Multi-file coding, refactoring and feature work."},{"id":"HEAVY","label":"HEAVY","anthropic":"claude-opus-5-5","openai":"gpt-5.5","cap":0,"note":"Root-cause analysis, multi-repo architecture, high-risk changes."}],"classifiers":[{"id":"laya","label":"Laya System 1","detail":"Resident classifier; a single typed choice per request.","note":"Laya is warm from daemon start; if it cannot load or exceeds the latency budget the router falls back automatically."},{"id":"heuristic","label":"Deterministic heuristic fallback","detail":"Sub-millisecond keyword/context scoring when Laya is unavailable.","note":"Cheap and deterministic. It can under-rate terse complex work compared with the Laya decision."}],"providerLabels":{"anthropic":"Anthropic","openai":"OpenAI"},"features":[{"id":"sticky","label":"Sticky session model","detail":"Remember the session tier; upgrade only when a later turn needs a heavier tier.","enabledNote":"In upgrade mode the session holds its current tier and accepts heavier upgrades; it avoids mid-chat cache-busting drops.","disabledNote":"Every turn reclassifies independently, so a lighter later turn can switch models and invalidate the prompt-cache prefix."},{"id":"cache","label":"Prompt cache hint","detail":"Add Anthropic ephemeral cache_control only when the client omitted it.","enabledNote":"If the client already set cache_control the proxy is a no-op; on OpenAI this hint is not applied.","disabledNote":"No cache hint is added. History is still not truncated."},{"id":"caps","label":"Tier max_tokens caps","detail":"Cap completion budgets for smaller tiers.","enabledNote":"LIGHTWEIGHT is capped at 4,096 and STANDARD at 16,384; HEAVY is uncapped. A lower client value is respected.","disabledNote":"Client max_tokens passes through unchanged."}],"headers":[{"name":"Authorization","value":"\u003cclient OAuth token forwarded untouched>"},{"name":"anthropic-version","value":"\u003cclient value forwarded untouched>"}],"failureNote":"With the heuristic fallback and no savings controls, a terse sync repair can be routed to the lightweight tier and the cache hints are lost — still functional, but the routing decision is weaker.","evidenceLabel":"Tests and evidence in the source","evidence":"12 test modules, including header/SSE end-to-end, sticky, prompt-cache and cap tests. No recorded CI pipelines in the private instance."},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Self-hosted ISO/IEC 27001:2022 reference plane on Odoo Community · Tiago Chaves</title>
+  <meta name="description" content="Self-hosted ISO/IEC 27001:2022 reference plane on Odoo Community — A self-hosted ISO/IEC 27001:2022 plane, tested backup recovery, and OCA Helpdesk plus e-Learning on Odoo Community. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="valenforge-iso27001-odoo-oca">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 01</a><span aria-hidden="true">/</span>
+        <span aria-current="page">valenforge-iso27001-odoo-oca</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 03 · T01 Security, Telemetry &amp; Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Self-hosted ISO/IEC 27001:2022 reference plane on Odoo Community</h1>
+      <p class="case-subtitle">A self-hosted ISO/IEC 27001:2022 plane, tested backup recovery, and OCA Helpdesk plus e-Learning on Odoo Community.</p>
+      <p class="case-kicker">One architecture report for the access, backup, logging, change and training controls a small team actually has to operate.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>valenforge-iso27001-odoo-oca</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T01 · Security, Telemetry &amp; Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>ISO/IEC 27001:2022</li><li>PBS</li><li>Wazuh</li><li>Graylog</li><li>Odoo + OCA</li><li>Docker</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">3</span>
+  <span class="case-metric-label">Node roles</span>
+  <span class="case-metric-note">control · backup · workload, plus tested standby</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">1</span>
+  <span class="case-metric-label">Change path</span>
+  <span class="case-metric-note">PR → CI → approved ticket → IaC</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">0</span>
+  <span class="case-metric-label">Public admin listeners</span>
+  <span class="case-metric-note">admin through overlay; console break-glass</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> Synthetic CHG-1042 blocked while HD-2218 was draft</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>A small AI-integrations shop had a macOS fleet, no dedicated internal sysadmin, and a real ISO/IEC 27001:2022 conversation. The first instinct was one SaaS product per clause: tickets, logs, GRC, backup, each with SSO on a paid tier. That path puts audit evidence in six vendors and turns headcount into a licensing event.</p><p>I designed the architecture around three roles instead: a control node, a dedicated Proxmox Backup Server node, and a workload hypervisor with a controlled standby. Identity, DNS, secrets, logging, change and training stay on one owned plane. Odoo Community is the service desk, with OCA Helpdesk and e-Learning ported as whole addons rather than copied screens.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>No dedicated sysadmin: every control has to be operable, reversible and reviewable by a small team.</li><li>Two-node hypervisor HA is a quorum trap. Recovery uses tested standby and restore, not an unstaffed cluster.</li><li>A green SIEM dashboard is not a certificate. Governance owns the Statement of Applicability, risk acceptance and external audit.</li></ul>
+            <p class="constraint-foot">Reference architecture and evidence model; not a certification.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>DNS / TLS perimeter</strong> — Terminates public DNS and TLS for the Odoo and e-Learning front door.</li><li><strong>Control node</strong> — Owns identity, secrets, overlay and internal DNS on the control node.</li><li><strong>Change pipeline</strong> — Turns an intent into a reviewed DNS or infrastructure apply.</li><li><strong>PBS backup node</strong> — Dedicated Proxmox Backup Server, separate from workload failure domains.</li><li><strong>Workload hypervisor</strong> — Runs the ERP, engineering pipeline and detection stack as separate Compose projects.</li><li><strong>Standby recovery host</strong> — Receives tested restores; not an automatic two-node quorum cluster.</li><li><strong>Evidence + training</strong> — Holds correlated logs, tickets, change approvals and SSO training completions.</li><li><strong>OCA ports</strong> — Whole-module OCA ports on Odoo 18 Community with custom XML/Python in overlay addons.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Control coverage mapper</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="controls">
+          <div class="app-loading" role="status">Loading control coverage mapper…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Three node roles with controlled standby and tested restore</th>
+  <td>A two-node hypervisor cluster labelled HA</td>
+  <td>Two votes cannot hold quorum. A tested standby makes no HA claim; an understaffed HA pair adds complexity without availability.</td>
+</tr><tr>
+  <th scope="row">Ticket approval gate between CI plan and IaC apply</th>
+  <td>A merged pull request is enough to change DNS</td>
+  <td>Intent and authorization are separate. A draft change ticket blocks the pipeline; approval attaches the human decision to the pipeline record.</td>
+</tr><tr>
+  <th scope="row">Odoo Community with whole-module OCA ports for Helpdesk and e-Learning</th>
+  <td>Chat-as-ticket and a separate SaaS for training</td>
+  <td>Operations and training share one ERP and SSO plane. Porting models, views, security and tests survives an Odoo bump better than copying a kanban screen.</td>
+</tr><tr>
+  <th scope="row">Synthetic evidence explicitly labelled per scenario</th>
+  <td>Presenting the mapping table as proof of certification</td>
+  <td>The lab demonstrates control design, evidence shape and failure handling. Certification still needs operation, sampling and an external audit.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · markdown</span>
+      <h3>ISO mapping: domain → component → Annex A → evidence</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>README.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy ISO mapping: domain → component → Annex A → evidence">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1"><span class="tok-table">| Domain | Component | ISO/IEC 27001:2022 | Annex A (27002) | Verifiable evidence |
+</span><span class="tok-table">| --- | --- | --- | --- | --- |
+</span><span class="tok-table">| Network and transfer | Control-node egress, internal net, overlay | 6.1.2, 8.1 | 5.14, 8.20, 8.21, 8.22 | Overlay peer grants; no public admin listeners; documented break-glass |
+</span><span class="tok-table">| Identity and access | SSO/MFA, break-glass | 7.2, 8.1 | 5.15–5.18, 8.2, 8.3, 8.5 | IdP logs; MFA enrolment; <span class="tok-string">`BG-07`</span> drill record |
+</span><span class="tok-table">| Secrets and crypto | Machine vault, PBS encryption, TLS | — | 5.17, 8.24 | Vault audit (path + principal, not values); PBS job crypto flags |
+</span><span class="tok-table">| Shared passwords | Team vault | — | 5.15, 5.17 | Access lists; no secrets in Discuss export |
+</span><span class="tok-table">| Endpoints | macOS MDM / Fleet | 8.1 | 5.9, 6.7, 7.9, 8.1, 8.8–8.10, 8.16 | Encryption/update/profile inventory plus physical check |
+</span><span class="tok-table">| Continuity | Virt console, standby hosts | 8.1 | 5.29, 5.30, 8.9, 8.19 | Standby test; guest config in git |
+</span><span class="tok-table">| Backup | PBS + off-site + restore tests | 8.1 | 5.29, 5.30, 8.13, 8.24 | Job IDs; verify; <span class="tok-string">`RST-19`</span> RPO/RTO |
+</span><span class="tok-table">| Optional isolation | Ephemeral workspaces, remote gateway | — | 5.14, 5.20, 8.1, 8.7, 8.23 | Session logs if enabled |
+</span><span class="tok-table">| Change and development | Odoo Helpdesk, git, CI, IaC, DNS | 6.3, 8.1 | 5.3, 8.9, 8.25, 8.32 | Ticket approval; PR; pipeline; apply log |
+</span><span class="tok-table">| Logging and events | Wazuh, Graylog, NTP | — | 5.24–5.26, 8.15–8.17 | Correlated time; alert tickets |
+</span><span class="tok-table">| Mail records | Piler | — | 5.24, 5.33, 8.12, 8.15 | Archive hits; PBS of exports |
+</span><span class="tok-table">| Containers | Docker env split | — | 8.9, 8.31, 8.32 | Separate compose/projects |
+</span><span class="tok-table">| Public edge | Cloudflare | — | 8.20, 8.21, 8.24, 8.26 | TLS; rate limit; CSP |
+</span><span class="tok-table">| Awareness (training) | OCA e-Learning | 6.3, 7.2 | 6.3 | Course completions under SSO (**synthetic** <span class="tok-string">`SEC-101`</span>) |
+</span><span class="tok-table">| GRC | Filtered GRC + existing ISMS docs | 4.3–4.4, 5.1–5.3, 6.1–6.2, 7.5, 8.2–8.3, 9.1–9.3, 10.1–10.2 | 5.1, 5.2, 5.35, 5.36 | SoA links; phase-2 ingest later |</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · json</span>
+      <h3>Synthetic change, backup and break-glass events</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/synthetic-change-and-port-log.jsonl</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Synthetic change, backup and break-glass events">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-punct">{</span><span class="tok-key">&quot;ts&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;2026-11-03T09:14:22Z&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;event&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;change.ticket.created&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;id&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;HD-2218&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;type&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;CHG&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;title&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;Add A record vault.int.valenforge.example&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;actor&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;[redacted-email]&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;scope&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;internal-dns&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;impact&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;name resolution for machine vault&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;rollback&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;revert IaC commit; restore previous zone file from PBS snapshot pbs:vm/104/2026-11-03T06:00:00Z&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;approval_state&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;draft&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;note&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;synthetic scenario&quot;</span><span class="tok-punct">}</span>
+<span class="tok-punct">{</span><span class="tok-key">&quot;ts&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;2026-11-03T09:22:01Z&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;event&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;git.pr.opened&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;id&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;PR-884&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;repo&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;git.valenforge.example/infra/dns-iac&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;head&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;feat/vault-a-record&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;ticket&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;HD-2218&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;reviewers&quot;</span><span class="tok-punct">:</span><span class="tok-punct">[</span><span class="tok-string">&quot;[redacted-email]&quot;</span><span class="tok-punct">]</span><span class="tok-punct">,</span><span class="tok-key">&quot;note&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;synthetic scenario&quot;</span><span class="tok-punct">}</span>
+<span class="tok-punct">{</span><span class="tok-key">&quot;ts&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;2026-11-03T09:40:18Z&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;event&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;ci.plan&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;id&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;pipe-9102&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;pr&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;PR-884&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;result&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;plan_ok&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;would_change&quot;</span><span class="tok-punct">:</span><span class="tok-punct">[</span><span class="tok-string">&quot;dns.int.valenforge.example A vault 192.0.2.11&quot;</span><span class="tok-punct">]</span><span class="tok-punct">,</span><span class="tok-key">&quot;secrets_loaded&quot;</span><span class="tok-punct">:</span><span class="tok-keyword">false</span><span class="tok-punct">,</span><span class="tok-key">&quot;note&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;plan does not retrieve runtime secrets&quot;</span><span class="tok-punct">}</span>
+<span class="tok-punct">{</span><span class="tok-key">&quot;ts&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;2026-11-03T09:41:02Z&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;event&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;ci.approval_gate&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;id&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;pipe-9102&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;ticket&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;HD-2218&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;approval_state&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;draft&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;result&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;blocked&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;reason&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;change ticket is not approved&quot;</span><span class="tok-punct">,</span><span class="tok-key">&quot;note&quot;</span><span class="tok-punct">:</span><span class="tok-string">&quot;synthetic scenario — this is the control that stops drive-by DNS&quot;</span><span class="tok-punct">}</span></code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Show the approval gate in the synthetic audit trail</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Show the approval gate in the synthetic audit trail">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">jq</span> -c <span class="tok-string">&#x27;select(.event == &quot;ci.approval_gate&quot;)&#x27;</span> \
+  artifacts/synthetic-change-and-port-log.jsonl</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/valenforge-iso27001-odoo-oca/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../sovereign-ai-control-plane/"><span class="mini-label">← Previous</span><strong>LiteLLM control plane over vLLM, SGLang, MCP, and Code Mode</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../payments-support/"><span class="mini-label">Next →</span><strong>Runtime header redaction, keychain storage, and commit gates for payments-support</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"valenforge-iso27001-odoo-oca","title":"Self-hosted ISO/IEC 27001:2022 reference plane on Odoo Community","subtitle":"A self-hosted ISO/IEC 27001:2022 plane, tested backup recovery, and OCA Helpdesk plus e-Learning on Odoo Community.","kicker":"One architecture report for the access, backup, logging, change and training controls a small team actually has to operate.","track":1,"tracks":[1,2],"stack":["ISO/IEC 27001:2022","PBS","Wazuh","Graylog","Odoo + OCA","Docker"],"capabilities":["iso","access","network","platform","contracts"],"outcome":"Synthetic CHG-1042 blocked while HD-2218 was draft","outcomeDetail":"Reference architecture and evidence model; not a certification.","metrics":[{"label":"Node roles","value":"3","note":"control · backup · workload, plus tested standby"},{"label":"Change path","value":"1","note":"PR → CI → approved ticket → IaC"},{"label":"Public admin listeners","value":"0","note":"admin through overlay; console break-glass"}],"context":["A small AI-integrations shop had a macOS fleet, no dedicated internal sysadmin, and a real ISO/IEC 27001:2022 conversation. The first instinct was one SaaS product per clause: tickets, logs, GRC, backup, each with SSO on a paid tier. That path puts audit evidence in six vendors and turns headcount into a licensing event.","I designed the architecture around three roles instead: a control node, a dedicated Proxmox Backup Server node, and a workload hypervisor with a controlled standby. Identity, DNS, secrets, logging, change and training stay on one owned plane. Odoo Community is the service desk, with OCA Helpdesk and e-Learning ported as whole addons rather than copied screens."],"constraints":["No dedicated sysadmin: every control has to be operable, reversible and reviewable by a small team.","Two-node hypervisor HA is a quorum trap. Recovery uses tested standby and restore, not an unstaffed cluster.","A green SIEM dashboard is not a certificate. Governance owns the Statement of Applicability, risk acceptance and external audit."],"decisions":[{"decision":"Three node roles with controlled standby and tested restore","rejected":"A two-node hypervisor cluster labelled HA","why":"Two votes cannot hold quorum. A tested standby makes no HA claim; an understaffed HA pair adds complexity without availability."},{"decision":"Ticket approval gate between CI plan and IaC apply","rejected":"A merged pull request is enough to change DNS","why":"Intent and authorization are separate. A draft change ticket blocks the pipeline; approval attaches the human decision to the pipeline record."},{"decision":"Odoo Community with whole-module OCA ports for Helpdesk and e-Learning","rejected":"Chat-as-ticket and a separate SaaS for training","why":"Operations and training share one ERP and SSO plane. Porting models, views, security and tests survives an Odoo bump better than copying a kanban screen."},{"decision":"Synthetic evidence explicitly labelled per scenario","rejected":"Presenting the mapping table as proof of certification","why":"The lab demonstrates control design, evidence shape and failure handling. Certification still needs operation, sampling and an external audit."}],"audit":"[SANITIZED]","source_path":"cases/valenforge-iso27001-odoo-oca","artifacts":[{"label":"ISO mapping: domain → component → Annex A → evidence","lang":"markdown","path":"README.md","code":"| Domain | Component | ISO/IEC 27001:2022 | Annex A (27002) | Verifiable evidence |\n| --- | --- | --- | --- | --- |\n| Network and transfer | Control-node egress, internal net, overlay | 6.1.2, 8.1 | 5.14, 8.20, 8.21, 8.22 | Overlay peer grants; no public admin listeners; documented break-glass |\n| Identity and access | SSO/MFA, break-glass | 7.2, 8.1 | 5.15–5.18, 8.2, 8.3, 8.5 | IdP logs; MFA enrolment; `BG-07` drill record |\n| Secrets and crypto | Machine vault, PBS encryption, TLS | — | 5.17, 8.24 | Vault audit (path + principal, not values); PBS job crypto flags |\n| Shared passwords | Team vault | — | 5.15, 5.17 | Access lists; no secrets in Discuss export |\n| Endpoints | macOS MDM / Fleet | 8.1 | 5.9, 6.7, 7.9, 8.1, 8.8–8.10, 8.16 | Encryption/update/profile inventory plus physical check |\n| Continuity | Virt console, standby hosts | 8.1 | 5.29, 5.30, 8.9, 8.19 | Standby test; guest config in git |\n| Backup | PBS + off-site + restore tests | 8.1 | 5.29, 5.30, 8.13, 8.24 | Job IDs; verify; `RST-19` RPO/RTO |\n| Optional isolation | Ephemeral workspaces, remote gateway | — | 5.14, 5.20, 8.1, 8.7, 8.23 | Session logs if enabled |\n| Change and development | Odoo Helpdesk, git, CI, IaC, DNS | 6.3, 8.1 | 5.3, 8.9, 8.25, 8.32 | Ticket approval; PR; pipeline; apply log |\n| Logging and events | Wazuh, Graylog, NTP | — | 5.24–5.26, 8.15–8.17 | Correlated time; alert tickets |\n| Mail records | Piler | — | 5.24, 5.33, 8.12, 8.15 | Archive hits; PBS of exports |\n| Containers | Docker env split | — | 8.9, 8.31, 8.32 | Separate compose/projects |\n| Public edge | Cloudflare | — | 8.20, 8.21, 8.24, 8.26 | TLS; rate limit; CSP |\n| Awareness (training) | OCA e-Learning | 6.3, 7.2 | 6.3 | Course completions under SSO (**synthetic** `SEC-101`) |\n| GRC | Filtered GRC + existing ISMS docs | 4.3–4.4, 5.1–5.3, 6.1–6.2, 7.5, 8.2–8.3, 9.1–9.3, 10.1–10.2 | 5.1, 5.2, 5.35, 5.36 | SoA links; phase-2 ingest later |"},{"label":"Synthetic change, backup and break-glass events","lang":"json","path":"artifacts/synthetic-change-and-port-log.jsonl","code":"{\"ts\":\"2026-11-03T09:14:22Z\",\"event\":\"change.ticket.created\",\"id\":\"HD-2218\",\"type\":\"CHG\",\"title\":\"Add A record vault.int.valenforge.example\",\"actor\":\"[redacted-email]\",\"scope\":\"internal-dns\",\"impact\":\"name resolution for machine vault\",\"rollback\":\"revert IaC commit; restore previous zone file from PBS snapshot pbs:vm/104/2026-11-03T06:00:00Z\",\"approval_state\":\"draft\",\"note\":\"synthetic scenario\"}\n{\"ts\":\"2026-11-03T09:22:01Z\",\"event\":\"git.pr.opened\",\"id\":\"PR-884\",\"repo\":\"git.valenforge.example/infra/dns-iac\",\"head\":\"feat/vault-a-record\",\"ticket\":\"HD-2218\",\"reviewers\":[\"[redacted-email]\"],\"note\":\"synthetic scenario\"}\n{\"ts\":\"2026-11-03T09:40:18Z\",\"event\":\"ci.plan\",\"id\":\"pipe-9102\",\"pr\":\"PR-884\",\"result\":\"plan_ok\",\"would_change\":[\"dns.int.valenforge.example A vault 192.0.2.11\"],\"secrets_loaded\":false,\"note\":\"plan does not retrieve runtime secrets\"}\n{\"ts\":\"2026-11-03T09:41:02Z\",\"event\":\"ci.approval_gate\",\"id\":\"pipe-9102\",\"ticket\":\"HD-2218\",\"approval_state\":\"draft\",\"result\":\"blocked\",\"reason\":\"change ticket is not approved\",\"note\":\"synthetic scenario — this is the control that stops drive-by DNS\"}"}],"runbook":[{"label":"Show the approval gate in the synthetic audit trail","lang":"bash","code":"jq -c 'select(.event == \"ci.approval_gate\")' \\\n  artifacts/synthetic-change-and-port-log.jsonl"}],"schematic":{"title":"Three roles, one ownership plane, explicit recovery","afterCaption":"Ticket approval gates DNS and IaC. Logs, backups and training evidence stay inside the owned plane.","beforeCaption":"SaaS per control spreads identity, tickets, logs and backup evidence across six vendor consoles.","zones":[{"id":"edge","label":"PUBLIC EDGE · DNS / TLS ONLY","x":18,"y":20,"w":946,"h":108,"tone":"edge"},{"id":"plane","label":"CONTROL PLANE · OVERLAY + SSO + CHANGE","x":18,"y":146,"w":946,"h":128,"tone":"control"},{"id":"data","label":"BACKUP + WORKLOAD + STANDBY","x":18,"y":292,"w":606,"h":168,"tone":"data"},{"id":"evidence","label":"EVIDENCE SINK · SIEM + PBS + ERP","x":642,"y":292,"w":322,"h":168,"tone":"trust"}],"nodes":[{"id":"edge","label":"DNS / TLS perimeter","sub":"Public edge · rate limit · CSP","zone":"edge","x":42,"y":38,"w":260,"h":68,"status":"ok","role":"Terminates public DNS and TLS for the Odoo and e-Learning front door.","failure":"A public admin surface or wildcard record turns the edge into an exposed control plane.","control":"No public admin listeners; overlay-only administration; documented Cloudflare boundary.","signal":"Edge TLS and DNS change record linked to the approved ticket."},{"id":"control","label":"Control node","sub":"Overlay · SSO/MFA · vault · DNS","zone":"plane","x":42,"y":164,"w":252,"h":68,"status":"ok","role":"Owns identity, secrets, overlay and internal DNS on the control node.","failure":"IdP or overlay outage without an independent console path becomes circular lockout.","control":"Central SSO/MFA, sealed break-glass on local console, default-deny edge.","signal":"IdP sign-in, overlay peer state, BG-07 drill, vault lease audit."},{"id":"change","label":"Change pipeline","sub":"PR → CI → ticket gate → IaC","zone":"plane","x":366,"y":164,"w":252,"h":68,"status":"ok","role":"Turns an intent into a reviewed DNS or infrastructure apply.","failure":"Draft ticket or merged PR applies DNS without accountable approval.","control":"HD/CHG ticket must be approved; runtime secrets injected; apply log returned to the ticket.","signal":"ci.approval_gate, pipeline ID, PR hash, vault lease, apply event."},{"id":"backup","label":"PBS backup node","sub":"Incremental · verify · encrypt","zone":"data","x":42,"y":310,"w":228,"h":68,"status":"ok","role":"Dedicated Proxmox Backup Server, separate from workload failure domains.","failure":"Backup shares the workload host or off-site replication is untested.","control":"Encrypted off-site replica; restore test against agreed RPO/RTO; no two-node HA claim.","signal":"Backup job ID, verification result, RST-19 measured RPO 6 h and RTO 97 min."},{"id":"workload","label":"Workload hypervisor","sub":"Odoo · git · CI · Wazuh · Graylog","zone":"data","x":300,"y":310,"w":276,"h":68,"status":"ok","role":"Runs the ERP, engineering pipeline and detection stack as separate Compose projects.","failure":"One flat host or shared admin account weakens change and log isolation.","control":"Service split, machine vault, no chat bridge into Helpdesk this phase.","signal":"Wazuh/Graylog events, Odoo ticket state, CI and apply records."},{"id":"standby","label":"Standby recovery host","sub":"Controlled standby · tested restore","zone":"data","x":42,"y":398,"w":300,"h":68,"status":"warn","role":"Receives tested restores; not an automatic two-node quorum cluster.","failure":"Someone 'just enables HA' on two voters and introduces a quorum trap.","control":"Documented quorum warning; standby restore runbook; RPO/RTO acceptance in the SoA.","signal":"Restore test record and standby guest configuration in git."},{"id":"evidence","label":"Evidence + training","sub":"Wazuh · Graylog · OCA Helpdesk · e-Learning","zone":"evidence","x":666,"y":310,"w":274,"h":68,"status":"ok","role":"Holds correlated logs, tickets, change approvals and SSO training completions.","failure":"A green dashboard or separate SaaS is treated as the audit record.","control":"Ticket + PR + pipeline + vault path + backup job linked as evidence; SoA remains governance-owned.","signal":"NTP-correlated SIEM alert, HD ticket, PR, pipeline, SEC-101 completion."},{"id":"oca","label":"OCA ports","sub":"Helpdesk · e-Learning · overlay addon","zone":"evidence","x":666,"y":396,"w":274,"h":68,"status":"ok","role":"Whole-module OCA ports on Odoo 18 Community with custom XML/Python in overlay addons.","failure":"Copying a kanban or patching upstream views breaks on the next Odoo bump.","control":"Models, views, security and tests ported as modules; CI checks and approved ticket before merge.","signal":"PORT-HELP-18, PORT-ELN-18 CI records and PR/ticket links."}],"edges":[{"source":"edge","target":"control","label":"overlay admin","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"control","target":"change","label":"SSO + ticket identity","kind":"control","states":{"before":"off","after":"ok"}},{"source":"change","target":"workload","label":"approved IaC apply","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"backup","target":"standby","label":"restore test","kind":"telemetry","states":{"before":"off","after":"ok"}},{"source":"workload","target":"evidence","label":"logs + alerts","kind":"telemetry","states":{"before":"warn","after":"ok"}},{"source":"control","target":"evidence","label":"tickets + audit","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"oca","target":"evidence","label":"training + service","kind":"telemetry","states":{"before":"off","after":"ok"}}]},"simulator":{"engine":"controls","title":"ISO/IEC 27001 reference-design control mapper","description":"Toggle the controls that have operating evidence. Coverage measures the reference design in this case, not certification. The Statement of Applicability, risk acceptance and external audit remain governance work.","standard":"ISO/IEC 27001:2022 · Annex A references","coverageLabel":"Reference design coverage","baselineLabel":"Fragmented baseline","targetLabel":"Owned plane with evidence","initial":"baseline","failure":"baseline","domains":[{"id":"network","label":"Network \u0026 transfer","clause":"5.14 · 8.20–8.22","controls":[{"id":"default-deny-edge","label":"Default-deny edge and overlay-only administration","implementation":"Public edge carries DNS and TLS only. Admin, secrets and DNS control sit behind the overlay on the control node; no public admin listener is intended. Break-glass stays on console.","evidence":"Overlay peer grants; firewall export; BG-07 break-glass drill.","preview":"BG-07  trigger=overlay-controller-maintenance\n       path=local-console + sealed-recovery-envelope\n       result=recovered broker without IdP\n       circular_lockout=false","baseline":false}]},{"id":"identity","label":"Identity \u0026 access","clause":"5.15–5.18 · 8.2–8.5","controls":[{"id":"sso-breakglass","label":"Central SSO/MFA with console break-glass","implementation":"All human access starts at the identity provider. Break-glass is a local console plus sealed recovery material, not another overlay account, so an IdP outage does not remove the recovery path.","evidence":"IdP sign-in log; MFA enrolment; BG-07 drill record; quarterly custody check.","preview":"IdP sign-in: allow (MFA satisfied)\nOverlay loss: console path available\nBreak-glass: sealed envelope, tested BG-07","baseline":true},{"id":"least-privilege","label":"Named owners and quarterly scope reviews","implementation":"Each service identity has an owner, a documented purpose and a scope list. Review is a standing task that produces an artifact.","evidence":"Owner field; access-review export; scope diff before renewal.","preview":"identity: svc-dns-apply\nscope:    kv/infra/dns-axfr read\nowner:    platform lead\nreview:   quarterly + on role change","baseline":false}]},{"id":"crypto","label":"Cryptography \u0026 secrets","clause":"5.17 · 8.24","controls":[{"id":"vaults","label":"Machine vault for automation, team vault for shared credentials","implementation":"Runtime secrets come from a machine vault; shared human passwords live in a team vault. No secret belongs in Discuss, a git value or a rendered CI file.","evidence":"Vault lease audit shows path and principal, not the value; PBS job encryption flags.","preview":"event: vault.secret.read\nprincipal: ci-dns-apply\npath: kv/infra/dns-axfr\nfields: [key_id_only]\nnote: no secret values logged","baseline":false}]},{"id":"backup","label":"Backup \u0026 continuity","clause":"5.29 · 5.30 · 8.13 · 8.24","controls":[{"id":"pbs-restore","label":"Dedicated PBS, encrypted off-site replica and restore tests","implementation":"The backup node is separate from workloads. Proxmox Backup Server takes incremental verified backups, replicates encrypted off-site and is measured against agreed RPO/RTO targets.","evidence":"Backup job ID; verification result; restore test RST-19 with measured RPO and RTO.","preview":"event: backup.job   id: pbs-job-441   verify: ok\noffsite: encrypted replica\nevent: restore.test  id: RST-19\nrpo: 6h measured / 24h target\nrto: 97m measured / 4h target","baseline":false},{"id":"controlled-standby","label":"Controlled standby instead of two-node 'HA'","implementation":"A standby hypervisor exists for tested restore. It is not presented as an HA pair, because two nodes cannot maintain quorum and the team cannot staff a third vote.","evidence":"Restore runbook; guest configuration in git; explicit quorum warning in the architecture record.","preview":"quorum: not claimed\ntopology: control + backup + workload + standby\nvalidation: restore to standby, not automatic failover\nresidual: RPO/RTO must be accepted in the SoA","baseline":false}]},{"id":"detect","label":"Logging \u0026 monitoring","clause":"5.24–5.26 · 8.15–8.17","controls":[{"id":"wazuh-graylog","label":"Wazuh + Graylog + NTP with human response","implementation":"Endpoint and infrastructure telemetry lands in Wazuh and Graylog with a common time source. Alerts open human work; the design deliberately has no autonomous lockout or firewall action.","evidence":"Correlated timestamps; alert-to-ticket link; no autonomous lockout in the runbook.","preview":"sources: Wazuh + Graylog + NTP\nresponse: human triage -> ticket\nautonomous lockout: disabled by policy\nevidence: correlated alert + HD ticket","baseline":true}]},{"id":"change","label":"Change \u0026 development","clause":"6.3 · 8.25 · 8.32","controls":[{"id":"ticket-gate","label":"Approved ticket before DNS/IaC applies","implementation":"A pull request runs CI plan. A draft helpdesk/change ticket blocks apply; after approval the same pipeline runs with runtime-injected secrets and writes the apply record back to the ticket.","evidence":"CHG-1042 / HD-2218 approval gate, PR, pipeline plan, apply log and vault lease reference.","preview":"event: ci.approval_gate\nticket: HD-2218 approval_state=draft\nresult: blocked reason=\"change ticket is not approved\"\n---\nticket: HD-2218 approval_state=approved\nresult: pass -> iac.apply -> ticket.updated","baseline":false}]},{"id":"supplier","label":"Supplier segregation \u0026 training","clause":"5.3 · 6.3 · 7.2 · 8.25","controls":[{"id":"oca-training","label":"Odoo Community with ported OCA Helpdesk and e-Learning","implementation":"Helpdesk and e-Learning are whole-module OCA ports on the same Community instance as Discuss. No chat bridge ingests client messages as tickets. Training runs under the same SSO, and the overlay addon isolates custom XML/Python.","evidence":"PORT-HELP-18 and PORT-ELN-18 CI records; HD-2301/HD-2308 approvals; SEC-101 enrolment under SSO.","preview":"PORT-HELP-18  helpdesk_mgmt -> 18.0  CI pass\nPORT-ELN-18   website_slides -> 18.0  CI pass\noverlay: valenforge_helpdesk_overlay / valenforge_elearning_overlay\nruntime.acl: chat bridge=none","baseline":false}]}],"disclaimer":"Synthetic reference architecture and synthetic evidence. Coverage is a design-completeness indicator; an ISO/IEC 27001 certificate requires an operating ISMS, agreed risk treatment and an accredited external audit."},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

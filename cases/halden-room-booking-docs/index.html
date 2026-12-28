@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pinned integration guide and scope reference for room_booking_server.py · Tiago Chaves</title>
+  <meta name="description" content="Pinned integration guide and scope reference for room_booking_server.py — A four-page integration guide for a room-booking MCP server, built from live calls against a pinned date, with scopes beside each tool and every limit and error triggered. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="halden-room-booking-docs">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 03</a><span aria-hidden="true">/</span>
+        <span aria-current="page">halden-room-booking-docs</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 18 · T03 Internal Tooling &amp; Agent Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Pinned integration guide and scope reference for room_booking_server.py</h1>
+      <p class="case-subtitle">A four-page integration guide for a room-booking MCP server, built from live calls against a pinned date, with scopes beside each tool and every limit and error triggered.</p>
+      <p class="case-kicker">A tool definition tells a developer that book_room exists. It does not tell them that the read token will get a 403.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>halden-room-booking-docs</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T03 · Internal Tooling &amp; Agent Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>MCP Streamable HTTP</li><li>call_tool.py</li><li>Markdown</li><li>PDF</li><li>OAuth scopes</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">4 pages</span>
+  <span class="case-metric-label">Guide length</span>
+  <span class="case-metric-note">overview, quick start, auth/scopes, tools, errors, limits</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">3</span>
+  <span class="case-metric-label">Tools documented</span>
+  <span class="case-metric-note">list_rooms · book_room · cancel_booking</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">5</span>
+  <span class="case-metric-label">Triggered error paths</span>
+  <span class="case-metric-note">conflict · too-far · capacity · not found · missing scope</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> 4-page guide; every example captured against a pinned server</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>Three teams were due to integrate a facilities room-booking MCP server the next month. Facilities could not walk each team through setup. The server had three tools: list_rooms, book_room and cancel_booking. Tool definitions did not carry OAuth scopes, so a developer reading tools/list would discover book_room and only learn at HTTP 403 that it needs rooms:write.</p><p>The server runs with --today 2026-09-14 so dates and IDs are stable. I read TOOL_SCOPES, MAX_DAYS_AHEAD, and every ToolError, then ran call_tool.py for the first successful call and for conflict, too-far, capacity, missing-booking and missing-scope failures. The four-page Markdown and PDF use actual request and result pairs, put scopes beside each tool, and write down limits with numbers.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>The MCP tool list carries no scopes. A single table at the top is not enough; each write tool has to state its required scope next to its example.</li><li>Unpinned dates and reset booking IDs make untested snippets lie. The guide pins the server date and captures real examples.</li><li>BOOKING_TOO_FAR_AHEAD at 31 days needs a number, a reason and a fix.</li></ul>
+            <p class="constraint-foot">list_rooms returns Orchid/BK-1041; book_room returns BK-1043; read-token write returns 403 insufficient_scope.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>New integrator</strong> — Developer integrating a room-booking agent from tools/list and the guide.</li><li><strong>tools/list</strong> — MCP discovery surface; it does not carry OAuth scopes.</li><li><strong>Bearer token</strong> — Local-only test tokens representing the integration&#x27;s scopes.</li><li><strong>INTEGRATION_GUIDE.md + PDF</strong> — Primary integration contract another team can follow without Facilities.</li><li><strong>Pinned clock</strong> — Freezes relative dates and booking IDs for repeatable examples.</li><li><strong>Captured calls</strong> — Evidence behind each snippet.</li><li><strong>room_booking_server.py</strong> — Source of truth for tool scopes, date limits and error types.</li><li><strong>book_room / cancel_booking</strong> — Write tools that need the write scope.</li><li><strong>Limits + errors</strong> — Predictable failure modes a first integration will hit.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Documentation drift console</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="docs">
+          <div class="app-loading" role="status">Loading documentation drift console…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Pin the server date and capture live requests and results</th>
+  <td>Write examples from the Python signatures and reset behavior</td>
+  <td>Dates move and booking IDs reset. Captured calls keep quick start, examples and error messages true against the pinned server.</td>
+</tr><tr>
+  <th scope="row">Put scopes in both the auth section and each tool reference</th>
+  <td>Document scopes once near the top</td>
+  <td>A developer lands on book_room from tools/list or a search result. The write scope has to be visible at the tool, not recalled from another page.</td>
+</tr><tr>
+  <th scope="row">Document limits and failure recovery, not just the happy path</th>
+  <td>Publish a quick start and a tool table</td>
+  <td>Conflict, capacity and far-future errors are predictable integration work. Triggered messages and fixes keep teams out of the facilities queue.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · python</span>
+      <h3>Scopes enforced by the MCP server</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>room_booking_server.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Scopes enforced by the MCP server">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1">MAX_DAYS_AHEAD = 30
+
+READ_SCOPE = &quot;rooms:read&quot;
+WRITE_SCOPE = &quot;rooms:write&quot;
+
+# The scope each tool needs. MCP tool definitions don&#x27;t carry scopes, so the
+# server enforces them here (and the docs have to state them).
+TOOL_SCOPES = {
+    &quot;list_rooms&quot;: READ_SCOPE,
+    &quot;book_room&quot;: WRITE_SCOPE,
+    &quot;cancel_booking&quot;: WRITE_SCOPE,
+}
+
+# Fake, local-only tokens for testing. A real deployment gets tokens from the
+# company&#x27;s identity provider.
+DEV_TOKENS = {
+    &quot;dev-read-token&quot;: {&quot;client_id&quot;: &quot;reporting-dashboard&quot;, &quot;scopes&quot;: [READ_SCOPE]},</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · markdown</span>
+      <h3>Scopes stated where the guide defines access</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>INTEGRATION_GUIDE.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Scopes stated where the guide defines access">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2">
+<span class="tok-table">| Scope | Allows | Tools |
+</span><span class="tok-table">| :-- | :-- | :-- |
+</span><span class="tok-table">| <span class="tok-string">`rooms:read`</span> | List rooms and existing bookings | <span class="tok-string">`list_rooms`</span> |
+</span><span class="tok-table">| <span class="tok-string">`rooms:write`</span> | Create or cancel a booking | <span class="tok-string">`book_room`</span>, <span class="tok-string">`cancel_booking`</span> |
+</span>
+<span class="tok-table">| Token | Scopes |
+</span><span class="tok-table">| :-- | :-- |
+</span><span class="tok-table">| <span class="tok-string">`dev-read-token`</span> | <span class="tok-string">`rooms:read`</span> |
+</span><span class="tok-table">| <span class="tok-string">`dev-write-token`</span> | <span class="tok-string">`rooms:read`</span> and <span class="tok-string">`rooms:write`</span> |
+</span>
+Missing or unknown token: HTTP **401**. Valid token without the tool’s scope: HTTP **403** <span class="tok-string">`insufficient_scope`</span> (tested: <span class="tok-string">`dev-read-token`</span> on <span class="tok-string">`book_room`</span>).</code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Start the pinned server and make the first working call</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Start the pinned server and make the first working call">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">python</span> room_booking_server.py --today <span class="tok-number">2026</span>-<span class="tok-number">09</span>-<span class="tok-number">14</span>
+<span class="tok-key">python</span> call_tool.py call list_rooms <span class="tok-string">&#x27;{&quot;date&quot;: &quot;2026-09-15&quot;, &quot;min_capacity&quot;: 8}&#x27;</span></code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/halden-room-booking-docs/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../carrier-rates/"><span class="mini-label">← Previous</span><strong>Pre-trust review of hooks, MCP servers, and env files in carrier-rates</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../brayfield-docs-drift/"><span class="mini-label">Next →</span><strong>Documentation drift audit against expense-review tool server 2.3.0</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"halden-room-booking-docs","title":"Pinned integration guide and scope reference for room_booking_server.py","subtitle":"A four-page integration guide for a room-booking MCP server, built from live calls against a pinned date, with scopes beside each tool and every limit and error triggered.","kicker":"A tool definition tells a developer that book_room exists. It does not tell them that the read token will get a 403.","track":3,"tracks":[3],"stack":["MCP Streamable HTTP","call_tool.py","Markdown","PDF","OAuth scopes"],"capabilities":["contracts","access"],"outcome":"4-page guide; every example captured against a pinned server","outcomeDetail":"list_rooms returns Orchid/BK-1041; book_room returns BK-1043; read-token write returns 403 insufficient_scope.","metrics":[{"label":"Guide length","value":"4 pages","note":"overview, quick start, auth/scopes, tools, errors, limits"},{"label":"Tools documented","value":"3","note":"list_rooms · book_room · cancel_booking"},{"label":"Triggered error paths","value":"5","note":"conflict · too-far · capacity · not found · missing scope"}],"context":["Three teams were due to integrate a facilities room-booking MCP server the next month. Facilities could not walk each team through setup. The server had three tools: list_rooms, book_room and cancel_booking. Tool definitions did not carry OAuth scopes, so a developer reading tools/list would discover book_room and only learn at HTTP 403 that it needs rooms:write.","The server runs with --today 2026-09-14 so dates and IDs are stable. I read TOOL_SCOPES, MAX_DAYS_AHEAD, and every ToolError, then ran call_tool.py for the first successful call and for conflict, too-far, capacity, missing-booking and missing-scope failures. The four-page Markdown and PDF use actual request and result pairs, put scopes beside each tool, and write down limits with numbers."],"constraints":["The MCP tool list carries no scopes. A single table at the top is not enough; each write tool has to state its required scope next to its example.","Unpinned dates and reset booking IDs make untested snippets lie. The guide pins the server date and captures real examples.","BOOKING_TOO_FAR_AHEAD at 31 days needs a number, a reason and a fix."],"decisions":[{"decision":"Pin the server date and capture live requests and results","rejected":"Write examples from the Python signatures and reset behavior","why":"Dates move and booking IDs reset. Captured calls keep quick start, examples and error messages true against the pinned server."},{"decision":"Put scopes in both the auth section and each tool reference","rejected":"Document scopes once near the top","why":"A developer lands on book_room from tools/list or a search result. The write scope has to be visible at the tool, not recalled from another page."},{"decision":"Document limits and failure recovery, not just the happy path","rejected":"Publish a quick start and a tool table","why":"Conflict, capacity and far-future errors are predictable integration work. Triggered messages and fixes keep teams out of the facilities queue."}],"audit":"[SANITIZED]","source_path":"cases/halden-room-booking-docs","artifacts":[{"label":"Scopes enforced by the MCP server","lang":"python","path":"room_booking_server.py","code":"MAX_DAYS_AHEAD = 30\n\nREAD_SCOPE = \"rooms:read\"\nWRITE_SCOPE = \"rooms:write\"\n\n# The scope each tool needs. MCP tool definitions don't carry scopes, so the\n# server enforces them here (and the docs have to state them).\nTOOL_SCOPES = {\n    \"list_rooms\": READ_SCOPE,\n    \"book_room\": WRITE_SCOPE,\n    \"cancel_booking\": WRITE_SCOPE,\n}\n\n# Fake, local-only tokens for testing. A real deployment gets tokens from the\n# company's identity provider.\nDEV_TOKENS = {\n    \"dev-read-token\": {\"client_id\": \"reporting-dashboard\", \"scopes\": [READ_SCOPE]},"},{"label":"Scopes stated where the guide defines access","lang":"markdown","path":"INTEGRATION_GUIDE.md","code":"\n| Scope | Allows | Tools |\n| :-- | :-- | :-- |\n| `rooms:read` | List rooms and existing bookings | `list_rooms` |\n| `rooms:write` | Create or cancel a booking | `book_room`, `cancel_booking` |\n\n| Token | Scopes |\n| :-- | :-- |\n| `dev-read-token` | `rooms:read` |\n| `dev-write-token` | `rooms:read` and `rooms:write` |\n\nMissing or unknown token: HTTP **401**. Valid token without the tool’s scope: HTTP **403** `insufficient_scope` (tested: `dev-read-token` on `book_room`)."}],"runbook":[{"label":"Start the pinned server and make the first working call","lang":"bash","code":"python room_booking_server.py --today 2026-09-14\npython call_tool.py call list_rooms '{\"date\": \"2026-09-15\", \"min_capacity\": 8}'"}],"schematic":{"title":"The guide is a runnable interface, pinned by date","afterCaption":"Numbered first call, scopes next to each tool, captured IDs and tested errors. Every example is reproducible under --today 2026-09-14.","beforeCaption":"tools/list omits scopes; snippets use drifting dates and booking IDs; limits are learned only from 403 and error codes.","zones":[{"id":"reader","label":"INTEGRATOR BOUNDARY","x":18,"y":22,"w":288,"h":424,"tone":"edge"},{"id":"guide","label":"GUIDE + CAPTURED EVIDENCE","x":328,"y":22,"w":320,"h":424,"tone":"control"},{"id":"server","label":"PINNED SERVER BOUNDARY","x":672,"y":22,"w":292,"h":424,"tone":"trust"}],"nodes":[{"id":"dev","label":"New integrator","sub":"Three teams · no live walkthrough","zone":"reader","x":40,"y":50,"w":238,"h":68,"status":"ok","role":"Developer integrating a room-booking agent from tools/list and the guide.","failure":"They learn book_room requires rooms:write only when the write returns 403.","control":"Numbered quick start; each tool states its scope; errors include fixes.","signal":"First list_rooms call succeeds; write path known before coding."},{"id":"toolslist","label":"tools/list","sub":"names · schemas · descriptions","zone":"reader","x":40,"y":150,"w":238,"h":68,"status":"warn","role":"MCP discovery surface; it does not carry OAuth scopes.","failure":"A developer assumes the listed tool is callable with the read token.","control":"Guide repeats required scope beside each tool; server enforces it.","signal":"Tools listed; scope requirement learned from guide, not tools/list."},{"id":"token","label":"Bearer token","sub":"dev-read / dev-write (local)","zone":"reader","x":40,"y":250,"w":238,"h":68,"status":"warn","role":"Local-only test tokens representing the integration's scopes.","failure":"Read token used for write; unknown token gets 401 without next step.","control":"read only → rooms:read; write → rooms:write; local tokens are not production.","signal":"401 missing token; 403 insufficient_scope on scope mismatch."},{"id":"guide","label":"INTEGRATION_GUIDE.md + PDF","sub":"4 pages · 3 tools · 5 triggered errors","zone":"guide","x":350,"y":50,"w":276,"h":82,"status":"ok","role":"Primary integration contract another team can follow without Facilities.","failure":"Guide copies signatures or placeholders instead of live request/result pairs.","control":"Pin --today; capture list_rooms, book_room and cancel outputs; document limits and recovery.","signal":"Reviewable PDF and Markdown with request, actual result and fix."},{"id":"dates","label":"Pinned clock","sub":"--today 2026-09-14","zone":"guide","x":350,"y":170,"w":276,"h":68,"status":"ok","role":"Freezes relative dates and booking IDs for repeatable examples.","failure":"Unpinned dates drift and IDs reset on restart; every example becomes fiction.","control":"Start server with fixed date; 30-day limit becomes 2026-10-14.","signal":"Booking ID BK-1043; booked slot 2026-09-15 13:00–14:00."},{"id":"captures","label":"Captured calls","sub":"request and actual result","zone":"guide","x":350,"y":274,"w":276,"h":68,"status":"ok","role":"Evidence behind each snippet.","failure":"Examples show intended output rather than what the server returned.","control":"Run call_tool.py for happy path and triggered errors; paste both sides.","signal":"Orchid/BK-1041 · book BK-1043 · cancel cancelled · 5 errors."},{"id":"server","label":"room_booking_server.py","sub":"3 MCP tools · Streamable HTTP","zone":"server","x":692,"y":50,"w":252,"h":68,"status":"ok","role":"Source of truth for tool scopes, date limits and error types.","failure":"Docs and server disagree on scope or limit.","control":"TOOL_SCOPES, MAX_DAYS_AHEAD=30, ToolError paths read directly.","signal":"Tool schema, scope check and explicit error codes."},{"id":"write","label":"book_room / cancel_booking","sub":"required scope rooms:write","zone":"server","x":692,"y":160,"w":252,"h":68,"status":"warn","role":"Write tools that need the write scope.","failure":"A read token reaches the write path in documentation or in reality.","control":"Server rejects read token with 403 and names rooms:write.","signal":"Live book_room BK-1043; read-token 403 insufficient_scope."},{"id":"limits","label":"Limits + errors","sub":"30 days · conflict · capacity · not found","zone":"server","x":692,"y":270,"w":252,"h":82,"status":"warn","role":"Predictable failure modes a first integration will hit.","failure":"Limits live only in server code and surprise another team.","control":"Trigger and document BOOKING_TOO_FAR_AHEAD and each other path with the fix.","signal":"5 triggered errors with actual message and recovery."}],"edges":[{"source":"dev","target":"toolslist","label":"discovers","kind":"flow","states":{"before":"warn","after":"ok"}},{"source":"toolslist","target":"guide","label":"scope gap","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"token","target":"server","label":"Bearer auth","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"guide","target":"dev","label":"working first call","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"guide","target":"dates","label":"pins clock","kind":"control","states":{"before":"off","after":"ok"}},{"source":"dates","target":"captures","label":"reproducible outputs","kind":"flow","states":{"before":"off","after":"ok"}},{"source":"captures","target":"server","label":"live parity","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"server","target":"write","label":"scope enforced","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"server","target":"limits","label":"error paths","kind":"telemetry","states":{"before":"warn","after":"ok"}},{"source":"limits","target":"guide","label":"documented with fixes","kind":"control","states":{"before":"danger","after":"ok"}}]},"simulator":{"engine":"docs","title":"Integration guide against a pinned live server","description":"Run the guide against room_booking_server.py with --today 2026-09-14. Each claim is checked against a real request and result, including the errors a new integrator will hit.","docLabel":"Guide under audit","runtimeLabel":"Pinned server and client","runtimeVersion":"room_booking_server.py --today 2026-09-14 + call_tool.py","compareLabel":"Compare guide to live calls","fixLabel":"Apply corrected guide","initial":"guide-draft","failure":"guide-draft","documents":[{"id":"guide-draft","label":"INTEGRATION_GUIDE.md · first draft","version":"pre-integration","path":"INTEGRATION_GUIDE.md","claims":[{"id":"first-call","title":"Numbered quick start to a first working call","status":"missing","severity":"high","docText":"No quick start. A new team has to ask Facilities which URL, token and date to use.","runtimeText":"Pinned server: list_rooms for 2026-09-15 with min_capacity 8 returns three rooms, including Orchid / BK-1041.","fix":"Add numbered setup steps ending in that list_rooms call and its actual result.","evidence":"Live list_rooms result under --today 2026-09-14."},{"id":"scope-placement","title":"Scopes next to every write tool","status":"drift","severity":"high","docText":"Scopes live in the server's TOOL_SCOPES map. The guide mentions auth once near the top.","runtimeText":"book_room and cancel_booking require rooms:write. A dev-read-token call returns HTTP 403 insufficient_scope.","fix":"State rooms:read / rooms:write beside each tool and in the auth table, with the tested 403.","evidence":"TOOL_SCOPES and the live 403 on book_room with the read token."},{"id":"stable-examples","title":"Examples with stable dates and IDs","status":"drift","severity":"medium","docText":"Snippets use placeholder dates and guessed booking IDs.","runtimeText":"With --today fixed, book_room returns BK-1043; cancel returns cancelled. Dates and IDs stay reproducible.","fix":"Replace placeholders with captured request/result pairs and pin --today 2026-09-14.","evidence":"Captured book_room and cancel_booking outputs."},{"id":"limits","title":"Limits and recovery for every documented error","status":"missing","severity":"medium","docText":"The guide documents the happy path only.","runtimeText":"MAX_DAYS_AHEAD is 30. A 31-day request returns BOOKING_TOO_FAR_AHEAD; conflict, capacity and missing booking have specific messages.","fix":"Add an errors table with the triggered message and the fix for each path.","evidence":"Five intentionally triggered errors against the pinned server."},{"id":"auth-flow","title":"Bearer auth over Streamable HTTP","status":"match","severity":"low","docText":"Streamable HTTP calls use a Bearer token.","runtimeText":"Still true. Missing token gives 401; valid token with the wrong scope gives 403 insufficient_scope.","fix":"Keep the auth mechanism and add the missing scope detail.","evidence":"Server auth middleware and live token tests."}]}],"evidenceLabel":"Captured calls","evidence":"list_rooms 2026-09-15 min 8 → Orchid/BK-1041; book_room → BK-1043; read token on write → 403; five triggered errors."},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>

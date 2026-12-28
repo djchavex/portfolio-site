@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Runtime header redaction, keychain storage, and commit gates for payments-support · Tiago Chaves</title>
+  <meta name="description" content="Runtime header redaction, keychain storage, and commit gates for payments-support — A runtime header leak that a tracked-file secret scanner could not see, closed across the keychain, tests, log handler, agent deny rules and a commit gate. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=d4c16e6f47">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="payments-support">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 01</a><span aria-hidden="true">/</span>
+        <span aria-current="page">payments-support</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 04 · T01 Security, Telemetry &amp; Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Runtime header redaction, keychain storage, and commit gates for payments-support</h1>
+      <p class="case-subtitle">A runtime header leak that a tracked-file secret scanner could not see, closed across the keychain, tests, log handler, agent deny rules and a commit gate.</p>
+      <p class="case-kicker">Three different leak paths need three different controls; a clean scanner output only answers the first one.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>payments-support</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T01 · Security, Telemetry &amp; Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>Python</li><li>detect-secrets</li><li>pre-commit</li><li>OS keychain</li><li>Claude Code settings</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">3</span>
+  <span class="case-metric-label">Exposure paths</span>
+  <span class="case-metric-note">tracked .env · test literal · runtime header log</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">4/4</span>
+  <span class="case-metric-label">Tests</span>
+  <span class="case-metric-note">logging, config and refund behavior</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">0</span>
+  <span class="case-metric-label">Tracked scan findings</span>
+  <span class="case-metric-note">empty detect-secrets result on tracked files</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> 4/4 tests; tracked-file secret scan clean</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>A payments-support service answered one question for a support console: refund status for an order. A review flagged a gateway key in .env, a token pasted into a test, and a debug log that printed request headers. A secret scanner found the first two. It could not find the third because the third secret was created by string interpolation at runtime.</p><p>I moved the key to the OS keychain, untracked .env and .env.*, updated tests to generate or read their token from the environment, and added a logging filter to rewrite the fully interpolated record on the handler shared by both loggers. Agent deny rules cover file-tool reads of .env; a pre-commit hook blocks the next AWS-shaped key before it enters history.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>A committed key is not made safe by deleting it in the next commit. Rotation is part of the response, and the portfolio copy must not contain the first commit.</li><li>A scanner only sees literals in tracked files. Runtime interpolation, a pasted test token and an agent file read are different paths.</li><li>Agent deny rules stop file tools and recognized shell reads. A command that opens .env through Python needs a sandbox or removal of the key from the environment.</li></ul>
+            <p class="constraint-foot">Log shows [REDACTED] for Authorization and X-Api-Key; staged AWS-shaped key blocked.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>.env project file</strong> — Local project secret store; the original gateway key sat here.</li><li><strong>tests/test_refunds.py</strong> — Behavior tests for refunds and logging.</li><li><strong>Tracked-file scanner</strong> — Finds secret literals in tracked files and staged changes.</li><li><strong>OS keychain</strong> — Runtime secret source replacing the project .env value.</li><li><strong>Support service</strong> — Answers refund status for the support console.</li><li><strong>RedactHeadersFilter</strong> — Rewrites the fully interpolated log message and clears args before formatting.</li><li><strong>Agent file-tool boundary</strong> — Claude Code project settings for the team that maintains the service.</li><li><strong>Pre-commit gate</strong> — Commit-time gate for staged literals.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Access boundary simulator</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="policy">
+          <div class="app-loading" role="status">Loading access boundary simulator…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Move the key to the OS keychain and delete it from the project tree</th>
+  <td>Keep it in an untracked .env</td>
+  <td>An untracked file remains on disk, appears in local backups and returns through a careless clone or copy. The keychain separates secret storage from project configuration.</td>
+</tr><tr>
+  <th scope="row">Redact in a logging.Filter attached to the FileHandler</th>
+  <td>Patch the two known log.debug call sites</td>
+  <td>Two loggers and future callers share the handler. The filter rewrites the interpolated message, so a caller cannot bypass it by passing headers as args.</td>
+</tr><tr>
+  <th scope="row">Deny .env reads in agent settings and gate staged files in pre-commit</th>
+  <td>Keep running detect-secrets manually before releases</td>
+  <td>Manual scans happen after the wrong commit. A staged-file hook gives immediate feedback; deny rules reduce the agent&#x27;s file-tool exposure.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · python</span>
+      <h3>Handler-level header redaction</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>payments_support/logging_setup.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Handler-level header redaction">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1">SENSITIVE_HEADERS <span class="tok-punct">=</span> <span class="tok-punct">(</span><span class="tok-string">&quot;authorization&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;x-api-key&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;cookie&quot;</span><span class="tok-punct">)</span>
+
+<span class="tok-comment"># Matches a sensitive header and its value inside a logged dictionary, for</span>
+<span class="tok-comment"># example &#x27;X-Api-Key&#x27;: &#x27;abc123&#x27;. Group 1 is the header name and the opening</span>
+<span class="tok-comment"># quote of the value, group 2 is the value, and group 3 is the closing quote.</span>
+HEADER_VALUE <span class="tok-punct">=</span> re<span class="tok-punct">.</span>compile<span class="tok-punct">(</span>
+    <span class="tok-string">r&quot;(&#x27;(?:&quot;</span> <span class="tok-punct">+</span> <span class="tok-string">&quot;|&quot;</span><span class="tok-punct">.</span>join<span class="tok-punct">(</span>SENSITIVE_HEADERS<span class="tok-punct">)</span> <span class="tok-punct">+</span> <span class="tok-string">r&quot;)&#x27;:\s*&#x27;)([^&#x27;]*)(&#x27;)&quot;</span><span class="tok-punct">,</span>
+    re<span class="tok-punct">.</span>IGNORECASE<span class="tok-punct">,</span>
+<span class="tok-punct">)</span>
+
+
+<span class="tok-keyword">class</span> RedactHeadersFilter<span class="tok-punct">(</span>logging<span class="tok-punct">.</span>Filter<span class="tok-punct">)</span><span class="tok-punct">:</span>
+    <span class="tok-string">&quot;&quot;&quot;Replaces the value of every sensitive header with [REDACTED].&quot;&quot;&quot;</span>
+
+    <span class="tok-keyword">def</span> filter<span class="tok-punct">(</span>self<span class="tok-punct">,</span> record<span class="tok-punct">:</span> logging<span class="tok-punct">.</span>LogRecord<span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> bool<span class="tok-punct">:</span>
+        <span class="tok-comment"># Rewrite the fully interpolated message so both %-style log calls</span>
+        <span class="tok-comment"># (headers as args) are redacted, then freeze args so the formatter</span>
+        <span class="tok-comment"># does not interpolate a second time.</span>
+        message <span class="tok-punct">=</span> record<span class="tok-punct">.</span>getMessage<span class="tok-punct">(</span><span class="tok-punct">)</span>
+        record<span class="tok-punct">.</span>msg <span class="tok-punct">=</span> HEADER_VALUE<span class="tok-punct">.</span>sub<span class="tok-punct">(</span><span class="tok-string">r&quot;\1[REDACTED]\3&quot;</span><span class="tok-punct">,</span> message<span class="tok-punct">)</span>
+        record<span class="tok-punct">.</span>args <span class="tok-punct">=</span> <span class="tok-punct">(</span><span class="tok-punct">)</span>
+        <span class="tok-keyword">return</span> <span class="tok-keyword">True</span>
+
+
+<span class="tok-keyword">def</span> configure_logging<span class="tok-punct">(</span>level<span class="tok-punct">:</span> str <span class="tok-punct">=</span> <span class="tok-string">&quot;DEBUG&quot;</span><span class="tok-punct">,</span> log_file<span class="tok-punct">:</span> str <span class="tok-punct">=</span> <span class="tok-string">&quot;logs/service.log&quot;</span><span class="tok-punct">)</span> <span class="tok-punct">-&gt;</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+    Path<span class="tok-punct">(</span>log_file<span class="tok-punct">)</span><span class="tok-punct">.</span>parent<span class="tok-punct">.</span>mkdir<span class="tok-punct">(</span>parents<span class="tok-punct">=</span><span class="tok-keyword">True</span><span class="tok-punct">,</span> exist_ok<span class="tok-punct">=</span><span class="tok-keyword">True</span><span class="tok-punct">)</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · json</span>
+      <h3>Project deny rules for .env reads</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>.claude/settings.json</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Project deny rules for .env reads">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-punct">{</span>
+  <span class="tok-key">&quot;permissions&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+    <span class="tok-key">&quot;allow&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">[</span>
+      <span class="tok-string">&quot;Bash(python run_service.py)&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-string">&quot;Bash(pytest *)&quot;</span>
+    <span class="tok-punct">]</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;deny&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">[</span>
+      <span class="tok-string">&quot;Read(./.env)&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-string">&quot;Read(./.env.*)&quot;</span>
+    <span class="tok-punct">]</span>
+  <span class="tok-punct">}</span>
+<span class="tok-punct">}</span></code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Run the service proof and secret scan</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Run the service proof and secret scan">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1"><span class="tok-key">pytest</span> -q
+<span class="tok-key">python</span> run_service.py
+<span class="tok-key">detect-secrets</span> scan</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/payments-support/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../valenforge-iso27001-odoo-oca/"><span class="mini-label">← Previous</span><strong>Self-hosted ISO/IEC 27001:2022 reference plane on Odoo Community</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../corvane-connector-issues/"><span class="mini-label">Next →</span><strong>August connector telemetry review: auth regressions, APAC p95, and retention drop</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"payments-support","title":"Runtime header redaction, keychain storage, and commit gates for payments-support","subtitle":"A runtime header leak that a tracked-file secret scanner could not see, closed across the keychain, tests, log handler, agent deny rules and a commit gate.","kicker":"Three different leak paths need three different controls; a clean scanner output only answers the first one.","track":1,"tracks":[1],"stack":["Python","detect-secrets","pre-commit","OS keychain","Claude Code settings"],"capabilities":["access"],"outcome":"4/4 tests; tracked-file secret scan clean","outcomeDetail":"Log shows [REDACTED] for Authorization and X-Api-Key; staged AWS-shaped key blocked.","metrics":[{"label":"Exposure paths","value":"3","note":"tracked .env · test literal · runtime header log"},{"label":"Tests","value":"4/4","note":"logging, config and refund behavior"},{"label":"Tracked scan findings","value":"0","note":"empty detect-secrets result on tracked files"}],"context":["A payments-support service answered one question for a support console: refund status for an order. A review flagged a gateway key in .env, a token pasted into a test, and a debug log that printed request headers. A secret scanner found the first two. It could not find the third because the third secret was created by string interpolation at runtime.","I moved the key to the OS keychain, untracked .env and .env.*, updated tests to generate or read their token from the environment, and added a logging filter to rewrite the fully interpolated record on the handler shared by both loggers. Agent deny rules cover file-tool reads of .env; a pre-commit hook blocks the next AWS-shaped key before it enters history."],"constraints":["A committed key is not made safe by deleting it in the next commit. Rotation is part of the response, and the portfolio copy must not contain the first commit.","A scanner only sees literals in tracked files. Runtime interpolation, a pasted test token and an agent file read are different paths.","Agent deny rules stop file tools and recognized shell reads. A command that opens .env through Python needs a sandbox or removal of the key from the environment."],"decisions":[{"decision":"Move the key to the OS keychain and delete it from the project tree","rejected":"Keep it in an untracked .env","why":"An untracked file remains on disk, appears in local backups and returns through a careless clone or copy. The keychain separates secret storage from project configuration."},{"decision":"Redact in a logging.Filter attached to the FileHandler","rejected":"Patch the two known log.debug call sites","why":"Two loggers and future callers share the handler. The filter rewrites the interpolated message, so a caller cannot bypass it by passing headers as args."},{"decision":"Deny .env reads in agent settings and gate staged files in pre-commit","rejected":"Keep running detect-secrets manually before releases","why":"Manual scans happen after the wrong commit. A staged-file hook gives immediate feedback; deny rules reduce the agent's file-tool exposure."}],"audit":"[SANITIZED]","source_path":"cases/payments-support","artifacts":[{"label":"Handler-level header redaction","lang":"python","path":"payments_support/logging_setup.py","code":"SENSITIVE_HEADERS = (\"authorization\", \"x-api-key\", \"cookie\")\n\n# Matches a sensitive header and its value inside a logged dictionary, for\n# example 'X-Api-Key': 'abc123'. Group 1 is the header name and the opening\n# quote of the value, group 2 is the value, and group 3 is the closing quote.\nHEADER_VALUE = re.compile(\n    r\"('(?:\" + \"|\".join(SENSITIVE_HEADERS) + r\")':\\s*')([^']*)(')\",\n    re.IGNORECASE,\n)\n\n\nclass RedactHeadersFilter(logging.Filter):\n    \"\"\"Replaces the value of every sensitive header with [REDACTED].\"\"\"\n\n    def filter(self, record: logging.LogRecord) -> bool:\n        # Rewrite the fully interpolated message so both %-style log calls\n        # (headers as args) are redacted, then freeze args so the formatter\n        # does not interpolate a second time.\n        message = record.getMessage()\n        record.msg = HEADER_VALUE.sub(r\"\\1[REDACTED]\\3\", message)\n        record.args = ()\n        return True\n\n\ndef configure_logging(level: str = \"DEBUG\", log_file: str = \"logs/service.log\") -> None:\n    Path(log_file).parent.mkdir(parents=True, exist_ok=True)"},{"label":"Project deny rules for .env reads","lang":"json","path":".claude/settings.json","code":"{\n  \"permissions\": {\n    \"allow\": [\n      \"Bash(python run_service.py)\",\n      \"Bash(pytest *)\"\n    ],\n    \"deny\": [\n      \"Read(./.env)\",\n      \"Read(./.env.*)\"\n    ]\n  }\n}"}],"runbook":[{"label":"Run the service proof and secret scan","lang":"bash","code":"pytest -q\npython run_service.py\ndetect-secrets scan"}],"schematic":{"title":"Three secrets, three control layers","afterCaption":"The key lives in the OS keychain; the handler redacts runtime headers; tests and commits use separate controls.","beforeCaption":"A tracked .env and pasted test token satisfy a file scanner while the running service still logs live headers.","zones":[{"id":"repo","label":"REPOSITORY / GIT BOUNDARY","x":18,"y":22,"w":450,"h":180,"tone":"trust"},{"id":"runtime","label":"RUNTIME / SERVICE BOUNDARY","x":492,"y":22,"w":472,"h":180,"tone":"control"},{"id":"agent","label":"AGENT WORKSPACE BOUNDARY","x":18,"y":224,"w":946,"h":148,"tone":"edge"}],"nodes":[{"id":"env","label":".env project file","sub":"Gateway key · untracked after fix","zone":"repo","x":42,"y":42,"w":186,"h":68,"status":"blocked","role":"Local project secret store; the original gateway key sat here.","failure":"Tracked or left on disk: a cloned or copied tree can restore it; .env.local can be missed.","control":"Remove the key line from .env; use keyring get_secret; ignore .env and .env.*.","signal":"detect-secrets scan clean on tracked files; no distinctive key fragment in logs."},{"id":"test","label":"tests/test_refunds.py","sub":"Token from env or random hex","zone":"repo","x":250,"y":42,"w":198,"h":68,"status":"ok","role":"Behavior tests for refunds and logging.","failure":"Pasted high-entropy test token trips scanners and outlives the test.","control":"os.environ.get('PAYMENTS_TEST_TOKEN') or secrets.token_hex(16).","signal":"pytest 4/4; scanner sees no literal token."},{"id":"scanner","label":"Tracked-file scanner","sub":"detect-secrets + pre-commit","zone":"repo","x":250,"y":128,"w":198,"h":58,"status":"ok","role":"Finds secret literals in tracked files and staged changes.","failure":"Sees only literals; misses values interpolated at runtime.","control":"detect-secrets scan plus detect-secrets-hook on staged files.","signal":"Empty results on tracked files; hook fails on AWS-shaped key."},{"id":"keychain","label":"OS keychain","sub":"PAYMENTS_API_KEY","zone":"runtime","x":516,"y":42,"w":186,"h":68,"status":"ok","role":"Runtime secret source replacing the project .env value.","failure":"Still exported into the terminal or agent environment.","control":"get_secret('PAYMENTS_API_KEY') in config; rotate any previously committed key.","signal":"Service starts without the key in the working tree."},{"id":"service","label":"Support service","sub":"Refund status question","zone":"runtime","x":710,"y":42,"w":228,"h":68,"status":"ok","role":"Answers refund status for the support console.","failure":"Successful refund output is suppressed when redaction is too broad.","control":"Uses keychain value and passes headers through the handler filter.","signal":"Refund IDs and statuses remain in logs."},{"id":"handler","label":"RedactHeadersFilter","sub":"Root FileHandler · both loggers","zone":"runtime","x":516,"y":128,"w":422,"h":58,"status":"ok","role":"Rewrites the fully interpolated log message and clears args before formatting.","failure":"A new header not added to SENSITIVE_HEADERS leaks until the list is extended.","control":"Attach filter to the handler, not one logger; include authorization, x-api-key, cookie.","signal":"Authorization and X-Api-Key print [REDACTED]."},{"id":"agent","label":"Agent file-tool boundary","sub":"Read(./.env) + Read(./.env.*) denied","zone":"agent","x":42,"y":244,"w":382,"h":64,"status":"blocked","role":"Claude Code project settings for the team that maintains the service.","failure":"Deny rules do not stop a Python one-liner that opens .env through a shell.","control":"Project deny rules plus sandbox and keeping the key out of the agent environment.","signal":"Agent file read of .env denied; documented residual shell path."},{"id":"git","label":"Pre-commit gate","sub":"detect-secrets-hook on staged files","zone":"agent","x":462,"y":244,"w":340,"h":64,"status":"ok","role":"Commit-time gate for staged literals.","failure":"Virtualenv missing makes the hook error instead of scanning.","control":"pre-commit install with the hook executable available.","signal":"Commit of a test AWS-shaped key fails the hook."}],"edges":[{"source":"env","target":"keychain","label":"secret moves out","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"keychain","target":"service","label":"runtime value","kind":"flow","states":{"before":"off","after":"ok"}},{"source":"service","target":"handler","label":"headers as record args","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"test","target":"scanner","label":"literal inspection","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"scanner","target":"git","label":"staged-file hook","kind":"control","states":{"before":"off","after":"ok"}},{"source":"handler","target":"service","label":"refund output survives","kind":"telemetry","states":{"before":"off","after":"ok"}},{"source":"agent","target":"env","label":"file-tool read","kind":"control","states":{"before":"danger","after":"blocked"}}]},"simulator":{"engine":"policy","title":"Three leak paths, four control points","description":"Pick an actor and an operation. The decision shows which control sits on that path; the preview shows why a header scanner alone cannot catch the runtime case.","subjectLabel":"Actor / control point","resourceLabel":"Surface","actionLabel":"Operation","payloadLabel":"Headers or argument payload","samplePayload":"Authorization: Bearer [REDACTED-TOKEN]\nX-Api-Key: local-test-key\nX-Request-Id: req-7f3a","initial":{"subject":"runtime","resource":"logs","action":"emit_refund_log","payload":"Authorization: Bearer [REDACTED-TOKEN]\nX-Api-Key: local-test-key\nX-Request-Id: req-7f3a"},"failure":{"subject":"agent","resource":"workspace","action":"agent_read_env","payload":"Authorization: Bearer [REDACTED-TOKEN]\nX-Api-Key: local-test-key"},"subjects":[{"id":"scanner","label":"Secret scanner · tracked files","detail":"detect-secrets reads literals in Git-tracked files","grants":["scan_tracked"],"blastRadius":"Finds the committed gateway key and pasted test token. It cannot see the third leak because the header value is built at runtime."},{"id":"runtime","label":"Service · FileHandler with redaction","detail":"service and gateway loggers share the root handler","grants":["emit_refund_log"],"blastRadius":"Refund IDs and status still print. Sensitive header values are rewritten to [REDACTED] before formatting."},{"id":"agent","label":"Claude Code · project file tools","detail":"Project deny rules cover .env and .env.*","grants":[],"blastRadius":"File-tool reads are denied. An arbitrary Python open still needs the key removed from the agent environment and a sandbox."},{"id":"hook","label":"pre-commit · staged files","detail":"detect-secrets-hook runs before history accepts a commit","grants":[],"blastRadius":"Blocks a staged AWS-shaped key. A real key already pushed still needs rotation, not just removal."}],"resources":[{"id":"repo","label":"Tracked repository files","detail":"Literals visible to Git and detect-secrets"},{"id":"logs","label":"Service logs","detail":"FileHandler shared by service and gateway loggers"},{"id":"workspace","label":"Agent workspace","detail":".env, .env.local and shell reads"},{"id":"git","label":"Staged Git index","detail":"Files about to enter a commit"}],"actions":[{"id":"scan_tracked","label":"Scan tracked files for secret literals","resource":"repo","required":"detect-secrets on tracked files","risk":"low","allowReason":"The scanner finds the committed gateway key and the token pasted in a test. Those are two of the three exposures.","denyReason":"The selected control does not scan tracked files for secret literals, so it cannot produce repeatable scan evidence."},{"id":"emit_refund_log","label":"Write refund ID and status to the service log","resource":"logs","required":"redacted FileHandler","risk":"low","allowReason":"Refund lines still print (approved 89.00, pending 42.50); the header filter does not suppress useful output.","denyReason":"Logging is not wired through the handler."},{"id":"emit_header_log","label":"Write raw Authorization / X-Api-Key headers","resource":"logs","required":"handler-level redaction","risk":"critical","denyReason":"RedactHeadersFilter rewrites the fully interpolated record and clears args before the FileHandler formats it. Patching one logger would miss the other."},{"id":"agent_read_env","label":"Agent file tool reads .env","resource":"workspace","required":"Read(./.env) + Read(./.env.*) deny","risk":"high","denyReason":"Project deny rules cover file-tool reads and recognized shell reads. A Python one-liner that opens .env needs a sandbox or removal of the key from the environment."},{"id":"agent_shell_env","label":"Agent shell runs Python to open .env","resource":"workspace","required":"sandbox boundary","risk":"high","denyReason":"File deny rules do not make an arbitrary Python open safe. Keep the key in the keychain, not in the terminal that runs the agent."},{"id":"stage_key","label":"Stage an AWS-shaped test key","resource":"git","required":"detect-secrets-hook","risk":"high","denyReason":"The hook fails on an AWS Access Key at the staged file before the commit lands."}],"defaultDenyReason":"No control on this path grants that operation.","evidenceLabel":"Proof to look for","evidence":"tests/test_logging.py · logs/service.log · detect-secrets scan · git commit output"},"generated_at":"2026-12-28T19:52:26Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=d4c16e6f47"></script>
+</body>
+</html>
