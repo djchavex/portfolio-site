@@ -108,6 +108,10 @@ export function initSchematic(container, caseData) {
     return edge.states?.[state.mode] || (state.mode === "before" ? "danger" : "ok");
   }
 
+  function statusFor(node) {
+    return node.states?.[state.mode] || node.status || "ok";
+  }
+
   function statusLabel(status) {
     if (status === "danger") return "failure boundary";
     if (status === "warn") return "constraint / watch";
@@ -234,7 +238,7 @@ export function initSchematic(container, caseData) {
       const group = svgEl("g", {
         class: [
           "node",
-          `tone-${node.status || "ok"}`,
+          `tone-${statusFor(node)}`,
           isSelected ? "is-selected" : "",
           isNeighbor ? "is-neighbor" : "",
           dimmed ? "is-dimmed" : "",
@@ -341,7 +345,7 @@ export function initSchematic(container, caseData) {
     const zone = zoneById.get(node.zone);
     inspector.innerHTML = `
       <div class="inspector-topline">
-        <span class="inspector-badge"><i class="status-dot ${statusDotClass(node.status)}"></i>${escapeHtml(statusLabel(node.status))}</span>
+        <span class="inspector-badge"><i class="status-dot ${statusDotClass(statusFor(node))}"></i>${escapeHtml(statusLabel(statusFor(node)))}</span>
         <button type="button" class="text-action" data-action="clear-selection">Clear focus</button>
       </div>
       <h3 class="inspector-title">${escapeHtml(node.label)}</h3>

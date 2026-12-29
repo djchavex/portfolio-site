@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-29T15:00:58Z",
+  "generated_at": "2026-12-29T15:36:49Z",
   "source": {
     "kind": "directory",
     "cases_detected": 25,
     "junk_entries_skipped": 49,
-    "files_scanned": 3337,
+    "files_scanned": 3338,
     "files_cleaned_in_memory": 346,
     "source_pattern_counts": {
       "aws_access_keys": 2,
@@ -50,7 +50,7 @@
     "cases": 25,
     "case_pages": 25,
     "tracks": 3,
-    "artifacts": 54,
+    "artifacts": 55,
     "runbook_steps": 29,
     "simulators": {
       "controls": 1,
