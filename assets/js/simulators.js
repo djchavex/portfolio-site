@@ -610,17 +610,17 @@ function mountEvals(ctx) {
   state.revealed = config.tests.length;
   state.hasRun = true;
   state.runToken = 0;
-  shell(ctx, "RECORDED RESULTS · DETERMINISTIC");
+  shell(ctx, config.shellLabel || "RECORDED RESULTS · DETERMINISTIC");
   const { controls, stage } = ctx;
 
   controls.innerHTML = `
     <div class="sim-form">
       <div class="sim-field">
         <span class="sim-field-label">Suite</span>
-        <span class="sim-field-hint">Each case passes only when its tool check, fact check and rubric check pass. Category thresholds are hard gates.</span>
+        <span class="sim-field-hint">${escapeHtml(config.suiteHint || "Each case passes only when its tool check, fact check and rubric check pass. Category thresholds are hard gates.")}</span>
       </div>
       <div class="sim-actions">
-        <button class="button button-primary" type="button" data-action="run-eval">Run evaluation</button>
+        <button class="button button-primary" type="button" data-action="run-eval">${escapeHtml(config.runLabel || "Run evaluation")}</button>
         <button class="button button-quiet" type="button" data-action="failure">Try failure case</button>
         <button class="button button-quiet" type="button" data-action="reset">Reset</button>
       </div>
@@ -649,7 +649,7 @@ function mountEvals(ctx) {
   function syncRunButton() {
     if (!runButton) return;
     runButton.disabled = state.running;
-    runButton.textContent = state.running ? "Running evaluation…" : "Run evaluation";
+    runButton.textContent = state.running ? (config.runningLabel || "Running evaluation…") : (config.runLabel || "Run evaluation");
   }
 
   function renderTests(result) {
@@ -769,7 +769,7 @@ function mountEvals(ctx) {
         ${complete ? renderGates(result) : `<div class="gate-card"><div class="gate-overall"><span>running</span><span><strong>${state.revealed} / ${config.tests.length}</strong> checks revealed</span></div><p class="sim-note">Gates resolve after the last case completes.</p></div>`}
       </div>
       <div class="eval-run-row">
-        <span class="mini-label">${complete ? "recorded case results" : "revealing checks"}</span>
+        <span class="mini-label">${complete ? escapeHtml(config.rowsLabel || "recorded case results") : "revealing checks"}</span>
         <span class="eval-scope-note">${config.tests.length} representative rows · open any row for its input, expected result, observed output and reason.</span>
       </div>
       <div class="eval-tests">${renderTests(result)}</div>

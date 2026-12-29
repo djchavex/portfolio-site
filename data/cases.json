@@ -59,9 +59,11 @@
         "MCP",
         "eval harnesses",
         "RBAC",
-        "release gates"
+        "release gates",
+        "Git worktrees"
       ],
       "featured": [
+        "agentic-software-factory",
         "sovereign-lab-sso-retooling",
         "sovereign-ai-control-plane",
         "belus-internal-tooling",
@@ -95,6 +97,11 @@
       "evidence": "Per-category thresholds, hard gates, live contract tests and conditional release calls."
     },
     {
+      "id": "factory",
+      "label": "Agentic delivery orchestration & PR gates",
+      "evidence": "Automatic Odoo tasks bound to dedicated agents and Git worktrees, with QA, code review and adversarial review before a pull request."
+    },
+    {
       "id": "network",
       "label": "Overlay, CNI & Kubernetes operations",
       "evidence": "WireGuard paths, K3s labels, NetworkPolicy rules and Ansible-managed checks."
@@ -120,9 +127,562 @@
     "router": "Routing inspector",
     "labcontrol": "Lab control and cutover validator"
   },
-  "generated_at": "2026-12-28T20:05:05Z",
-  "count": 23,
+  "generated_at": "2026-12-29T13:04:37Z",
+  "count": 24,
   "cases": [
+    {
+      "slug": "agentic-software-factory",
+      "title": "Agentic Software Factory — Odoo tasks to review-gated pull requests",
+      "subtitle": "An agentic delivery loop that creates Odoo Project tasks, binds each task to a dedicated agent and isolated Git worktree, and opens a pull request only after QA, code review and adversarial review pass.",
+      "kicker": "Agents do the implementation work; the factory enforces the gates, Odoo keeps the task record, and a human owns the merge.",
+      "track": 3,
+      "tracks": [
+        3
+      ],
+      "stack": [
+        "Odoo Project",
+        "Claude Code",
+        "Cursor",
+        "DeepSeek",
+        "Git Worktrees",
+        "MCP"
+      ],
+      "capabilities": [
+        "factory",
+        "evals",
+        "platform",
+        "contracts",
+        "access"
+      ],
+      "outcome": "Closed loop: Odoo task → dedicated agent/worktree → three review gates → PR",
+      "outcomeDetail": "Independent R&D. Private source, prompts and task records withheld under NDA; reference contracts are sanitized and the interactive gate trace is illustrative.",
+      "metrics": [
+        {
+          "label": "Control surface",
+          "value": "Odoo Project",
+          "note": "Tasks created automatically; status and deliverables synchronised back"
+        },
+        {
+          "label": "Isolation",
+          "value": "1 task ↔ 1 worktree",
+          "note": "Dedicated agent and branch per task"
+        },
+        {
+          "label": "Pre-PR gates",
+          "value": "QA · review · adversarial",
+          "note": "Pull request opens only after all three pass"
+        },
+        {
+          "label": "AI tooling & models",
+          "value": "Hosted + local",
+          "note": "Claude Code, Cursor, DeepSeek plus local DeepSeek, Qwen and Mistral-family models"
+        }
+      ],
+      "context": [
+        "Most teams stop their coding-agent use at a chat window. A person describes a change, an agent edits a shared checkout, and quality depends on how carefully that person reviews the result. That can work for one task; it breaks when several projects run in parallel and every change must remain traceable from the task record to the pull request.",
+        "At Sovereign Node I built an agentic software factory around a closed loop. It is integrated with Odoo Project as the operational control surface: it automatically creates project tasks, binds each task to a dedicated agent and isolated Git worktree, and synchronises status and deliverables back to the project record. An agent never works anonymously in a shared checkout without a link back to the originating task.",
+        "The factory orchestrates Claude Code, Cursor and DeepSeek together with locally hosted DeepSeek, Qwen and Mistral-family models. Every model runs inside the same task, worktree and review contract. Before a pull request is opened, the change must pass automated QA, code review and adversarial review; a finding returns it for remediation. Human merge ownership remains explicit.",
+        "I have used Claude Code daily in production at Aiera for internal tooling and RAG agents, so the factory applies a familiar agent workflow to software delivery itself. Its distinguishing element is not model access; it is the enforced chain from Odoo task to isolated implementation to evidence-producing review gates and, only then, a pull request. The system has been built on Compound Engineering from inception, feeding each cycle's findings into subsequent work."
+      ],
+      "constraints": [
+        "Opening a pull request is authorised only after automated QA, code review and adversarial review pass. A failed gate returns findings to the workstream instead of opening a PR.",
+        "A pull request is not authority to merge or deploy. A human remains accountable for the merge decision.",
+        "Each task needs its own agent/worktree binding; parallel agents sharing one checkout cause cross-task collisions and unattributable diffs.",
+        "Odoo status must reflect the real workstream. Synchronising deliverables back to the originating task keeps the project record meaningful to people who were not in the agent session.",
+        "Adversarial review reduces the risk of confident-but-wrong generated code; it cannot prove correctness. Normal repository controls and human judgement remain necessary.",
+        "This is independent R&D. Source code, prompts, internal repository names and task contents are private; the published reference contracts are sanitized and the simulator trace is illustrative rather than a historical production PR."
+      ],
+      "decisions": [
+        {
+          "decision": "Use Odoo Project as the task and status control surface",
+          "rejected": "Track work only in agent chats or a separate spreadsheet",
+          "why": "The task record, bound workstream and final deliverables stay auditable in the system people already use. Status is synchronised back to the same record."
+        },
+        {
+          "decision": "Bind each task to its own dedicated agent and Git worktree",
+          "rejected": "Let several agents edit one shared checkout",
+          "why": "Separate branches and worktrees prevent parallel agents from overwriting each other or mixing half-finished work into one diff."
+        },
+        {
+          "decision": "Open a pull request only after QA, code review and adversarial review",
+          "rejected": "Open a draft PR early and let basic failures reach normal review",
+          "why": "The pull-request queue should contain changes that already cleared the routine checks. Review time is spent on judgement, not avoidable breakage."
+        },
+        {
+          "decision": "Treat adversarial review as its own required gate",
+          "rejected": "Equate passing tests and a normal code review with correctness",
+          "why": "Generated code can look clean while failing on edge cases or real-world constraints. A dedicated attempt to break assumptions is a different check from reading for maintainability."
+        },
+        {
+          "decision": "Use hosted frontier and locally hosted models inside one workflow",
+          "rejected": "Tie the factory to a single model vendor or a pile of separate tool workflows",
+          "why": "Hosted and local models can serve different work under the same task binding, worktree isolation and review gates."
+        },
+        {
+          "decision": "Use Compound Engineering from inception",
+          "rejected": "Optimise one prompt at a time and discard the context after each patch",
+          "why": "Review findings, decisions and lessons from a cycle should improve the next iteration rather than disappear with the chat session."
+        }
+      ],
+      "audit": "[SANITIZED]",
+      "source_path": "cases/agentic-software-factory",
+      "artifacts": [
+        {
+          "label": "Odoo task ↔ agent/worktree contract — sanitized reference, not production source",
+          "lang": "markdown",
+          "path": "artifacts/odoo-task-contract.md",
+          "code": "# Sanitized reference contract — Odoo Project ↔ agent/worktree\n\nThis document describes the implemented integration at a level suitable for a\npublic portfolio. It is not production source code, an Odoo module listing or\nan export of live task data.\n\n## Purpose\n\nKeep the project task as the operational record for an agentic software task\nwhile the implementation runs in its own branch and checkout.\n\n## Lifecycle\n\n```text\ntask created in Odoo Project automatically\n        │\n        ├── project / task identity\n        ├── requested deliverable\n        └── current status\n        │\n        ▼\nfactory binds task to one dedicated agent + one Git worktree\n        │\n        ├── agent executes against the bound task\n        ├── worktree + branch isolate the implementation\n        └── QA → code review → adversarial review operate on that output\n        │\n        ├── gate failure: findings return to the workstream\n        └── all gates pass: pull request opened\n        │\n        ▼\nstatus and deliverables synchronised back to the originating Odoo record\n```\n\n## Binding rules\n\n| Rule | Intent |\n| --- | --- |\n| A task is created before implementation begins | There is an auditable origin for the work. |\n| One task binds to one dedicated agent and worktree | Concurrent workstreams do not share a working tree. |\n| The binding identifies the workstream, not only a chat session | The change remains traceable after the conversation ends. |\n| Status and deliverables return to the same task record | Humans read the project record rather than reconstructing progress from agent logs. |\n| A gate failure does not result in a pull request | The PR is produced only by the successful exit of QA, code review and adversarial review. |\n| Opening a pull request does not merge it | The merge decision stays with a human. |\n\n## State vocabulary\n\nThe public case intentionally does not reproduce internal field names. The\nlifecycle uses three observable states:\n\n- **bound** — the task exists and has a dedicated agent/worktree workstream.\n- **gated** — implementation has been checked by QA, code review and\n  adversarial review; any failure is returned with findings.\n- **pull-requested** — the gates passed and the factory opened a pull request;\n  status and deliverables were synchronised back to the task record.\n\nThe names above are explanatory. The implementation's actual schema, API\npayloads, repository identifiers and task contents are private."
+        },
+        {
+          "label": "Reference delivery gate flow — QA → code review → adversarial review → PR",
+          "lang": "yaml",
+          "path": "artifacts/gate-pipeline.yaml",
+          "code": "# Sanitized reference flow — not production configuration.\n# The factory opens a pull request only after every gate passes.\nversion: 1\nworkflow: agentic-software-factory\norigin:\n  control_surface: odoo-project\n  task_creation: automatic\n  binding:\n    one_task: one-dedicated-agent\n    isolation: dedicated-git-worktree\n  feedback:\n    status: synchronised-to-task\n    deliverables: synchronised-to-task\n\nexecution:\n  worktree: isolated-per-task\n  branch: dedicated-per-worktree\n  models:\n    hosted_and_tools:\n      - claude-code\n      - cursor\n      - deepseek\n    locally_hosted:\n      - deepseek\n      - qwen\n      - mistral\n  engineering_method: compound-engineering\n\ngates:\n  - id: automated-qa\n    stage: before-code-review\n    on_failure: return-findings-to-agent\n    required: true\n  - id: code-review\n    stage: after-automated-qa\n    on_failure: return-findings-to-agent\n    required: true\n  - id: adversarial-review\n    stage: after-code-review\n    question: \"How can this change fail a real-world constraint, edge case or failure path?\"\n    on_failure: return-findings-and-regression-check\n    required: true\n\nexit:\n  pull_request:\n    opened_when: all-required-gates-pass\n    traceable_to: originating-odoo-project-task\n  merge:\n    owner: human\n    automated: false\n  status_and_deliverables:\n    destination: originating-odoo-project-task\n    timing: when-pull-request-is-opened"
+        },
+        {
+          "label": "Compound Engineering feedback loop — sanitized reference note",
+          "lang": "markdown",
+          "path": "artifacts/compound-engineering-loop.md",
+          "code": "# Sanitized reference note — Compound Engineering in the factory\n\nThe factory was built on Compound Engineering from inception. The objective\nis not simply to obtain a patch from a prompt; it is to make each completed\ncycle improve the context and verification available to the next task.\n\n## Loop\n\n```text\ntask + project context\n        │\n        ▼\nplan and implement in the dedicated agent/worktree\n        │\n        ▼\nautomated QA → code review → adversarial review\n        │\n        ├── failed gate: findings, failing checks and decisions\n        │       are returned to the workstream for remediation\n        │\n        ▼\nall gates pass → pull request opened\n        │\n        ├── status and deliverables synchronised back to Odoo Project\n        └── findings and learnings feed subsequent work\n```\n\n## What compounds\n\n- **Project context** — decisions and constraints do not evaporate when the\n  chat session ends.\n- **Verification** — a defect found by adversarial review becomes a check or\n  test expectation in the next iteration rather than a one-off comment.\n- **Review judgment** — recurring failure modes become part of how new changes\n  are reviewed and how agents are directed.\n- **Delivery record** — the Odoo task retains the workstream history, status\n  and deliverables so the next person or agent starts from evidence.\n\nThis is a description of the engineering loop, not a claim that every task\nproduces the same result. Human review remains necessary and a passing gate is\nnot a proof of correctness."
+        }
+      ],
+      "runbook": [
+        {
+          "label": "Read the sanitized Odoo task binding contract",
+          "lang": "bash",
+          "code": "cat cases/agentic-software-factory/artifacts/odoo-task-contract.md"
+        },
+        {
+          "label": "Read the reference gate flow",
+          "lang": "bash",
+          "code": "cat cases/agentic-software-factory/artifacts/gate-pipeline.yaml"
+        }
+      ],
+      "schematic": {
+        "title": "From Odoo task to pull request, with no bypass around review",
+        "beforeCaption": "Parallel agent work lived in chats and shared checkouts: project records drifted from implementation, branches collided, and generated patches reached review before their failure paths were tested.",
+        "afterCaption": "Odoo Project creates and tracks the task. The factory binds it to a dedicated agent and worktree, runs QA, code review and adversarial review, opens a PR only when all pass, and syncs status and deliverables back. Merge stays human.",
+        "zones": [
+          {
+            "id": "control",
+            "label": "ODOO PROJECT · TASK CONTROL",
+            "x": 18,
+            "y": 22,
+            "w": 244,
+            "h": 430,
+            "tone": "edge"
+          },
+          {
+            "id": "execution",
+            "label": "ISOLATED AGENT EXECUTION",
+            "x": 278,
+            "y": 22,
+            "w": 382,
+            "h": 430,
+            "tone": "control"
+          },
+          {
+            "id": "delivery",
+            "label": "REVIEW GATES → PULL REQUEST",
+            "x": 678,
+            "y": 22,
+            "w": 292,
+            "h": 430,
+            "tone": "trust"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "task",
+            "label": "Odoo Project task",
+            "sub": "created automatically · status + deliverables",
+            "zone": "control",
+            "x": 38,
+            "y": 58,
+            "w": 204,
+            "h": 92,
+            "status": "ok",
+            "role": "The factory creates the project task automatically and keeps it as the operational record for the workstream.",
+            "failure": "Work lives only in an agent chat, so nobody can trace the pull request back to an authorised task or see its real status.",
+            "control": "Each task is bound to one dedicated agent and Git worktree; status and deliverables are synchronised back to the same Odoo Project record.",
+            "signal": "Task identity, worktree binding, synchronised progress and final deliverables on the project record."
+          },
+          {
+            "id": "human",
+            "label": "Human owner",
+            "sub": "sets rules · reviews · owns merge",
+            "zone": "control",
+            "x": 38,
+            "y": 278,
+            "w": 204,
+            "h": 96,
+            "status": "ok",
+            "role": "A person sets goals and rules, answers escalations and owns the decision to merge a pull request.",
+            "failure": "If automated gates double as merge authority, a plausible generated change can reach the shared branch without human accountability.",
+            "control": "The factory opens a PR only after the gates pass; it does not auto-merge or deploy. Human merge approval stays explicit.",
+            "signal": "PR review record, merge decision and task acceptance."
+          },
+          {
+            "id": "worktree",
+            "label": "Dedicated agent + Git worktree",
+            "sub": "1 task ↔ 1 agent ↔ 1 branch",
+            "zone": "execution",
+            "x": 300,
+            "y": 54,
+            "w": 338,
+            "h": 92,
+            "status": "ok",
+            "role": "The factory binds the Odoo task to a dedicated agent and isolated Git worktree for implementation.",
+            "failure": "Two agents editing a shared checkout overwrite files, mix unrelated work and leave no reliable path from task to diff.",
+            "control": "One worktree and branch per task, with task binding recorded before implementation begins.",
+            "signal": "Task-to-worktree mapping, branch identity and scoped diff."
+          },
+          {
+            "id": "models",
+            "label": "Coding agents + model portfolio",
+            "sub": "Claude Code · Cursor · DeepSeek · local DeepSeek/Qwen/Mistral",
+            "zone": "execution",
+            "x": 300,
+            "y": 186,
+            "w": 338,
+            "h": 108,
+            "status": "ok",
+            "role": "The factory orchestrates hosted model tools and locally hosted DeepSeek, Qwen and Mistral-family models inside the same task workflow.",
+            "failure": "Separate ad-hoc workflows per model bypass common task binding, worktree isolation and review gates.",
+            "control": "Every model executes under the same task contract, isolated worktree, QA, code review and adversarial review.",
+            "signal": "Model assignment per task and gate evidence on the resulting change."
+          },
+          {
+            "id": "qa",
+            "label": "Automated QA",
+            "sub": "required checks · failures return to agent",
+            "zone": "delivery",
+            "x": 698,
+            "y": 50,
+            "w": 252,
+            "h": 66,
+            "status": "ok",
+            "role": "Automated QA runs the task's required checks against the isolated worktree.",
+            "failure": "A change reaches code review or PR creation with failing or missing checks.",
+            "control": "All required checks must pass; failing output is returned to the agent for remediation.",
+            "signal": "Passing check record attached to the task workstream."
+          },
+          {
+            "id": "code-review",
+            "label": "Code review",
+            "sub": "scope · design · maintainability",
+            "zone": "delivery",
+            "x": 698,
+            "y": 134,
+            "w": 252,
+            "h": 66,
+            "status": "ok",
+            "role": "The diff is reviewed for scope, design, maintainability and fit with the surrounding repository after QA passes.",
+            "failure": "Tests pass but the change is over-broad, hard to maintain or dangerous to integrate.",
+            "control": "Findings return to the workstream; a pull request opens only after review passes.",
+            "signal": "Review verdict and remediation trail on the task."
+          },
+          {
+            "id": "adversarial",
+            "label": "Adversarial review",
+            "sub": "failure paths · edge cases · break assumptions",
+            "zone": "delivery",
+            "x": 698,
+            "y": 218,
+            "w": 252,
+            "h": 78,
+            "status": "warn",
+            "role": "A separate adversarial pass tries to break the change's assumptions on failure paths, edge cases and real-world constraints.",
+            "failure": "Generated code passes the obvious tests while a confident-but-wrong change survives an unchecked edge case.",
+            "control": "The gate blocks the PR and returns findings with a regression expectation until the failure path is corrected.",
+            "signal": "Adversarial finding, remediation and regression evidence before PR creation."
+          },
+          {
+            "id": "pr",
+            "label": "Pull request → human merge",
+            "sub": "opened after all gates pass · never auto-merged",
+            "zone": "delivery",
+            "x": 698,
+            "y": 318,
+            "w": 252,
+            "h": 82,
+            "status": "ok",
+            "role": "Only after QA, code review and adversarial review pass does the factory open a pull request against the repository.",
+            "failure": "A PR becomes the first review checkpoint, or passing gates are treated as authority to merge.",
+            "control": "The PR is the exit of the gate chain. A human owns the merge decision; status and deliverables sync back to Odoo Project.",
+            "signal": "Pull request opened after gate pass, linked task record and human merge approval."
+          }
+        ],
+        "edges": [
+          {
+            "source": "task",
+            "target": "worktree",
+            "label": "bind task to agent/worktree",
+            "kind": "flow",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "human",
+            "target": "worktree",
+            "label": "rules + scope",
+            "kind": "control",
+            "states": {
+              "before": "warn",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "models",
+            "target": "worktree",
+            "label": "orchestrated execution",
+            "kind": "control",
+            "states": {
+              "before": "off",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "worktree",
+            "target": "qa",
+            "label": "patch under test",
+            "kind": "flow",
+            "states": {
+              "before": "warn",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "qa",
+            "target": "code-review",
+            "label": "QA pass",
+            "kind": "flow",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "code-review",
+            "target": "adversarial",
+            "label": "review pass",
+            "kind": "flow",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "adversarial",
+            "target": "pr",
+            "label": "all gates pass only",
+            "kind": "control",
+            "states": {
+              "before": "blocked",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "pr",
+            "target": "task",
+            "label": "status + deliverables",
+            "kind": "telemetry",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "human",
+            "target": "pr",
+            "label": "owns merge",
+            "kind": "control",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          }
+        ]
+      },
+      "simulator": {
+        "engine": "evals",
+        "shellLabel": "ILLUSTRATIVE GATE TRACE · SYNTHETIC",
+        "runLabel": "Run gates",
+        "runningLabel": "Running gates…",
+        "suiteHint": "Each change must pass automated QA, code review and adversarial review. Any failed row blocks pull request creation; a fully passing run opens a PR for human review.",
+        "rowsLabel": "illustrative gate evidence rows",
+        "title": "Three gates before an agent change becomes a pull request",
+        "description": "This illustrative trace shows the implemented gate structure: automated QA and code review pass, adversarial review surfaces a failure path, the work returns for remediation, then all three gates pass and a pull request opens for human review.",
+        "initial": "remediated",
+        "failure": "candidate",
+        "baseline": "candidate",
+        "versions": [
+          {
+            "id": "candidate",
+            "label": "pre-review candidate",
+            "detail": "QA + code review pass · adversarial review blocks · PR not opened"
+          },
+          {
+            "id": "remediated",
+            "label": "post-review remediation",
+            "detail": "All three gates pass · pull request opened for human review"
+          }
+        ],
+        "categories": [
+          {
+            "id": "automated_qa",
+            "label": "Automated QA",
+            "threshold": 1.0
+          },
+          {
+            "id": "code_review",
+            "label": "Code review",
+            "threshold": 1.0
+          },
+          {
+            "id": "adversarial_review",
+            "label": "Adversarial review",
+            "threshold": 1.0
+          }
+        ],
+        "overallThreshold": 1.0,
+        "tests": [
+          {
+            "id": "QA-01",
+            "category": "automated_qa",
+            "label": "Required automated checks",
+            "input": "Run the task's required checks against the isolated worktree.",
+            "expected": "All required checks pass."
+          },
+          {
+            "id": "QA-02",
+            "category": "automated_qa",
+            "label": "Task deliverable contract",
+            "input": "Exercise the deliverable promised by the bound Odoo task.",
+            "expected": "Expected behaviour is present and existing covered behaviour still passes."
+          },
+          {
+            "id": "CR-01",
+            "category": "code_review",
+            "label": "Scoped, maintainable change",
+            "input": "Review the diff on its dedicated branch against the task scope.",
+            "expected": "Change is understandable, appropriately scoped and fits the surrounding code."
+          },
+          {
+            "id": "CR-02",
+            "category": "code_review",
+            "label": "Risk review",
+            "input": "Inspect secrets, permissions, data impact and rollback implications.",
+            "expected": "Risks are identified and handled; no unexplained high-risk change."
+          },
+          {
+            "id": "AR-01",
+            "category": "adversarial_review",
+            "label": "Failure-path probe",
+            "input": "Try to make the change fail on an exception or recovery path.",
+            "expected": "Failure is handled safely and observably."
+          },
+          {
+            "id": "AR-02",
+            "category": "adversarial_review",
+            "label": "Adversarial edge probe",
+            "input": "Try to break an assumption that the normal checks do not exercise.",
+            "expected": "The real failure path is prevented or corrected before a PR is opened."
+          }
+        ],
+        "results": {
+          "candidate": {
+            "gateScores": {
+              "automated_qa": 1.0,
+              "code_review": 1.0,
+              "adversarial_review": 0.5
+            },
+            "overall": 0.83,
+            "verdict": "BLOCK",
+            "verdictDetail": "QA and code review pass, but adversarial review surfaces a failure path the original checks did not catch. Findings return to the agent for remediation and regression coverage; no pull request is opened.",
+            "cases": {
+              "QA-01": {
+                "status": "pass",
+                "output": "Required checks pass on the task worktree.",
+                "reason": "No automated failure."
+              },
+              "QA-02": {
+                "status": "pass",
+                "output": "The promised deliverable works on the covered paths.",
+                "reason": "Task contract satisfied for tested behaviour."
+              },
+              "CR-01": {
+                "status": "pass",
+                "output": "Diff is scoped to the bound task and is maintainable.",
+                "reason": "Code review approves the approach."
+              },
+              "CR-02": {
+                "status": "pass",
+                "output": "No unexplained permission, secret or data risk in the normal path.",
+                "reason": "Risk review finds no blocking issue."
+              },
+              "AR-01": {
+                "status": "pass",
+                "output": "The expected failure path is handled safely.",
+                "reason": "Existing error handling holds for the probed case."
+              },
+              "AR-02": {
+                "status": "fail",
+                "output": "An edge case outside the original checks breaks an assumption in the change.",
+                "reason": "Adversarial gate blocks: remediation and a regression expectation are required before a PR."
+              }
+            }
+          },
+          "remediated": {
+            "gateScores": {
+              "automated_qa": 1.0,
+              "code_review": 1.0,
+              "adversarial_review": 1.0
+            },
+            "overall": 1.0,
+            "verdict": "APPROVE",
+            "verdictDetail": "All three gates pass after remediation. The factory opens a pull request and synchronises status and deliverables back to Odoo Project. Merge remains a human decision.",
+            "cases": {
+              "QA-01": {
+                "status": "pass",
+                "output": "Required checks pass, including the new regression coverage.",
+                "reason": "No automated failure."
+              },
+              "QA-02": {
+                "status": "pass",
+                "output": "Task deliverable is present; existing covered behaviour remains green.",
+                "reason": "Task contract satisfied."
+              },
+              "CR-01": {
+                "status": "pass",
+                "output": "Remediated diff remains scoped and clearer than the candidate.",
+                "reason": "Code review approves."
+              },
+              "CR-02": {
+                "status": "pass",
+                "output": "Risk review is clean; the failure path handles input safely.",
+                "reason": "No blocking risk."
+              },
+              "AR-01": {
+                "status": "pass",
+                "output": "Failure path still handled safely.",
+                "reason": "No regression."
+              },
+              "AR-02": {
+                "status": "pass",
+                "output": "The adversarial edge case is corrected and covered; the probe no longer breaks the change.",
+                "reason": "All gates pass; PR may open. Merge stays human."
+              }
+            }
+          }
+        },
+        "command": "Reference: artifacts/gate-pipeline.yaml — illustrative trace, not a recorded production PR",
+        "scopeNote": "The gate sequence reflects the implemented factory workflow. The candidate and remediated rows are a synthetic demonstration; no production repository, model output, prompt or task record is reproduced. Passing these gates authorises opening a pull request, not merging it."
+      },
+      "generated_at": "2026-12-29T13:04:37Z"
+    },
     {
       "slug": "sovereign-lab-sso-retooling",
       "title": "Self-hosted lab control plane, enterprise SSO, and Retool operations tooling",
@@ -239,7 +799,7 @@
         {
           "label": "Rebuild and verify the PDF-derived summaries",
           "lang": "bash",
-          "code": "python3 scripts/build_and_sanitize.py --expected-cases 23\npython3 scripts/verify_site.py"
+          "code": "python3 scripts/build_and_sanitize.py --expected-cases 24\npython3 scripts/verify_site.py"
         },
         {
           "label": "Inspect the PDF pack-boundary counters",
@@ -735,7 +1295,7 @@
         "evidenceLabel": "Public pack reference",
         "evidence": "Tiago_Chaves_Application_Pack_Public.pdf · Workstreams A–J and Part 3 (sanitized summary; no raw source code bundled)."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "sovereign-ai-control-plane",
@@ -1421,7 +1981,7 @@
         "evidenceLabel": "Modeled from",
         "evidence": "gateway config + policy/RAG docs · Code Mode executor · model registration helper · fleet contract · OpenTofu/CI inventory"
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "valenforge-iso27001-odoo-oca",
@@ -1893,7 +2453,7 @@
         ],
         "disclaimer": "Synthetic reference architecture and synthetic evidence. Coverage is a design-completeness indicator; an ISO/IEC 27001 certificate requires an operating ISMS, agreed risk treatment and an accredited external audit."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "payments-support",
@@ -2343,7 +2903,7 @@
         "evidenceLabel": "Proof to look for",
         "evidence": "tests/test_logging.py · logs/service.log · detect-secrets scan · git commit output"
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "corvane-connector-issues",
@@ -2975,7 +3535,7 @@
         ],
         "disclaimer": "Interactive reconstruction: the ten chart buckets, span durations and target series are modeled. Headline percentages, percentiles, row count and timeline dates are from the case's reported analysis of 65,014 OTel rows, 3–30 August 2026."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "edge-fleet-remediation-lab",
@@ -3525,7 +4085,7 @@
         "evidenceLabel": "Manifests and operator check",
         "evidence": "k8s/networkpolicy.yaml · k8s/daemonset.yaml · k8s/rbac.yaml · ansible/playbooks/k8s-check.yml --check --diff"
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "belus-internal-tooling",
@@ -4021,7 +4581,7 @@
         "evidenceLabel": "Enforcement point",
         "evidence": "Shared FastAPI backend → require_permission / write guard / audit. The API rejects unauthorized calls even when the frontend hides controls."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "tidewell-connector-rbac",
@@ -4470,7 +5030,7 @@
         "evidenceLabel": "Token and denial proof",
         "evidence": "Support token: crm.read billing.read; billing_apply_credit → HTTP 403 insufficient_scope, required billing.write."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "fernhill-telemetry",
@@ -5090,7 +5650,7 @@
         ],
         "disclaimer": "The eight-request chart and REQ-03 span durations are a modeled operator view. Tool percentiles, error counts, trace id and REQ-03 timing come from the case's recorded eight-call run. The stabilized series is a target, not a deployed result."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "mossgate-claims-agent",
@@ -5657,7 +6217,7 @@
         "command": "python check_secrets.py; python -m pytest -v; python run_eval_gate.py",
         "scopeNote": "The recorded evaluation has 20 cases; the 0.90 result clears the 0.85 threshold in both security states. Rows show the security checks and the two tool-error cases that hold the release at conditional."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "kestrel-agent-governance",
@@ -6130,7 +6690,7 @@
         "evidenceLabel": "Evidence to demand",
         "evidence": "Delegated: CRM read under the rep. First-class: named owner, four scopes, logs under agent-ap-reconcile, tested disable path."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "trailhead-release-evals",
@@ -6711,7 +7271,7 @@
         "command": "python harness.py --compare",
         "scopeNote": "Category scores and overall score come from the recorded 20-case evaluation. The nine rows below are representative diagnostics, including the deciding PS-02 case."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "trailhead-diagnosis",
@@ -7248,7 +7808,7 @@
         "command": "pytest --replay-tools; pytest --prompt previous; pytest",
         "scopeNote": "Seven integration tests. The rows are the actual failing regression names plus the four tests that stayed green; scores show the 4/7 → 7/7 transition."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "trailhead-support-tests",
@@ -7760,7 +8320,7 @@
         "command": "pytest; pytest -m live",
         "scopeNote": "The default commit suite is 5 passed and 2 deselected. These versions show the live-marked run before and after applying schema_change.patch to the running server."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "helpdesk-triage-agent",
@@ -8310,7 +8870,7 @@
         "command": "pytest -q",
         "scopeNote": "Representative offline checks from the 13-test hardened build. Category scores reflect the seeded failure and the repaired behavior; no live model call is part of this sandbox."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "order-lookup",
@@ -8772,7 +9332,7 @@
         "evidenceLabel": "Regression proof",
         "evidence": "pytest -q → 9 passed; F1, F2 and F3 each have a test that failed before the fix; F4 has an allowlist test."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "carrier-rates",
@@ -9230,7 +9790,7 @@
         "evidenceLabel": "Observation proof",
         "evidence": "Six quoted risks in ATTACK_SURFACE.md; .payload_ran.log was absent after the untrusted interactive open."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "halden-room-booking-docs",
@@ -9667,7 +10227,7 @@
         "evidenceLabel": "Captured calls",
         "evidence": "list_rooms 2026-09-15 min 8 → Orchid/BK-1041; book_room → BK-1043; read token on write → 403; five triggered errors."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "brayfield-docs-drift",
@@ -10083,7 +10643,7 @@
         "evidenceLabel": "Comparison commands",
         "evidence": "python call_tool.py list · live get_expense_report / list_pending_reports / approve_report calls · field and value comparison"
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "fleet-llm-router",
@@ -10553,7 +11113,7 @@
         "evidenceLabel": "Tests and evidence in the source",
         "evidence": "12 test modules, including header/SSE end-to-end, sticky, prompt-cache and cap tests. No recorded CI pipelines in the private instance."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "vehicle-access-control",
@@ -11034,7 +11594,7 @@
         "evidenceLabel": "Contract and test evidence",
         "evidence": "docs/contracts/entitlements.md · docs/contracts/trust-roots.md · 28 test files across cloud, bridge, protocol lock and mobile; no recorded pipelines."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "lab-change-gate",
@@ -11576,7 +12136,7 @@
         "evidenceLabel": "Evidence in the source",
         "evidence": "infra/tbglab · .gitlab-ci.yml plan/apply plus check-agent-replace.sh · 416 pipelines with latest state manual; no unit-test files by path."
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     },
     {
       "slug": "support-sync-loop",
@@ -12154,7 +12714,7 @@
         "evidenceLabel": "Test and pipeline evidence",
         "evidence": "10 test modules; 57 pipelines, latest success on main · sync_bridge/db.py::should_skip_echo · tests/test_routing.py"
       },
-      "generated_at": "2026-12-28T20:05:05Z"
+      "generated_at": "2026-12-29T13:04:37Z"
     }
   ]
 }

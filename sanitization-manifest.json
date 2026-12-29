@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-28T20:05:05Z",
+  "generated_at": "2026-12-29T13:04:37Z",
   "source": {
     "kind": "directory",
-    "cases_detected": 23,
+    "cases_detected": 24,
     "junk_entries_skipped": 49,
-    "files_scanned": 3328,
+    "files_scanned": 3332,
     "files_cleaned_in_memory": 346,
     "source_pattern_counts": {
       "aws_access_keys": 2,
@@ -25,9 +25,9 @@
   "pipeline": {
     "raw_archive_published": false,
     "published_scope": "Curated narrative fields plus selected source excerpts only",
-    "files_scanned": 32,
+    "files_scanned": 33,
     "files_cleaned": 346,
-    "files_verified_clean": 32,
+    "files_verified_clean": 33,
     "redactions_applied_during_build": {
       "aws_keys_removed": 0,
       "bearer_tokens_removed": 6,
@@ -47,22 +47,22 @@
     }
   },
   "output": {
-    "cases": 23,
-    "case_pages": 23,
+    "cases": 24,
+    "case_pages": 24,
     "tracks": 3,
-    "artifacts": 47,
-    "runbook_steps": 25,
+    "artifacts": 50,
+    "runbook_steps": 27,
     "simulators": {
       "controls": 1,
       "docs": 2,
-      "evals": 5,
+      "evals": 6,
       "labcontrol": 1,
       "network": 1,
       "policy": 10,
       "router": 1,
       "telemetry": 2
     },
-    "schematic_nodes": 202
+    "schematic_nodes": 210
   },
   "pdf_pack": {
     "source": "Tiago_Chaves_Application_Pack_Public.pdf",

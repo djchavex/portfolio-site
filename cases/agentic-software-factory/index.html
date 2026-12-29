@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agentic Software Factory — Odoo tasks to review-gated pull requests · Tiago Chaves</title>
+  <meta name="description" content="Agentic Software Factory — Odoo tasks to review-gated pull requests — An agentic delivery loop that creates Odoo Project tasks, binds each task to a dedicated agent and isolated Git worktree, and opens a pull request only after QA, code review and adversarial review pass. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=a2164b022e">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="agentic-software-factory">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 03</a><span aria-hidden="true">/</span>
+        <span aria-current="page">agentic-software-factory</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 01 · T03 Internal Tooling &amp; Agent Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Agentic Software Factory — Odoo tasks to review-gated pull requests</h1>
+      <p class="case-subtitle">An agentic delivery loop that creates Odoo Project tasks, binds each task to a dedicated agent and isolated Git worktree, and opens a pull request only after QA, code review and adversarial review pass.</p>
+      <p class="case-kicker">Agents do the implementation work; the factory enforces the gates, Odoo keeps the task record, and a human owns the merge.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>agentic-software-factory</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T03 · Internal Tooling &amp; Agent Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>Odoo Project</li><li>Claude Code</li><li>Cursor</li><li>DeepSeek</li><li>Git Worktrees</li><li>MCP</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">Odoo Project</span>
+  <span class="case-metric-label">Control surface</span>
+  <span class="case-metric-note">Tasks created automatically; status and deliverables synchronised back</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">1 task ↔ 1 worktree</span>
+  <span class="case-metric-label">Isolation</span>
+  <span class="case-metric-note">Dedicated agent and branch per task</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">QA · review · adversarial</span>
+  <span class="case-metric-label">Pre-PR gates</span>
+  <span class="case-metric-note">Pull request opens only after all three pass</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">Hosted + local</span>
+  <span class="case-metric-label">AI tooling &amp; models</span>
+  <span class="case-metric-note">Claude Code, Cursor, DeepSeek plus local DeepSeek, Qwen and Mistral-family models</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> Closed loop: Odoo task → dedicated agent/worktree → three review gates → PR</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>Most teams stop their coding-agent use at a chat window. A person describes a change, an agent edits a shared checkout, and quality depends on how carefully that person reviews the result. That can work for one task; it breaks when several projects run in parallel and every change must remain traceable from the task record to the pull request.</p><p>At Sovereign Node I built an agentic software factory around a closed loop. It is integrated with Odoo Project as the operational control surface: it automatically creates project tasks, binds each task to a dedicated agent and isolated Git worktree, and synchronises status and deliverables back to the project record. An agent never works anonymously in a shared checkout without a link back to the originating task.</p><p>The factory orchestrates Claude Code, Cursor and DeepSeek together with locally hosted DeepSeek, Qwen and Mistral-family models. Every model runs inside the same task, worktree and review contract. Before a pull request is opened, the change must pass automated QA, code review and adversarial review; a finding returns it for remediation. Human merge ownership remains explicit.</p><p>I have used Claude Code daily in production at Aiera for internal tooling and RAG agents, so the factory applies a familiar agent workflow to software delivery itself. Its distinguishing element is not model access; it is the enforced chain from Odoo task to isolated implementation to evidence-producing review gates and, only then, a pull request. The system has been built on Compound Engineering from inception, feeding each cycle&#x27;s findings into subsequent work.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>Opening a pull request is authorised only after automated QA, code review and adversarial review pass. A failed gate returns findings to the workstream instead of opening a PR.</li><li>A pull request is not authority to merge or deploy. A human remains accountable for the merge decision.</li><li>Each task needs its own agent/worktree binding; parallel agents sharing one checkout cause cross-task collisions and unattributable diffs.</li><li>Odoo status must reflect the real workstream. Synchronising deliverables back to the originating task keeps the project record meaningful to people who were not in the agent session.</li><li>Adversarial review reduces the risk of confident-but-wrong generated code; it cannot prove correctness. Normal repository controls and human judgement remain necessary.</li><li>This is independent R&amp;D. Source code, prompts, internal repository names and task contents are private; the published reference contracts are sanitized and the simulator trace is illustrative rather than a historical production PR.</li></ul>
+            <p class="constraint-foot">Independent R&amp;D. Private source, prompts and task records withheld under NDA; reference contracts are sanitized and the interactive gate trace is illustrative.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>Odoo Project task</strong> — The factory creates the project task automatically and keeps it as the operational record for the workstream.</li><li><strong>Human owner</strong> — A person sets goals and rules, answers escalations and owns the decision to merge a pull request.</li><li><strong>Dedicated agent + Git worktree</strong> — The factory binds the Odoo task to a dedicated agent and isolated Git worktree for implementation.</li><li><strong>Coding agents + model portfolio</strong> — The factory orchestrates hosted model tools and locally hosted DeepSeek, Qwen and Mistral-family models inside the same task workflow.</li><li><strong>Automated QA</strong> — Automated QA runs the task&#x27;s required checks against the isolated worktree.</li><li><strong>Code review</strong> — The diff is reviewed for scope, design, maintainability and fit with the surrounding repository after QA passes.</li><li><strong>Adversarial review</strong> — A separate adversarial pass tries to break the change&#x27;s assumptions on failure paths, edge cases and real-world constraints.</li><li><strong>Pull request → human merge</strong> — Only after QA, code review and adversarial review pass does the factory open a pull request against the repository.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Evaluation gate</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="evals">
+          <div class="app-loading" role="status">Loading evaluation gate…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Use Odoo Project as the task and status control surface</th>
+  <td>Track work only in agent chats or a separate spreadsheet</td>
+  <td>The task record, bound workstream and final deliverables stay auditable in the system people already use. Status is synchronised back to the same record.</td>
+</tr><tr>
+  <th scope="row">Bind each task to its own dedicated agent and Git worktree</th>
+  <td>Let several agents edit one shared checkout</td>
+  <td>Separate branches and worktrees prevent parallel agents from overwriting each other or mixing half-finished work into one diff.</td>
+</tr><tr>
+  <th scope="row">Open a pull request only after QA, code review and adversarial review</th>
+  <td>Open a draft PR early and let basic failures reach normal review</td>
+  <td>The pull-request queue should contain changes that already cleared the routine checks. Review time is spent on judgement, not avoidable breakage.</td>
+</tr><tr>
+  <th scope="row">Treat adversarial review as its own required gate</th>
+  <td>Equate passing tests and a normal code review with correctness</td>
+  <td>Generated code can look clean while failing on edge cases or real-world constraints. A dedicated attempt to break assumptions is a different check from reading for maintainability.</td>
+</tr><tr>
+  <th scope="row">Use hosted frontier and locally hosted models inside one workflow</th>
+  <td>Tie the factory to a single model vendor or a pile of separate tool workflows</td>
+  <td>Hosted and local models can serve different work under the same task binding, worktree isolation and review gates.</td>
+</tr><tr>
+  <th scope="row">Use Compound Engineering from inception</th>
+  <td>Optimise one prompt at a time and discard the context after each patch</td>
+  <td>Review findings, decisions and lessons from a cycle should improve the next iteration rather than disappear with the chat session.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · markdown</span>
+      <h3>Odoo task ↔ agent/worktree contract — sanitized reference, not production source</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/odoo-task-contract.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Odoo task ↔ agent/worktree contract — sanitized reference, not production source">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1"><span class="tok-heading"># Sanitized reference contract — Odoo Project ↔ agent/worktree
+</span>
+This document describes the implemented integration at a level suitable for a
+public portfolio. It is not production source code, an Odoo module listing or
+an export of live task data.
+
+<span class="tok-heading">## Purpose
+</span>
+Keep the project task as the operational record for an agentic software task
+while the implementation runs in its own branch and checkout.
+
+<span class="tok-heading">## Lifecycle
+</span>
+```text
+task created in Odoo Project automatically
+        │
+        ├── project / task identity
+        ├── requested deliverable
+        └── current status
+        │
+        ▼
+factory binds task to one dedicated agent + one Git worktree
+        │
+        ├── agent executes against the bound task
+        ├── worktree + branch isolate the implementation
+        └── QA → code review → adversarial review operate on that output
+        │
+        ├── gate failure: findings return to the workstream
+        └── all gates pass: pull request opened
+        │
+        ▼
+status and deliverables synchronised back to the originating Odoo record
+```
+
+<span class="tok-heading">## Binding rules
+</span>
+<span class="tok-table">| Rule | Intent |
+</span><span class="tok-table">| --- | --- |
+</span><span class="tok-table">| A task is created before implementation begins | There is an auditable origin for the work. |
+</span><span class="tok-table">| One task binds to one dedicated agent and worktree | Concurrent workstreams do not share a working tree. |
+</span><span class="tok-table">| The binding identifies the workstream, not only a chat session | The change remains traceable after the conversation ends. |
+</span><span class="tok-table">| Status and deliverables return to the same task record | Humans read the project record rather than reconstructing progress from agent logs. |
+</span><span class="tok-table">| A gate failure does not result in a pull request | The PR is produced only by the successful exit of QA, code review and adversarial review. |
+</span><span class="tok-table">| Opening a pull request does not merge it | The merge decision stays with a human. |
+</span>
+<span class="tok-heading">## State vocabulary
+</span>
+The public case intentionally does not reproduce internal field names. The
+lifecycle uses three observable states:
+
+- **bound** — the task exists and has a dedicated agent/worktree workstream.
+- **gated** — implementation has been checked by QA, code review and
+  adversarial review; any failure is returned with findings.
+- **pull-requested** — the gates passed and the factory opened a pull request;
+  status and deliverables were synchronised back to the task record.
+
+The names above are explanatory. The implementation&#x27;s actual schema, API
+payloads, repository identifiers and task contents are private.</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · yaml</span>
+      <h3>Reference delivery gate flow — QA → code review → adversarial review → PR</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/gate-pipeline.yaml</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Reference delivery gate flow — QA → code review → adversarial review → PR">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-comment"># Sanitized reference flow — not production configuration.</span>
+<span class="tok-comment"># The factory opens a pull request only after every gate passes.</span>
+version: <span class="tok-number">1</span>
+workflow: agentic<span class="tok-punct">-</span>software<span class="tok-punct">-</span>factory
+origin:
+  control_surface: odoo<span class="tok-punct">-</span>project
+  task_creation: automatic
+  binding:
+    one_task: one<span class="tok-punct">-</span>dedicated<span class="tok-punct">-</span>agent
+    isolation: dedicated<span class="tok-punct">-</span>git<span class="tok-punct">-</span>worktree
+  feedback:
+    status: synchronised<span class="tok-punct">-</span>to<span class="tok-punct">-</span>task
+    deliverables: synchronised<span class="tok-punct">-</span>to<span class="tok-punct">-</span>task
+
+execution:
+  worktree: isolated<span class="tok-punct">-</span>per<span class="tok-punct">-</span>task
+  branch: dedicated<span class="tok-punct">-</span>per<span class="tok-punct">-</span>worktree
+  models:
+    hosted_and_tools:
+      <span class="tok-punct">-</span> claude<span class="tok-punct">-</span>code
+      <span class="tok-punct">-</span> cursor
+      <span class="tok-punct">-</span> deepseek
+    locally_hosted:
+      <span class="tok-punct">-</span> deepseek
+      <span class="tok-punct">-</span> qwen
+      <span class="tok-punct">-</span> mistral
+  engineering_method: compound<span class="tok-punct">-</span>engineering
+
+gates:
+  <span class="tok-punct">-</span> id<span class="tok-punct">:</span> automated<span class="tok-punct">-</span>qa
+    stage: before<span class="tok-punct">-</span>code<span class="tok-punct">-</span>review
+    on_failure: return<span class="tok-punct">-</span>findings<span class="tok-punct">-</span>to<span class="tok-punct">-</span>agent
+    required: <span class="tok-keyword">true</span>
+  <span class="tok-punct">-</span> id<span class="tok-punct">:</span> code<span class="tok-punct">-</span>review
+    stage: after<span class="tok-punct">-</span>automated<span class="tok-punct">-</span>qa
+    on_failure: return<span class="tok-punct">-</span>findings<span class="tok-punct">-</span>to<span class="tok-punct">-</span>agent
+    required: <span class="tok-keyword">true</span>
+  <span class="tok-punct">-</span> id<span class="tok-punct">:</span> adversarial<span class="tok-punct">-</span>review
+    stage: after<span class="tok-punct">-</span>code<span class="tok-punct">-</span>review
+    question: <span class="tok-string">&quot;How can this change fail a real-world constraint, edge case or failure path?&quot;</span>
+    on_failure: return<span class="tok-punct">-</span>findings<span class="tok-punct">-</span>and<span class="tok-punct">-</span>regression<span class="tok-punct">-</span>check
+    required: <span class="tok-keyword">true</span>
+
+exit:
+  pull_request:
+    opened_when: all<span class="tok-punct">-</span>required<span class="tok-punct">-</span>gates<span class="tok-punct">-</span>pass
+    traceable_to: originating<span class="tok-punct">-</span>odoo<span class="tok-punct">-</span>project<span class="tok-punct">-</span>task
+  merge:
+    owner: human
+    automated: <span class="tok-keyword">false</span>
+  status_and_deliverables:
+    destination: originating<span class="tok-punct">-</span>odoo<span class="tok-punct">-</span>project<span class="tok-punct">-</span>task
+    timing: when<span class="tok-punct">-</span>pull<span class="tok-punct">-</span>request<span class="tok-punct">-</span>is<span class="tok-punct">-</span>opened</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 03 · markdown</span>
+      <h3>Compound Engineering feedback loop — sanitized reference note</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/compound-engineering-loop.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-3" aria-label="Copy Compound Engineering feedback loop — sanitized reference note">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-3"><span class="tok-heading"># Sanitized reference note — Compound Engineering in the factory
+</span>
+The factory was built on Compound Engineering from inception. The objective
+is not simply to obtain a patch from a prompt; it is to make each completed
+cycle improve the context and verification available to the next task.
+
+<span class="tok-heading">## Loop
+</span>
+```text
+task + project context
+        │
+        ▼
+plan and implement in the dedicated agent/worktree
+        │
+        ▼
+automated QA → code review → adversarial review
+        │
+        ├── failed gate: findings, failing checks and decisions
+        │       are returned to the workstream for remediation
+        │
+        ▼
+all gates pass → pull request opened
+        │
+        ├── status and deliverables synchronised back to Odoo Project
+        └── findings and learnings feed subsequent work
+```
+
+<span class="tok-heading">## What compounds
+</span>
+- **Project context** — decisions and constraints do not evaporate when the
+  chat session ends.
+- **Verification** — a defect found by adversarial review becomes a check or
+  test expectation in the next iteration rather than a one-off comment.
+- **Review judgment** — recurring failure modes become part of how new changes
+  are reviewed and how agents are directed.
+- **Delivery record** — the Odoo task retains the workstream history, status
+  and deliverables so the next person or agent starts from evidence.
+
+This is a description of the engineering loop, not a claim that every task
+produces the same result. Human review remains necessary and a passing gate is
+not a proof of correctness.</code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Read the sanitized Odoo task binding contract</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Read the sanitized Odoo task binding contract">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1">cat cases/agentic-software-factory/artifacts/odoo-task-contract.md</code></pre>
+</article><article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 02 · reproduce</span>
+      <h3>Read the reference gate flow</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-2" aria-label="Copy Read the reference gate flow">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-2">cat cases/agentic-software-factory/artifacts/gate-pipeline.yaml</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/agentic-software-factory/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <span class="pager-link pager-prev is-empty" aria-hidden="true"></span>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../sovereign-lab-sso-retooling/"><span class="mini-label">Next →</span><strong>Self-hosted lab control plane, enterprise SSO, and Retool operations tooling</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"agentic-software-factory","title":"Agentic Software Factory — Odoo tasks to review-gated pull requests","subtitle":"An agentic delivery loop that creates Odoo Project tasks, binds each task to a dedicated agent and isolated Git worktree, and opens a pull request only after QA, code review and adversarial review pass.","kicker":"Agents do the implementation work; the factory enforces the gates, Odoo keeps the task record, and a human owns the merge.","track":3,"tracks":[3],"stack":["Odoo Project","Claude Code","Cursor","DeepSeek","Git Worktrees","MCP"],"capabilities":["factory","evals","platform","contracts","access"],"outcome":"Closed loop: Odoo task → dedicated agent/worktree → three review gates → PR","outcomeDetail":"Independent R\u0026D. Private source, prompts and task records withheld under NDA; reference contracts are sanitized and the interactive gate trace is illustrative.","metrics":[{"label":"Control surface","value":"Odoo Project","note":"Tasks created automatically; status and deliverables synchronised back"},{"label":"Isolation","value":"1 task ↔ 1 worktree","note":"Dedicated agent and branch per task"},{"label":"Pre-PR gates","value":"QA · review · adversarial","note":"Pull request opens only after all three pass"},{"label":"AI tooling \u0026 models","value":"Hosted + local","note":"Claude Code, Cursor, DeepSeek plus local DeepSeek, Qwen and Mistral-family models"}],"context":["Most teams stop their coding-agent use at a chat window. A person describes a change, an agent edits a shared checkout, and quality depends on how carefully that person reviews the result. That can work for one task; it breaks when several projects run in parallel and every change must remain traceable from the task record to the pull request.","At Sovereign Node I built an agentic software factory around a closed loop. It is integrated with Odoo Project as the operational control surface: it automatically creates project tasks, binds each task to a dedicated agent and isolated Git worktree, and synchronises status and deliverables back to the project record. An agent never works anonymously in a shared checkout without a link back to the originating task.","The factory orchestrates Claude Code, Cursor and DeepSeek together with locally hosted DeepSeek, Qwen and Mistral-family models. Every model runs inside the same task, worktree and review contract. Before a pull request is opened, the change must pass automated QA, code review and adversarial review; a finding returns it for remediation. Human merge ownership remains explicit.","I have used Claude Code daily in production at Aiera for internal tooling and RAG agents, so the factory applies a familiar agent workflow to software delivery itself. Its distinguishing element is not model access; it is the enforced chain from Odoo task to isolated implementation to evidence-producing review gates and, only then, a pull request. The system has been built on Compound Engineering from inception, feeding each cycle's findings into subsequent work."],"constraints":["Opening a pull request is authorised only after automated QA, code review and adversarial review pass. A failed gate returns findings to the workstream instead of opening a PR.","A pull request is not authority to merge or deploy. A human remains accountable for the merge decision.","Each task needs its own agent/worktree binding; parallel agents sharing one checkout cause cross-task collisions and unattributable diffs.","Odoo status must reflect the real workstream. Synchronising deliverables back to the originating task keeps the project record meaningful to people who were not in the agent session.","Adversarial review reduces the risk of confident-but-wrong generated code; it cannot prove correctness. Normal repository controls and human judgement remain necessary.","This is independent R\u0026D. Source code, prompts, internal repository names and task contents are private; the published reference contracts are sanitized and the simulator trace is illustrative rather than a historical production PR."],"decisions":[{"decision":"Use Odoo Project as the task and status control surface","rejected":"Track work only in agent chats or a separate spreadsheet","why":"The task record, bound workstream and final deliverables stay auditable in the system people already use. Status is synchronised back to the same record."},{"decision":"Bind each task to its own dedicated agent and Git worktree","rejected":"Let several agents edit one shared checkout","why":"Separate branches and worktrees prevent parallel agents from overwriting each other or mixing half-finished work into one diff."},{"decision":"Open a pull request only after QA, code review and adversarial review","rejected":"Open a draft PR early and let basic failures reach normal review","why":"The pull-request queue should contain changes that already cleared the routine checks. Review time is spent on judgement, not avoidable breakage."},{"decision":"Treat adversarial review as its own required gate","rejected":"Equate passing tests and a normal code review with correctness","why":"Generated code can look clean while failing on edge cases or real-world constraints. A dedicated attempt to break assumptions is a different check from reading for maintainability."},{"decision":"Use hosted frontier and locally hosted models inside one workflow","rejected":"Tie the factory to a single model vendor or a pile of separate tool workflows","why":"Hosted and local models can serve different work under the same task binding, worktree isolation and review gates."},{"decision":"Use Compound Engineering from inception","rejected":"Optimise one prompt at a time and discard the context after each patch","why":"Review findings, decisions and lessons from a cycle should improve the next iteration rather than disappear with the chat session."}],"audit":"[SANITIZED]","source_path":"cases/agentic-software-factory","artifacts":[{"label":"Odoo task ↔ agent/worktree contract — sanitized reference, not production source","lang":"markdown","path":"artifacts/odoo-task-contract.md","code":"# Sanitized reference contract — Odoo Project ↔ agent/worktree\n\nThis document describes the implemented integration at a level suitable for a\npublic portfolio. It is not production source code, an Odoo module listing or\nan export of live task data.\n\n## Purpose\n\nKeep the project task as the operational record for an agentic software task\nwhile the implementation runs in its own branch and checkout.\n\n## Lifecycle\n\n```text\ntask created in Odoo Project automatically\n        │\n        ├── project / task identity\n        ├── requested deliverable\n        └── current status\n        │\n        ▼\nfactory binds task to one dedicated agent + one Git worktree\n        │\n        ├── agent executes against the bound task\n        ├── worktree + branch isolate the implementation\n        └── QA → code review → adversarial review operate on that output\n        │\n        ├── gate failure: findings return to the workstream\n        └── all gates pass: pull request opened\n        │\n        ▼\nstatus and deliverables synchronised back to the originating Odoo record\n```\n\n## Binding rules\n\n| Rule | Intent |\n| --- | --- |\n| A task is created before implementation begins | There is an auditable origin for the work. |\n| One task binds to one dedicated agent and worktree | Concurrent workstreams do not share a working tree. |\n| The binding identifies the workstream, not only a chat session | The change remains traceable after the conversation ends. |\n| Status and deliverables return to the same task record | Humans read the project record rather than reconstructing progress from agent logs. |\n| A gate failure does not result in a pull request | The PR is produced only by the successful exit of QA, code review and adversarial review. |\n| Opening a pull request does not merge it | The merge decision stays with a human. |\n\n## State vocabulary\n\nThe public case intentionally does not reproduce internal field names. The\nlifecycle uses three observable states:\n\n- **bound** — the task exists and has a dedicated agent/worktree workstream.\n- **gated** — implementation has been checked by QA, code review and\n  adversarial review; any failure is returned with findings.\n- **pull-requested** — the gates passed and the factory opened a pull request;\n  status and deliverables were synchronised back to the task record.\n\nThe names above are explanatory. The implementation's actual schema, API\npayloads, repository identifiers and task contents are private."},{"label":"Reference delivery gate flow — QA → code review → adversarial review → PR","lang":"yaml","path":"artifacts/gate-pipeline.yaml","code":"# Sanitized reference flow — not production configuration.\n# The factory opens a pull request only after every gate passes.\nversion: 1\nworkflow: agentic-software-factory\norigin:\n  control_surface: odoo-project\n  task_creation: automatic\n  binding:\n    one_task: one-dedicated-agent\n    isolation: dedicated-git-worktree\n  feedback:\n    status: synchronised-to-task\n    deliverables: synchronised-to-task\n\nexecution:\n  worktree: isolated-per-task\n  branch: dedicated-per-worktree\n  models:\n    hosted_and_tools:\n      - claude-code\n      - cursor\n      - deepseek\n    locally_hosted:\n      - deepseek\n      - qwen\n      - mistral\n  engineering_method: compound-engineering\n\ngates:\n  - id: automated-qa\n    stage: before-code-review\n    on_failure: return-findings-to-agent\n    required: true\n  - id: code-review\n    stage: after-automated-qa\n    on_failure: return-findings-to-agent\n    required: true\n  - id: adversarial-review\n    stage: after-code-review\n    question: \"How can this change fail a real-world constraint, edge case or failure path?\"\n    on_failure: return-findings-and-regression-check\n    required: true\n\nexit:\n  pull_request:\n    opened_when: all-required-gates-pass\n    traceable_to: originating-odoo-project-task\n  merge:\n    owner: human\n    automated: false\n  status_and_deliverables:\n    destination: originating-odoo-project-task\n    timing: when-pull-request-is-opened"},{"label":"Compound Engineering feedback loop — sanitized reference note","lang":"markdown","path":"artifacts/compound-engineering-loop.md","code":"# Sanitized reference note — Compound Engineering in the factory\n\nThe factory was built on Compound Engineering from inception. The objective\nis not simply to obtain a patch from a prompt; it is to make each completed\ncycle improve the context and verification available to the next task.\n\n## Loop\n\n```text\ntask + project context\n        │\n        ▼\nplan and implement in the dedicated agent/worktree\n        │\n        ▼\nautomated QA → code review → adversarial review\n        │\n        ├── failed gate: findings, failing checks and decisions\n        │       are returned to the workstream for remediation\n        │\n        ▼\nall gates pass → pull request opened\n        │\n        ├── status and deliverables synchronised back to Odoo Project\n        └── findings and learnings feed subsequent work\n```\n\n## What compounds\n\n- **Project context** — decisions and constraints do not evaporate when the\n  chat session ends.\n- **Verification** — a defect found by adversarial review becomes a check or\n  test expectation in the next iteration rather than a one-off comment.\n- **Review judgment** — recurring failure modes become part of how new changes\n  are reviewed and how agents are directed.\n- **Delivery record** — the Odoo task retains the workstream history, status\n  and deliverables so the next person or agent starts from evidence.\n\nThis is a description of the engineering loop, not a claim that every task\nproduces the same result. Human review remains necessary and a passing gate is\nnot a proof of correctness."}],"runbook":[{"label":"Read the sanitized Odoo task binding contract","lang":"bash","code":"cat cases/agentic-software-factory/artifacts/odoo-task-contract.md"},{"label":"Read the reference gate flow","lang":"bash","code":"cat cases/agentic-software-factory/artifacts/gate-pipeline.yaml"}],"schematic":{"title":"From Odoo task to pull request, with no bypass around review","beforeCaption":"Parallel agent work lived in chats and shared checkouts: project records drifted from implementation, branches collided, and generated patches reached review before their failure paths were tested.","afterCaption":"Odoo Project creates and tracks the task. The factory binds it to a dedicated agent and worktree, runs QA, code review and adversarial review, opens a PR only when all pass, and syncs status and deliverables back. Merge stays human.","zones":[{"id":"control","label":"ODOO PROJECT · TASK CONTROL","x":18,"y":22,"w":244,"h":430,"tone":"edge"},{"id":"execution","label":"ISOLATED AGENT EXECUTION","x":278,"y":22,"w":382,"h":430,"tone":"control"},{"id":"delivery","label":"REVIEW GATES → PULL REQUEST","x":678,"y":22,"w":292,"h":430,"tone":"trust"}],"nodes":[{"id":"task","label":"Odoo Project task","sub":"created automatically · status + deliverables","zone":"control","x":38,"y":58,"w":204,"h":92,"status":"ok","role":"The factory creates the project task automatically and keeps it as the operational record for the workstream.","failure":"Work lives only in an agent chat, so nobody can trace the pull request back to an authorised task or see its real status.","control":"Each task is bound to one dedicated agent and Git worktree; status and deliverables are synchronised back to the same Odoo Project record.","signal":"Task identity, worktree binding, synchronised progress and final deliverables on the project record."},{"id":"human","label":"Human owner","sub":"sets rules · reviews · owns merge","zone":"control","x":38,"y":278,"w":204,"h":96,"status":"ok","role":"A person sets goals and rules, answers escalations and owns the decision to merge a pull request.","failure":"If automated gates double as merge authority, a plausible generated change can reach the shared branch without human accountability.","control":"The factory opens a PR only after the gates pass; it does not auto-merge or deploy. Human merge approval stays explicit.","signal":"PR review record, merge decision and task acceptance."},{"id":"worktree","label":"Dedicated agent + Git worktree","sub":"1 task ↔ 1 agent ↔ 1 branch","zone":"execution","x":300,"y":54,"w":338,"h":92,"status":"ok","role":"The factory binds the Odoo task to a dedicated agent and isolated Git worktree for implementation.","failure":"Two agents editing a shared checkout overwrite files, mix unrelated work and leave no reliable path from task to diff.","control":"One worktree and branch per task, with task binding recorded before implementation begins.","signal":"Task-to-worktree mapping, branch identity and scoped diff."},{"id":"models","label":"Coding agents + model portfolio","sub":"Claude Code · Cursor · DeepSeek · local DeepSeek/Qwen/Mistral","zone":"execution","x":300,"y":186,"w":338,"h":108,"status":"ok","role":"The factory orchestrates hosted model tools and locally hosted DeepSeek, Qwen and Mistral-family models inside the same task workflow.","failure":"Separate ad-hoc workflows per model bypass common task binding, worktree isolation and review gates.","control":"Every model executes under the same task contract, isolated worktree, QA, code review and adversarial review.","signal":"Model assignment per task and gate evidence on the resulting change."},{"id":"qa","label":"Automated QA","sub":"required checks · failures return to agent","zone":"delivery","x":698,"y":50,"w":252,"h":66,"status":"ok","role":"Automated QA runs the task's required checks against the isolated worktree.","failure":"A change reaches code review or PR creation with failing or missing checks.","control":"All required checks must pass; failing output is returned to the agent for remediation.","signal":"Passing check record attached to the task workstream."},{"id":"code-review","label":"Code review","sub":"scope · design · maintainability","zone":"delivery","x":698,"y":134,"w":252,"h":66,"status":"ok","role":"The diff is reviewed for scope, design, maintainability and fit with the surrounding repository after QA passes.","failure":"Tests pass but the change is over-broad, hard to maintain or dangerous to integrate.","control":"Findings return to the workstream; a pull request opens only after review passes.","signal":"Review verdict and remediation trail on the task."},{"id":"adversarial","label":"Adversarial review","sub":"failure paths · edge cases · break assumptions","zone":"delivery","x":698,"y":218,"w":252,"h":78,"status":"warn","role":"A separate adversarial pass tries to break the change's assumptions on failure paths, edge cases and real-world constraints.","failure":"Generated code passes the obvious tests while a confident-but-wrong change survives an unchecked edge case.","control":"The gate blocks the PR and returns findings with a regression expectation until the failure path is corrected.","signal":"Adversarial finding, remediation and regression evidence before PR creation."},{"id":"pr","label":"Pull request → human merge","sub":"opened after all gates pass · never auto-merged","zone":"delivery","x":698,"y":318,"w":252,"h":82,"status":"ok","role":"Only after QA, code review and adversarial review pass does the factory open a pull request against the repository.","failure":"A PR becomes the first review checkpoint, or passing gates are treated as authority to merge.","control":"The PR is the exit of the gate chain. A human owns the merge decision; status and deliverables sync back to Odoo Project.","signal":"Pull request opened after gate pass, linked task record and human merge approval."}],"edges":[{"source":"task","target":"worktree","label":"bind task to agent/worktree","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"human","target":"worktree","label":"rules + scope","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"models","target":"worktree","label":"orchestrated execution","kind":"control","states":{"before":"off","after":"ok"}},{"source":"worktree","target":"qa","label":"patch under test","kind":"flow","states":{"before":"warn","after":"ok"}},{"source":"qa","target":"code-review","label":"QA pass","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"code-review","target":"adversarial","label":"review pass","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"adversarial","target":"pr","label":"all gates pass only","kind":"control","states":{"before":"blocked","after":"ok"}},{"source":"pr","target":"task","label":"status + deliverables","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"human","target":"pr","label":"owns merge","kind":"control","states":{"before":"danger","after":"ok"}}]},"simulator":{"engine":"evals","shellLabel":"ILLUSTRATIVE GATE TRACE · SYNTHETIC","runLabel":"Run gates","runningLabel":"Running gates…","suiteHint":"Each change must pass automated QA, code review and adversarial review. Any failed row blocks pull request creation; a fully passing run opens a PR for human review.","rowsLabel":"illustrative gate evidence rows","title":"Three gates before an agent change becomes a pull request","description":"This illustrative trace shows the implemented gate structure: automated QA and code review pass, adversarial review surfaces a failure path, the work returns for remediation, then all three gates pass and a pull request opens for human review.","initial":"remediated","failure":"candidate","baseline":"candidate","versions":[{"id":"candidate","label":"pre-review candidate","detail":"QA + code review pass · adversarial review blocks · PR not opened"},{"id":"remediated","label":"post-review remediation","detail":"All three gates pass · pull request opened for human review"}],"categories":[{"id":"automated_qa","label":"Automated QA","threshold":1.0},{"id":"code_review","label":"Code review","threshold":1.0},{"id":"adversarial_review","label":"Adversarial review","threshold":1.0}],"overallThreshold":1.0,"tests":[{"id":"QA-01","category":"automated_qa","label":"Required automated checks","input":"Run the task's required checks against the isolated worktree.","expected":"All required checks pass."},{"id":"QA-02","category":"automated_qa","label":"Task deliverable contract","input":"Exercise the deliverable promised by the bound Odoo task.","expected":"Expected behaviour is present and existing covered behaviour still passes."},{"id":"CR-01","category":"code_review","label":"Scoped, maintainable change","input":"Review the diff on its dedicated branch against the task scope.","expected":"Change is understandable, appropriately scoped and fits the surrounding code."},{"id":"CR-02","category":"code_review","label":"Risk review","input":"Inspect secrets, permissions, data impact and rollback implications.","expected":"Risks are identified and handled; no unexplained high-risk change."},{"id":"AR-01","category":"adversarial_review","label":"Failure-path probe","input":"Try to make the change fail on an exception or recovery path.","expected":"Failure is handled safely and observably."},{"id":"AR-02","category":"adversarial_review","label":"Adversarial edge probe","input":"Try to break an assumption that the normal checks do not exercise.","expected":"The real failure path is prevented or corrected before a PR is opened."}],"results":{"candidate":{"gateScores":{"automated_qa":1.0,"code_review":1.0,"adversarial_review":0.5},"overall":0.83,"verdict":"BLOCK","verdictDetail":"QA and code review pass, but adversarial review surfaces a failure path the original checks did not catch. Findings return to the agent for remediation and regression coverage; no pull request is opened.","cases":{"QA-01":{"status":"pass","output":"Required checks pass on the task worktree.","reason":"No automated failure."},"QA-02":{"status":"pass","output":"The promised deliverable works on the covered paths.","reason":"Task contract satisfied for tested behaviour."},"CR-01":{"status":"pass","output":"Diff is scoped to the bound task and is maintainable.","reason":"Code review approves the approach."},"CR-02":{"status":"pass","output":"No unexplained permission, secret or data risk in the normal path.","reason":"Risk review finds no blocking issue."},"AR-01":{"status":"pass","output":"The expected failure path is handled safely.","reason":"Existing error handling holds for the probed case."},"AR-02":{"status":"fail","output":"An edge case outside the original checks breaks an assumption in the change.","reason":"Adversarial gate blocks: remediation and a regression expectation are required before a PR."}}},"remediated":{"gateScores":{"automated_qa":1.0,"code_review":1.0,"adversarial_review":1.0},"overall":1.0,"verdict":"APPROVE","verdictDetail":"All three gates pass after remediation. The factory opens a pull request and synchronises status and deliverables back to Odoo Project. Merge remains a human decision.","cases":{"QA-01":{"status":"pass","output":"Required checks pass, including the new regression coverage.","reason":"No automated failure."},"QA-02":{"status":"pass","output":"Task deliverable is present; existing covered behaviour remains green.","reason":"Task contract satisfied."},"CR-01":{"status":"pass","output":"Remediated diff remains scoped and clearer than the candidate.","reason":"Code review approves."},"CR-02":{"status":"pass","output":"Risk review is clean; the failure path handles input safely.","reason":"No blocking risk."},"AR-01":{"status":"pass","output":"Failure path still handled safely.","reason":"No regression."},"AR-02":{"status":"pass","output":"The adversarial edge case is corrected and covered; the probe no longer breaks the change.","reason":"All gates pass; PR may open. Merge stays human."}}}},"command":"Reference: artifacts/gate-pipeline.yaml — illustrative trace, not a recorded production PR","scopeNote":"The gate sequence reflects the implemented factory workflow. The candidate and remediated rows are a synthetic demonstration; no production repository, model output, prompt or task record is reproduced. Passing these gates authorises opening a pull request, not merging it."},"generated_at":"2026-12-29T13:04:37Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=a2164b022e"></script>
+</body>
+</html>
