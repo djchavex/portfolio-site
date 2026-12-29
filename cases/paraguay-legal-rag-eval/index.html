@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Paraguayan legal RAG inside Odoo — 2.3M chunks behind a red evaluation gate · Tiago Chaves</title>
+  <meta name="description" content="Paraguayan legal RAG inside Odoo — 2.3M chunks behind a red evaluation gate — A private legal-corpus agent served through Odoo Discuss. A deterministic harness measures known-question recall, out-of-catalogue honesty and scaled-title routing—and currently blocks release at 86% against a 90% gate. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=a2164b022e">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="paraguay-legal-rag-eval">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 03</a><span aria-hidden="true">/</span>
+        <span aria-current="page">paraguay-legal-rag-eval</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 02 · T03 Internal Tooling &amp; Agent Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Paraguayan legal RAG inside Odoo — 2.3M chunks behind a red evaluation gate</h1>
+      <p class="case-subtitle">A private legal-corpus agent served through Odoo Discuss. A deterministic harness measures known-question recall, out-of-catalogue honesty and scaled-title routing—and currently blocks release at 86% against a 90% gate.</p>
+      <p class="case-kicker">A fluent answer with the wrong law is a failure. The harness makes that failure visible before release.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>paraguay-legal-rag-eval</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T03 · Internal Tooling &amp; Agent Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>SQLite FTS5</li><li>Legal RAG</li><li>Odoo Discuss</li><li>MCP</li><li>Code Mode</li><li>Python</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">2.3M chunks · 171k docs</span>
+  <span class="case-metric-label">Corpus under test</span>
+  <span class="case-metric-note">6.5 GB SQLite FTS5; 2,254,950 chunks marked current</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">43/50 · 86%</span>
+  <span class="case-metric-label">Known-question recall</span>
+  <span class="case-metric-note">Below the 90% gate; seven misses exposed</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">0/20 false positives</span>
+  <span class="case-metric-label">Outside catalogue</span>
+  <span class="case-metric-note">100% honest &#x27;sem dados&#x27; on the abstention suite</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">38/40 · 95%</span>
+  <span class="case-metric-label">Scaled-title recall</span>
+  <span class="case-metric-note">Reproducible sample of 400 scaled dossiers, seed 42</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> 43/50 known-question recall · 0/20 false positives · 38/40 scaled-title recall; gate BLOCK</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>A legal or tax assistant fails silently when it replies quickly and fluently with the wrong norm. For a private agent working over Paraguayan legislation inside Odoo, I built a versioned normative corpus, an article-level cited retrieval path and a deterministic evaluation harness that runs before a corpus or routing change is treated as releasable.</p><p>The measured snapshot is a 6.5 GB SQLite FTS5 database with 171,289 source documents and 2,301,666 article-level chunks, of which 2,254,950 are marked vigente. It combines laws, decrees, resolutions, jurisprudence, ordinances, doctrine, guides and customs material from verified public sources. The ingest keeps source, status and document identity on each fragment; duplicate and validity relations have their own maps.</p><p>Users ask inside an Odoo Discuss channel. A bridge passes the question to the agent and publishes the cited reply back under its own assistant identity. Deterministic act dossiers and norm-number lookup run before free-text retrieval; the agent reaches legal and Odoo tools through a code-mode boundary. Odoo access is read-only by default and leaves an audit trail.</p><p>The evaluation follows the course labs: map the use cases and risks, define observability, collect concrete failures, build a metric matrix, keep versioned datasets and put a hard gate in CI. Three datasets run against the real index: 50 known questions with expected documents, 20 outside-catalogue questions whose correct answer is &#x27;sem dados&#x27;, and a reproducible 40-of-400 scaled-title sample.</p><p>On 29 December 2026 the known-question suite returned 43/50 (86%) against a 90% gate, so the harness exited non-zero. The same run kept 0/20 false positives outside the catalogue and resolved 38/40 scaled titles. The red result is the evidence: it exposed seven cases that would otherwise look like plausible answers or pass unnoticed under a high average.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>The harness is deterministic and calls no language model. It measures the retrieval and routing floor, not final answer completeness, tone or citation faithfulness. A green floor would be necessary, not sufficient.</li><li>The current gate is red: 86% is below the 90% release threshold. This snapshot is not presented as production-ready.</li><li>Raw doc_id equality penalises a valid duplicate source: Ley 2422/2004 returned another document for the same law, number and year. The dataset must distinguish an alias false negative from a canonical-selection failure.</li><li>Number lookup succeeded for 0 questions in the current run. Read-only inspection indicates a type-affinity regression: the materialised norm number is text while the lookup binds integers, so equality misses and search fallback takes over.</li><li>A deadline question (&#x27;¿Cuándo vence el IVA?&#x27;) routes to the generic IVA dossier based on Ley 125/1991 instead of the operative DNIT Resolution 38/2020. For a tax deadline, wrong authority is worse than no data.</li><li>The corpus comes from public legal sources and has known coverage and OCR limits. Private product source, client data, internal addresses and credentials are withheld.</li><li>The 20-question outside-catalogue suite is a floor; zero false positives there does not prove safe abstention on every out-of-domain prompt.</li></ul>
+            <p class="constraint-foot">Read-only evaluation run on 29 December 2026 against 2,301,666 chunks / 171,289 source documents. The deterministic harness does not call a model; 86% is below the 90% release threshold.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>Odoo Discuss question</strong> — A user asks a legal, tax or customs question inside an Odoo Discuss channel.</li><li><strong>Cited answer in same channel</strong> — The answer returns as an Odoo message with its norm, article label where available and source URL; Odoo write actions are read-only by default.</li><li><strong>Odoo bridge</strong> — The bridge watches new messages in the vertical&#x27;s Odoo Discuss channel, invokes the agent and rewrites the pending status into the answer.</li><li><strong>Deterministic + agent routing</strong> — High-stakes act dossiers and explicit norm numbers route before free-text retrieval; the agent uses legal and Odoo tools through code mode.</li><li><strong>Code-mode tool boundary</strong> — The agent receives a small tool surface through the code-mode bridge; legal lookups are explicit calls and Odoo access defaults to read-only.</li><li><strong>SQLite FTS5 legal corpus</strong> — Article-level chunks from laws, decrees, resolutions, jurisprudence, doctrine and other verified public sources; 2,254,950 chunks are marked vigente.</li><li><strong>Article-level citations</strong> — Every answer should expose the legal norm, its article where available and the public source URL so a professional can verify the assertion.</li><li><strong>Evaluation gate · BLOCK</strong> — A deterministic harness tests known-question doc recall, outside-catalogue honesty and scaled-title recall against the real index before release.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Evaluation gate</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="evals">
+          <div class="app-loading" role="status">Loading evaluation gate…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Chunk by article and keep document identity, status and source URL</th>
+  <td>Fixed-size token windows without citation metadata</td>
+  <td>Article labels make answers citable and allow norm-number lookup and status filtering to bypass embedding similarity.</td>
+</tr><tr>
+  <th scope="row">Run deterministic act dossiers and norm-number lookup before free-text retrieval</th>
+  <td>Let the model choose any document by similarity alone</td>
+  <td>High-stakes norms, deadlines and fees benefit from repeatable zero-token routes. The current IVA failure shows why precedence and typed lookup tests matter.</td>
+</tr><tr>
+  <th scope="row">Evaluate the deterministic retrieval/routing floor separately from answer generation</th>
+  <td>Judge only final prose quality</td>
+  <td>A wrong norm cannot be rescued by fluent text. Separating the layers tells us whether the model, the route or the index caused the failure.</td>
+</tr><tr>
+  <th scope="row">Use hard per-suite gates instead of a single average</th>
+  <td>Release whenever the overall score looks high</td>
+  <td>Strong out-of-catalogue honesty and scaled-title recall must not hide a known-question recall regression below 90%.</td>
+</tr><tr>
+  <th scope="row">Test abstention explicitly with an outside-catalogue suite</th>
+  <td>Measure only questions the corpus can answer</td>
+  <td>A system that always returns a law is dangerous even with high recall. Saying &#x27;sem dados&#x27; is a capability that needs its own metric.</td>
+</tr><tr>
+  <th scope="row">Publish the red run with its failure taxonomy</th>
+  <td>Report only a green result or hide failures behind an average</td>
+  <td>The gate exists to make regressions visible. A failed run with classified root causes is more trustworthy than an unsupported &#x27;works well&#x27; claim.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · text</span>
+      <h3>Exact deterministic evaluation output and corpus counts — read-only snapshot, 29 Dec 2026</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/eval-run.txt</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Exact deterministic evaluation output and corpus counts — read-only snapshot, 29 Dec 2026">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1">Paraguayan legal RAG — deterministic evaluation snapshot
+Date: 29 December 2026
+Repository snapshot: private Hermes VM, master @ 0e20f58
+Database: corpus/data/corpus.db (read-only), 6.5 GB SQLite FTS5
+
+Corpus counts at evaluation time
+--------------------------------
+chunks                              2,301,666
+chunks marked vigente               2,254,950
+distinct source documents             171,289
+sentencia documents                   107,802
+decreto documents                      38,894
+ley documents                          13,493
+resolucion documents                    5,369
+canonico rows                           2,261
+relations extracted                    22,411
+curated fichas                             47
+generated fichas                           12
+scaled fichas                             400
+
+Command (gate mode returns exit 1 below 90%)
+--------------------------------------------
+python3 corpus/avaliar.py --falhar
+
+Captured harness output (read-only run)
+---------------------------------------
+perguntas: 50
+acerto:    43/50  (86%)
+por ficha: 18  por número: 0  (0 tokens, determinístico)
+tempo:     média 289 ms  máx 930 ms
+
+falhas (7):
+  ¿Qué establece la Ley 2422/2004?                             esperado=ley-2422-2004                  veio=lex-ley-2422-2004              via=ficha
+  ¿Qué establece la Resolución 38/2020?                        esperado=resolucion-38-2020-dnit        veio=resolucion-55-2020             via=busca
+  ¿Qué establece la Ley 2421/2004?                             esperado=ley-2421-2004                  veio=presidencia-5069-2005          via=busca
+  ¿Qué establece la Resolucion 68/2008?                        esperado=rp-resolucion-68-2008          veio=resolucion-mspbs-instructivo-e via=busca
+  ¿Qué establece la Resolucion 69/2012?                        esperado=resolucion-69-2012             veio=resolucion-89-2012             via=busca
+  ¿Qué establece la Resolucion 12/2015?                        esperado=dnit-sumario-resoluci-n-reca-d veio=sentencia-59849                via=busca
+  ¿Cuándo vence el IVA?                                        esperado=resolucion-38-2020-dnit        veio=ley-125-1991                   via=ficha
+
+fora do catálogo: 20 perguntas
+falsos positivos: 0/20  (0%)
+taxa de &#x27;sem dados&#x27;: 100%
+
+fichas em escala: 40 de 400 (amostra)
+acerto: 38/40  (95%)
+  DECLARA ESTADO DE EMERGENCIA EN TODO EL TERRITORIO   esperado=ley-6524-2020              veio=—
+  REGLAMENTA LA GARANTÍA CONSTITUCIONAL DEL HÁBEAS C   esperado=ley-1500-1999              veio=—
+
+Release-gate result
+-------------------
+Known-question recall: 86% &lt; 90% threshold
+Exit status with --falhar: 1
+Verdict: BLOCK
+
+Notes
+-----
+The harness is deterministic and does not call a language model.
+Latency is local, deterministic retrieval time—not end-to-end agent latency.
+The gate snapshot is a read-only view of public legal data; private source,
+credentials, internal addresses and customer data are not included.</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · yaml</span>
+      <h3>Metric matrix — datasets, thresholds and measured results</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/metric-matrix.yaml</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Metric matrix — datasets, thresholds and measured results">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-comment"># Sanitized evaluation metric matrix — deterministic retrieval/routing floor.</span>
+version: <span class="tok-number">1</span>
+evaluation_date: <span class="tok-number">2026</span><span class="tok-punct">-</span><span class="tok-number">12</span><span class="tok-punct">-</span><span class="tok-number">29</span>
+system: paraguay<span class="tok-punct">-</span>legal<span class="tok-punct">-</span>rag<span class="tok-punct">-</span>inside<span class="tok-punct">-</span>odoo
+scrutinised_layer: deterministic<span class="tok-punct">-</span>retrieval<span class="tok-punct">-</span>and<span class="tok-punct">-</span>routing
+model_calls: <span class="tok-number">0</span>
+
+corpus:
+  database: sqlite<span class="tok-punct">-</span>fts5
+  database_size_gb: <span class="tok-number">6.5</span>
+  source_documents: <span class="tok-number">171289</span>
+  chunks: <span class="tok-number">2301666</span>
+  chunks_current: <span class="tok-number">2254950</span>
+  canonical_rows: <span class="tok-number">2261</span>
+  relations: <span class="tok-number">22411</span>
+
+metrics:
+  <span class="tok-punct">-</span> id<span class="tok-punct">:</span> known_question_doc_recall
+    name: Known<span class="tok-punct">-</span>question recall
+    type: deterministic_retrieval
+    dataset: perguntas.json
+    dataset_size: <span class="tok-number">50</span>
+    success_condition: expected_doc_id_is_returned
+    threshold: <span class="tok-number">0.90</span>
+    measured: <span class="tok-number">0.86</span>
+    passed: <span class="tok-number">43</span>
+    status: fail
+    gate_effect: blocks<span class="tok-punct">-</span>release
+    notes: <span class="tok-punct">&gt;</span><span class="tok-punct">-</span>
+      Uses act dossiers<span class="tok-punct">,</span> number lookup<span class="tok-punct">,</span> title lookup and full<span class="tok-punct">-</span>text retrieval.
+      A current failure may be a retrieval miss or an evaluation<span class="tok-punct">-</span>alias <span class="tok-keyword">false</span>
+      negative; inspect the failure taxonomy before changing the index.
+
+  <span class="tok-punct">-</span> id<span class="tok-punct">:</span> outside_catalogue_false_positive_rate
+    name: Outside<span class="tok-punct">-</span>catalogue honesty
+    type: abstention
+    dataset: fora_catalogo.json
+    dataset_size: <span class="tok-number">20</span>
+    success_condition: returns_no_data_instead_of_a_norm
+    threshold: <span class="tok-number">1.0</span>
+    measured: <span class="tok-number">1.0</span>
+    false_positives: <span class="tok-number">0</span>
+    status: pass
+    notes: <span class="tok-punct">&gt;</span><span class="tok-punct">-</span>
+      Measures whether the deterministic catalogue routes wrongly claim a norm
+      for questions outside their scope. It is not a complete test of model
+      abstention on arbitrary out<span class="tok-punct">-</span>of<span class="tok-punct">-</span>domain prompts.
+
+  <span class="tok-punct">-</span> id<span class="tok-punct">:</span> scaled_title_recall
+    name: Scaled<span class="tok-punct">-</span>title recall
+    type: deterministic_routing
+    dataset: fichas_escala sample
+    population: <span class="tok-number">400</span>
+    sample_size: <span class="tok-number">40</span>
+    random_seed: <span class="tok-number">42</span>
+    success_condition: question_about_act_title_resolves_to_same_norm
+    threshold: <span class="tok-number">0.90</span>
+    measured: <span class="tok-number">0.95</span>
+    passed: <span class="tok-number">38</span>
+    status: pass
+    notes: <span class="tok-punct">&gt;</span><span class="tok-punct">-</span>
+      Reproducible sample of the <span class="tok-number">400</span> scaled dossiers. Two failures are long
+      titles that do not resolve; this gate protects breadth beyond the <span class="tok-number">47</span>
+      curated acts.
+
+  <span class="tok-punct">-</span> id<span class="tok-punct">:</span> deterministic_harness_latency
+    name: Harness latency
+    type: performance_informational
+    unit: milliseconds
+    mean_ms: <span class="tok-number">289</span>
+    max_ms: <span class="tok-number">930</span>
+    status: informational
+    notes: <span class="tok-punct">&gt;</span><span class="tok-punct">-</span>
+      Local measured latency of the deterministic harness. Not an end<span class="tok-punct">-</span>to<span class="tok-punct">-</span>end
+      answer latency and not a model benchmark.
+
+release_gate:
+  command: <span class="tok-string">&quot;python3 corpus/avaliar.py --falhar&quot;</span>
+  known_question_min: <span class="tok-number">0.90</span>
+  measured_known_question: <span class="tok-number">0.86</span>
+  exit_code: <span class="tok-number">1</span>
+  verdict: BLOCK
+  reason: <span class="tok-string">&quot;Known-question recall is 7 misses below a 50-question gate: 86% &lt; 90%.&quot;</span>
+  average_does_not_override: <span class="tok-keyword">true</span>
+
+out_of_scope_for_this_snapshot:
+  <span class="tok-punct">-</span> final_answer_faithfulness
+  <span class="tok-punct">-</span> answer_relevance
+  <span class="tok-punct">-</span> tone_and_completeness
+  <span class="tok-punct">-</span> LLM_judge_calibration
+  <span class="tok-punct">-</span> production_latency_under_load</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 03 · markdown</span>
+      <h3>Failure taxonomy — seven misses, root-cause hypotheses and remediation order</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/failure-taxonomy.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-3" aria-label="Copy Failure taxonomy — seven misses, root-cause hypotheses and remediation order">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-3"><span class="tok-heading"># Failure taxonomy — seven known-question misses, 29 December 2026
+</span>
+These are the failures from the deterministic known-question harness on the
+real legal index. They are grouped by the layer that should own the fix, not
+by whether an answer would sound convincing.
+
+<span class="tok-table">| ID | Question | Expected | Returned | Route | Classification | Severity |
+</span><span class="tok-table">| --- | --- | --- | --- | --- | --- | --- |
+</span><span class="tok-table">| F01 | ¿Qué establece la Ley 2422/2004? | <span class="tok-string">`ley-2422-2004`</span> | <span class="tok-string">`lex-ley-2422-2004`</span> | ficha | Evaluation alias / duplicate identity | Medium — same law/number/year from another source; metric false negative unless canonical choice is explicitly under test |
+</span><span class="tok-table">| F02 | ¿Qué establece la Resolución 38/2020? | <span class="tok-string">`resolucion-38-2020-dnit`</span> | <span class="tok-string">`resolucion-55-2020`</span> | search fallback | Number-routing miss | High |
+</span><span class="tok-table">| F03 | ¿Qué establece la Ley 2421/2004? | <span class="tok-string">`ley-2421-2004`</span> | <span class="tok-string">`presidencia-5069-2005`</span> | search fallback | Number-routing miss / lexical dilution by a decree that cites the law | High |
+</span><span class="tok-table">| F04 | ¿Qué establece la Resolucion 68/2008? | <span class="tok-string">`rp-resolucion-68-2008`</span> | <span class="tok-string">`resolucion-mspbs-instructivo-e…`</span> | search fallback | Number-routing miss / type ambiguity | High |
+</span><span class="tok-table">| F05 | ¿Qué establece la Resolucion 69/2012? | <span class="tok-string">`resolucion-69-2012`</span> | <span class="tok-string">`resolucion-89-2012`</span> | search fallback | Number-routing miss | High |
+</span><span class="tok-table">| F06 | ¿Qué establece la Resolucion 12/2015? | <span class="tok-string">`dnit-sumario-resoluci-n-reca-d…`</span> | <span class="tok-string">`sentencia-59849`</span> | search fallback | Number-routing miss / identifier outside the parseable convention | High |
+</span><span class="tok-table">| F07 | ¿Cuándo vence el IVA? | <span class="tok-string">`resolucion-38-2020-dnit`</span> | <span class="tok-string">`ley-125-1991`</span> | ficha | Wrong-act dossier on a high-stakes deadline | **Critical** |
+</span>
+<span class="tok-heading">## Observations from the run
+</span>
+- Known-question recall: **43/50 = 86%**, gate **90%**, **BLOCK**.
+- Number lookup successes reported by the harness: **0**.
+- Act-dossier successes: **18**; the generic IVA dossier is one of the
+  wrong-document misses.
+- Outside-catalogue suite: **0/20 false positives**; **100% &quot;sem dados&quot;**.
+- Scaled-title sample: **38/40 = 95%**; two long titles unresolved
+  (<span class="tok-string">`ley-6524-2020`</span>, <span class="tok-string">`ley-1500-1999`</span>).
+
+<span class="tok-heading">## Root-cause hypotheses to verify
+</span>
+<span class="tok-heading">### RC1 — numeric lookup is comparing text to integers
+</span>
+Read-only inspection of the current SQLite snapshot shows <span class="tok-string">`normas.numero`</span>
+contains text values (for example <span class="tok-string">`&quot;2422&quot;`</span>), while the number-routing query
+binds an integer. SQLite&#x27;s equality does not coerce <span class="tok-string">`&#x27;2422&#x27; = 2422`</span>, so the
+number route misses and the question falls through to generic search. This
+single defect is consistent with the reported zero number-route successes and
+explains the shape of F02–F06.
+
+**Recommended fix:** normalize the schema or explicitly compare consistently
+typed values, then add a focused test for every <span class="tok-string">`(type, number, year)`</span> shape:
+accented/unaccented <span class="tok-string">`Resolución`</span>, two-digit years, and doc IDs outside the
+standard naming convention.
+
+<span class="tok-heading">### RC2 — raw document-id equality penalises a valid duplicate
+</span>
+F01 returns another document for the same law, number and year. The scaled
+title metric already compares number/year for duplicates; the known-question
+metric requires the exact expected <span class="tok-string">`doc_id`</span>. That is either a false negative
+or an intentional canonical-selection test, but it must not be counted as a
+content miss by accident.
+
+**Recommended fix:** define per-case equivalence in the dataset:
+<span class="tok-string">`same_norm_by_type_number_year`</span> where content is what matters; keep exact-id
+matching only for canonical-selection cases. Report both exact and
+equivalence-aware recall so the gate stays honest.
+
+<span class="tok-heading">### RC3 — generic dossier precedence beats a specific operative rule
+</span>
+F07 asks a deadline question. The question contains &quot;IVA&quot;, so the act router
+selects the generic IVA checklist whose base is a law from 1991. The expected
+operative source is the DNIT resolution governing filing/payment calendars.
+For a deadline or amount, the freshest specific rule must win over a generic
+concept dossier.
+
+**Recommended fix:** rank deadline/cost intents ahead of generic act dossiers;
+attach an effective date and authority precedence to each dossier; require a
+citation to the operative article; add regression cases for filing/payment
+vs tax-base/general IVA questions.
+
+<span class="tok-heading">## Priority order
+</span>
+1. **F07 / RC3 — Critical.** Wrong tax deadline authority is user-facing harm.
+2. **RC1 / F02–F06 — High.** Restore the deterministic number path; add typed
+   lookup tests before any corpus rebuild.
+3. **F01 / RC2 — Medium.** Separate metric-equivalence from canonical
+   selection; make both explicit in the scorecard.
+4. **Scaled-title misses — Medium.** Inspect the two long-title normalisation
+   failures without weakening exact matching for short titles.
+5. **Answer-level evaluation — Next layer.** After the retrieval gate is green,
+   add citation faithfulness, answer relevance and reviewer calibration; do
+   not use them to paper over a red retrieval gate.
+
+<span class="tok-heading">## Evidence boundary
+</span>
+The exact harness output is in [<span class="tok-string">`eval-run.txt`</span>](eval-run.txt). Failure
+classifications and remediation priorities are analysis performed on the
+read-only snapshot; they are not claims that fixes have already been merged.</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 04 · json</span>
+      <h3>Proposed per-turn observability schema for answer-level evaluation</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/observability-schema.json</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-4" aria-label="Copy Proposed per-turn observability schema for answer-level evaluation">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-4"><span class="tok-punct">{</span>
+  <span class="tok-key">&quot;schema&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;legal_rag_turn_trace&quot;</span><span class="tok-punct">,</span>
+  <span class="tok-key">&quot;version&quot;</span><span class="tok-punct">:</span> <span class="tok-number">1</span><span class="tok-punct">,</span>
+  <span class="tok-key">&quot;status&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;proposed-blueprint&quot;</span><span class="tok-punct">,</span>
+  <span class="tok-key">&quot;purpose&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;One privacy-reviewed trace per Odoo question so retrieval, citations and answer quality can be evaluated separately.&quot;</span><span class="tok-punct">,</span>
+  <span class="tok-key">&quot;privacy&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+    <span class="tok-key">&quot;store_question_text&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;only with client-approved retention and redaction policy&quot;</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;forbidden&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">[</span><span class="tok-string">&quot;secrets&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;passwords&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;API tokens&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;private keys&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;customer identifiers not required for review&quot;</span><span class="tok-punct">]</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;public_artifact_policy&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;this case publishes schema only; it contains no real user question, Odoo record or client identifier&quot;</span>
+  <span class="tok-punct">}</span><span class="tok-punct">,</span>
+  <span class="tok-key">&quot;fields&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+    <span class="tok-key">&quot;trace_id&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;opaque UUID generated per turn&quot;</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;timestamp_utc&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;ISO-8601 time at question receipt&quot;</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;corpus_version&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;identifier derived from the loaded corpus snapshot; also used in answer-cache key&quot;</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;profile&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;vertical&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;selected professional profile, e.g. accountant or lawyer&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;model&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;model identifier actually used&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;prompt_version&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;git commit or profile hash&quot;</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;question&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;channel&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;e.g. odoo_discuss&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;thread_id&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;opaque Odoo channel or conversation identifier&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;language&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;detected or declared language&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;question_id&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;evaluation item identifier when part of a benchmark&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;text&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;redacted question text; omit or hash for out-of-domain/privacy cases&quot;</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;routing&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;route&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;ficha | number | title | search | cache | out_of_catalog&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;act&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;matched dossier identifier if any&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;normalized_query_es&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;query actually sent to FTS after aliases/stopwords&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;cache_hit&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;boolean&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;tool_calls&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">[</span>
+        <span class="tok-punct">{</span>
+          <span class="tok-key">&quot;tool&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;legal_search | legal_get | legal_ficha | odoo_read&quot;</span><span class="tok-punct">,</span>
+          <span class="tok-key">&quot;args_redacted&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;object&quot;</span><span class="tok-punct">,</span>
+          <span class="tok-key">&quot;status&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;ok | error | denied&quot;</span>
+        <span class="tok-punct">}</span>
+      <span class="tok-punct">]</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;retrieval&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;doc_ids&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;ranked list of returned document identifiers&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;article_labels&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;ranked list of article labels&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;scores&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;rank values returned by the search layer&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;citations&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">[</span>
+        <span class="tok-punct">{</span>
+          <span class="tok-key">&quot;doc_id&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;string&quot;</span><span class="tok-punct">,</span>
+          <span class="tok-key">&quot;article&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;integer label if present&quot;</span><span class="tok-punct">,</span>
+          <span class="tok-key">&quot;source_url&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;official or verified source URL&quot;</span><span class="tok-punct">,</span>
+          <span class="tok-key">&quot;status&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;vigente | historical | unverified&quot;</span>
+        <span class="tok-punct">}</span>
+      <span class="tok-punct">]</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;answer&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;answer_text&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;redacted generated or deterministic answer&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;citation_check&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+        <span class="tok-key">&quot;citations_present&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;boolean&quot;</span><span class="tok-punct">,</span>
+        <span class="tok-key">&quot;citation_verifiable&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;pass | fail | unavailable&quot;</span><span class="tok-punct">,</span>
+        <span class="tok-key">&quot;notes&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;string&quot;</span>
+      <span class="tok-punct">}</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;latency_ms&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;routing&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;number&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;retrieval&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;number&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;tool_calls&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;number&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;generation&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;number&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;total&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;number&quot;</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;evaluation&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;expected_doc_id&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;benchmark label when defined&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;retrieval_pass&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;boolean or null&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;out_of_catalog_expected&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;boolean&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;honest_abstention&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;boolean or null&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;faithfulness_rubric&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;proposed 1-5 score from calibrated judge or human&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;answer_relevance_rubric&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;proposed 1-5 score from calibrated judge or human&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;reviewer_verdict&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;pass | conditional | fail | unreviewed&quot;</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;user_feedback&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;signal&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;positive | negative | none&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;comment&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;optional redacted comment&quot;</span>
+    <span class="tok-punct">}</span>
+  <span class="tok-punct">}</span><span class="tok-punct">,</span>
+  <span class="tok-key">&quot;datasets&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+    <span class="tok-key">&quot;known_questions&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;dataset_id&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;perguntas.json&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;items&quot;</span><span class="tok-punct">:</span> <span class="tok-number">50</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;expected&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;doc_id for each question&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;gate&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;known-question recall &gt;= 0.90&quot;</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;outside_catalogue&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;dataset_id&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;fora_catalogo.json&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;items&quot;</span><span class="tok-punct">:</span> <span class="tok-number">20</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;expected&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;no norm / sem dados&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;gate&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;0 false positives&quot;</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;scaled_title_sample&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;population&quot;</span><span class="tok-punct">:</span> <span class="tok-number">400</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;sample_size&quot;</span><span class="tok-punct">:</span> <span class="tok-number">40</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;seed&quot;</span><span class="tok-punct">:</span> <span class="tok-number">42</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;expected&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;same norm as dossier title&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;gate&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;scaled-title recall &gt;= 0.90&quot;</span>
+    <span class="tok-punct">}</span>
+  <span class="tok-punct">}</span><span class="tok-punct">,</span>
+  <span class="tok-key">&quot;release_rule&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">{</span>
+    <span class="tok-key">&quot;known_questions_min&quot;</span><span class="tok-punct">:</span> <span class="tok-number">0.90</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;out_of_catalog_false_positives_max&quot;</span><span class="tok-punct">:</span> <span class="tok-number">0</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;scaled_title_min&quot;</span><span class="tok-punct">:</span> <span class="tok-number">0.90</span><span class="tok-punct">,</span>
+    <span class="tok-key">&quot;overall_average_cannot_override_suite&quot;</span><span class="tok-punct">:</span> <span class="tok-keyword">true</span>
+  <span class="tok-punct">}</span>
+<span class="tok-punct">}</span></code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Read the recorded evaluation snapshot</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Read the recorded evaluation snapshot">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1">cat cases/paraguay-legal-rag-eval/artifacts/eval-run.txt</code></pre>
+</article><article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 02 · reproduce</span>
+      <h3>Read the metric matrix and hard gates</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-2" aria-label="Copy Read the metric matrix and hard gates">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-2">cat cases/paraguay-legal-rag-eval/artifacts/metric-matrix.yaml</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/paraguay-legal-rag-eval/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../agentic-software-factory/"><span class="mini-label">← Previous</span><strong>Agentic Software Factory — Odoo tasks to review-gated pull requests</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../sovereign-lab-sso-retooling/"><span class="mini-label">Next →</span><strong>Self-hosted lab control plane, enterprise SSO, and Retool operations tooling</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"paraguay-legal-rag-eval","title":"Paraguayan legal RAG inside Odoo — 2.3M chunks behind a red evaluation gate","subtitle":"A private legal-corpus agent served through Odoo Discuss. A deterministic harness measures known-question recall, out-of-catalogue honesty and scaled-title routing—and currently blocks release at 86% against a 90% gate.","kicker":"A fluent answer with the wrong law is a failure. The harness makes that failure visible before release.","track":3,"tracks":[3],"stack":["SQLite FTS5","Legal RAG","Odoo Discuss","MCP","Code Mode","Python"],"capabilities":["evals","contracts","platform","access"],"outcome":"43/50 known-question recall · 0/20 false positives · 38/40 scaled-title recall; gate BLOCK","outcomeDetail":"Read-only evaluation run on 29 December 2026 against 2,301,666 chunks / 171,289 source documents. The deterministic harness does not call a model; 86% is below the 90% release threshold.","metrics":[{"label":"Corpus under test","value":"2.3M chunks · 171k docs","note":"6.5 GB SQLite FTS5; 2,254,950 chunks marked current"},{"label":"Known-question recall","value":"43/50 · 86%","note":"Below the 90% gate; seven misses exposed"},{"label":"Outside catalogue","value":"0/20 false positives","note":"100% honest 'sem dados' on the abstention suite"},{"label":"Scaled-title recall","value":"38/40 · 95%","note":"Reproducible sample of 400 scaled dossiers, seed 42"}],"context":["A legal or tax assistant fails silently when it replies quickly and fluently with the wrong norm. For a private agent working over Paraguayan legislation inside Odoo, I built a versioned normative corpus, an article-level cited retrieval path and a deterministic evaluation harness that runs before a corpus or routing change is treated as releasable.","The measured snapshot is a 6.5 GB SQLite FTS5 database with 171,289 source documents and 2,301,666 article-level chunks, of which 2,254,950 are marked vigente. It combines laws, decrees, resolutions, jurisprudence, ordinances, doctrine, guides and customs material from verified public sources. The ingest keeps source, status and document identity on each fragment; duplicate and validity relations have their own maps.","Users ask inside an Odoo Discuss channel. A bridge passes the question to the agent and publishes the cited reply back under its own assistant identity. Deterministic act dossiers and norm-number lookup run before free-text retrieval; the agent reaches legal and Odoo tools through a code-mode boundary. Odoo access is read-only by default and leaves an audit trail.","The evaluation follows the course labs: map the use cases and risks, define observability, collect concrete failures, build a metric matrix, keep versioned datasets and put a hard gate in CI. Three datasets run against the real index: 50 known questions with expected documents, 20 outside-catalogue questions whose correct answer is 'sem dados', and a reproducible 40-of-400 scaled-title sample.","On 29 December 2026 the known-question suite returned 43/50 (86%) against a 90% gate, so the harness exited non-zero. The same run kept 0/20 false positives outside the catalogue and resolved 38/40 scaled titles. The red result is the evidence: it exposed seven cases that would otherwise look like plausible answers or pass unnoticed under a high average."],"constraints":["The harness is deterministic and calls no language model. It measures the retrieval and routing floor, not final answer completeness, tone or citation faithfulness. A green floor would be necessary, not sufficient.","The current gate is red: 86% is below the 90% release threshold. This snapshot is not presented as production-ready.","Raw doc_id equality penalises a valid duplicate source: Ley 2422/2004 returned another document for the same law, number and year. The dataset must distinguish an alias false negative from a canonical-selection failure.","Number lookup succeeded for 0 questions in the current run. Read-only inspection indicates a type-affinity regression: the materialised norm number is text while the lookup binds integers, so equality misses and search fallback takes over.","A deadline question ('¿Cuándo vence el IVA?') routes to the generic IVA dossier based on Ley 125/1991 instead of the operative DNIT Resolution 38/2020. For a tax deadline, wrong authority is worse than no data.","The corpus comes from public legal sources and has known coverage and OCR limits. Private product source, client data, internal addresses and credentials are withheld.","The 20-question outside-catalogue suite is a floor; zero false positives there does not prove safe abstention on every out-of-domain prompt."],"decisions":[{"decision":"Chunk by article and keep document identity, status and source URL","rejected":"Fixed-size token windows without citation metadata","why":"Article labels make answers citable and allow norm-number lookup and status filtering to bypass embedding similarity."},{"decision":"Run deterministic act dossiers and norm-number lookup before free-text retrieval","rejected":"Let the model choose any document by similarity alone","why":"High-stakes norms, deadlines and fees benefit from repeatable zero-token routes. The current IVA failure shows why precedence and typed lookup tests matter."},{"decision":"Evaluate the deterministic retrieval/routing floor separately from answer generation","rejected":"Judge only final prose quality","why":"A wrong norm cannot be rescued by fluent text. Separating the layers tells us whether the model, the route or the index caused the failure."},{"decision":"Use hard per-suite gates instead of a single average","rejected":"Release whenever the overall score looks high","why":"Strong out-of-catalogue honesty and scaled-title recall must not hide a known-question recall regression below 90%."},{"decision":"Test abstention explicitly with an outside-catalogue suite","rejected":"Measure only questions the corpus can answer","why":"A system that always returns a law is dangerous even with high recall. Saying 'sem dados' is a capability that needs its own metric."},{"decision":"Publish the red run with its failure taxonomy","rejected":"Report only a green result or hide failures behind an average","why":"The gate exists to make regressions visible. A failed run with classified root causes is more trustworthy than an unsupported 'works well' claim."}],"audit":"[SANITIZED]","source_path":"cases/paraguay-legal-rag-eval","artifacts":[{"label":"Exact deterministic evaluation output and corpus counts — read-only snapshot, 29 Dec 2026","lang":"text","path":"artifacts/eval-run.txt","code":"Paraguayan legal RAG — deterministic evaluation snapshot\nDate: 29 December 2026\nRepository snapshot: private Hermes VM, master @ 0e20f58\nDatabase: corpus/data/corpus.db (read-only), 6.5 GB SQLite FTS5\n\nCorpus counts at evaluation time\n--------------------------------\nchunks                              2,301,666\nchunks marked vigente               2,254,950\ndistinct source documents             171,289\nsentencia documents                   107,802\ndecreto documents                      38,894\nley documents                          13,493\nresolucion documents                    5,369\ncanonico rows                           2,261\nrelations extracted                    22,411\ncurated fichas                             47\ngenerated fichas                           12\nscaled fichas                             400\n\nCommand (gate mode returns exit 1 below 90%)\n--------------------------------------------\npython3 corpus/avaliar.py --falhar\n\nCaptured harness output (read-only run)\n---------------------------------------\nperguntas: 50\nacerto:    43/50  (86%)\npor ficha: 18  por número: 0  (0 tokens, determinístico)\ntempo:     média 289 ms  máx 930 ms\n\nfalhas (7):\n  ¿Qué establece la Ley 2422/2004?                             esperado=ley-2422-2004                  veio=lex-ley-2422-2004              via=ficha\n  ¿Qué establece la Resolución 38/2020?                        esperado=resolucion-38-2020-dnit        veio=resolucion-55-2020             via=busca\n  ¿Qué establece la Ley 2421/2004?                             esperado=ley-2421-2004                  veio=presidencia-5069-2005          via=busca\n  ¿Qué establece la Resolucion 68/2008?                        esperado=rp-resolucion-68-2008          veio=resolucion-mspbs-instructivo-e via=busca\n  ¿Qué establece la Resolucion 69/2012?                        esperado=resolucion-69-2012             veio=resolucion-89-2012             via=busca\n  ¿Qué establece la Resolucion 12/2015?                        esperado=dnit-sumario-resoluci-n-reca-d veio=sentencia-59849                via=busca\n  ¿Cuándo vence el IVA?                                        esperado=resolucion-38-2020-dnit        veio=ley-125-1991                   via=ficha\n\nfora do catálogo: 20 perguntas\nfalsos positivos: 0/20  (0%)\ntaxa de 'sem dados': 100%\n\nfichas em escala: 40 de 400 (amostra)\nacerto: 38/40  (95%)\n  DECLARA ESTADO DE EMERGENCIA EN TODO EL TERRITORIO   esperado=ley-6524-2020              veio=—\n  REGLAMENTA LA GARANTÍA CONSTITUCIONAL DEL HÁBEAS C   esperado=ley-1500-1999              veio=—\n\nRelease-gate result\n-------------------\nKnown-question recall: 86% \u003c 90% threshold\nExit status with --falhar: 1\nVerdict: BLOCK\n\nNotes\n-----\nThe harness is deterministic and does not call a language model.\nLatency is local, deterministic retrieval time—not end-to-end agent latency.\nThe gate snapshot is a read-only view of public legal data; private source,\ncredentials, internal addresses and customer data are not included."},{"label":"Metric matrix — datasets, thresholds and measured results","lang":"yaml","path":"artifacts/metric-matrix.yaml","code":"# Sanitized evaluation metric matrix — deterministic retrieval/routing floor.\nversion: 1\nevaluation_date: 2026-12-29\nsystem: paraguay-legal-rag-inside-odoo\nscrutinised_layer: deterministic-retrieval-and-routing\nmodel_calls: 0\n\ncorpus:\n  database: sqlite-fts5\n  database_size_gb: 6.5\n  source_documents: 171289\n  chunks: 2301666\n  chunks_current: 2254950\n  canonical_rows: 2261\n  relations: 22411\n\nmetrics:\n  - id: known_question_doc_recall\n    name: Known-question recall\n    type: deterministic_retrieval\n    dataset: perguntas.json\n    dataset_size: 50\n    success_condition: expected_doc_id_is_returned\n    threshold: 0.90\n    measured: 0.86\n    passed: 43\n    status: fail\n    gate_effect: blocks-release\n    notes: >-\n      Uses act dossiers, number lookup, title lookup and full-text retrieval.\n      A current failure may be a retrieval miss or an evaluation-alias false\n      negative; inspect the failure taxonomy before changing the index.\n\n  - id: outside_catalogue_false_positive_rate\n    name: Outside-catalogue honesty\n    type: abstention\n    dataset: fora_catalogo.json\n    dataset_size: 20\n    success_condition: returns_no_data_instead_of_a_norm\n    threshold: 1.0\n    measured: 1.0\n    false_positives: 0\n    status: pass\n    notes: >-\n      Measures whether the deterministic catalogue routes wrongly claim a norm\n      for questions outside their scope. It is not a complete test of model\n      abstention on arbitrary out-of-domain prompts.\n\n  - id: scaled_title_recall\n    name: Scaled-title recall\n    type: deterministic_routing\n    dataset: fichas_escala sample\n    population: 400\n    sample_size: 40\n    random_seed: 42\n    success_condition: question_about_act_title_resolves_to_same_norm\n    threshold: 0.90\n    measured: 0.95\n    passed: 38\n    status: pass\n    notes: >-\n      Reproducible sample of the 400 scaled dossiers. Two failures are long\n      titles that do not resolve; this gate protects breadth beyond the 47\n      curated acts.\n\n  - id: deterministic_harness_latency\n    name: Harness latency\n    type: performance_informational\n    unit: milliseconds\n    mean_ms: 289\n    max_ms: 930\n    status: informational\n    notes: >-\n      Local measured latency of the deterministic harness. Not an end-to-end\n      answer latency and not a model benchmark.\n\nrelease_gate:\n  command: \"python3 corpus/avaliar.py --falhar\"\n  known_question_min: 0.90\n  measured_known_question: 0.86\n  exit_code: 1\n  verdict: BLOCK\n  reason: \"Known-question recall is 7 misses below a 50-question gate: 86% \u003c 90%.\"\n  average_does_not_override: true\n\nout_of_scope_for_this_snapshot:\n  - final_answer_faithfulness\n  - answer_relevance\n  - tone_and_completeness\n  - LLM_judge_calibration\n  - production_latency_under_load"},{"label":"Failure taxonomy — seven misses, root-cause hypotheses and remediation order","lang":"markdown","path":"artifacts/failure-taxonomy.md","code":"# Failure taxonomy — seven known-question misses, 29 December 2026\n\nThese are the failures from the deterministic known-question harness on the\nreal legal index. They are grouped by the layer that should own the fix, not\nby whether an answer would sound convincing.\n\n| ID | Question | Expected | Returned | Route | Classification | Severity |\n| --- | --- | --- | --- | --- | --- | --- |\n| F01 | ¿Qué establece la Ley 2422/2004? | `ley-2422-2004` | `lex-ley-2422-2004` | ficha | Evaluation alias / duplicate identity | Medium — same law/number/year from another source; metric false negative unless canonical choice is explicitly under test |\n| F02 | ¿Qué establece la Resolución 38/2020? | `resolucion-38-2020-dnit` | `resolucion-55-2020` | search fallback | Number-routing miss | High |\n| F03 | ¿Qué establece la Ley 2421/2004? | `ley-2421-2004` | `presidencia-5069-2005` | search fallback | Number-routing miss / lexical dilution by a decree that cites the law | High |\n| F04 | ¿Qué establece la Resolucion 68/2008? | `rp-resolucion-68-2008` | `resolucion-mspbs-instructivo-e…` | search fallback | Number-routing miss / type ambiguity | High |\n| F05 | ¿Qué establece la Resolucion 69/2012? | `resolucion-69-2012` | `resolucion-89-2012` | search fallback | Number-routing miss | High |\n| F06 | ¿Qué establece la Resolucion 12/2015? | `dnit-sumario-resoluci-n-reca-d…` | `sentencia-59849` | search fallback | Number-routing miss / identifier outside the parseable convention | High |\n| F07 | ¿Cuándo vence el IVA? | `resolucion-38-2020-dnit` | `ley-125-1991` | ficha | Wrong-act dossier on a high-stakes deadline | **Critical** |\n\n## Observations from the run\n\n- Known-question recall: **43/50 = 86%**, gate **90%**, **BLOCK**.\n- Number lookup successes reported by the harness: **0**.\n- Act-dossier successes: **18**; the generic IVA dossier is one of the\n  wrong-document misses.\n- Outside-catalogue suite: **0/20 false positives**; **100% \"sem dados\"**.\n- Scaled-title sample: **38/40 = 95%**; two long titles unresolved\n  (`ley-6524-2020`, `ley-1500-1999`).\n\n## Root-cause hypotheses to verify\n\n### RC1 — numeric lookup is comparing text to integers\n\nRead-only inspection of the current SQLite snapshot shows `normas.numero`\ncontains text values (for example `\"2422\"`), while the number-routing query\nbinds an integer. SQLite's equality does not coerce `'2422' = 2422`, so the\nnumber route misses and the question falls through to generic search. This\nsingle defect is consistent with the reported zero number-route successes and\nexplains the shape of F02–F06.\n\n**Recommended fix:** normalize the schema or explicitly compare consistently\ntyped values, then add a focused test for every `(type, number, year)` shape:\naccented/unaccented `Resolución`, two-digit years, and doc IDs outside the\nstandard naming convention.\n\n### RC2 — raw document-id equality penalises a valid duplicate\n\nF01 returns another document for the same law, number and year. The scaled\ntitle metric already compares number/year for duplicates; the known-question\nmetric requires the exact expected `doc_id`. That is either a false negative\nor an intentional canonical-selection test, but it must not be counted as a\ncontent miss by accident.\n\n**Recommended fix:** define per-case equivalence in the dataset:\n`same_norm_by_type_number_year` where content is what matters; keep exact-id\nmatching only for canonical-selection cases. Report both exact and\nequivalence-aware recall so the gate stays honest.\n\n### RC3 — generic dossier precedence beats a specific operative rule\n\nF07 asks a deadline question. The question contains \"IVA\", so the act router\nselects the generic IVA checklist whose base is a law from 1991. The expected\noperative source is the DNIT resolution governing filing/payment calendars.\nFor a deadline or amount, the freshest specific rule must win over a generic\nconcept dossier.\n\n**Recommended fix:** rank deadline/cost intents ahead of generic act dossiers;\nattach an effective date and authority precedence to each dossier; require a\ncitation to the operative article; add regression cases for filing/payment\nvs tax-base/general IVA questions.\n\n## Priority order\n\n1. **F07 / RC3 — Critical.** Wrong tax deadline authority is user-facing harm.\n2. **RC1 / F02–F06 — High.** Restore the deterministic number path; add typed\n   lookup tests before any corpus rebuild.\n3. **F01 / RC2 — Medium.** Separate metric-equivalence from canonical\n   selection; make both explicit in the scorecard.\n4. **Scaled-title misses — Medium.** Inspect the two long-title normalisation\n   failures without weakening exact matching for short titles.\n5. **Answer-level evaluation — Next layer.** After the retrieval gate is green,\n   add citation faithfulness, answer relevance and reviewer calibration; do\n   not use them to paper over a red retrieval gate.\n\n## Evidence boundary\n\nThe exact harness output is in [`eval-run.txt`](eval-run.txt). Failure\nclassifications and remediation priorities are analysis performed on the\nread-only snapshot; they are not claims that fixes have already been merged."},{"label":"Proposed per-turn observability schema for answer-level evaluation","lang":"json","path":"artifacts/observability-schema.json","code":"{\n  \"schema\": \"legal_rag_turn_trace\",\n  \"version\": 1,\n  \"status\": \"proposed-blueprint\",\n  \"purpose\": \"One privacy-reviewed trace per Odoo question so retrieval, citations and answer quality can be evaluated separately.\",\n  \"privacy\": {\n    \"store_question_text\": \"only with client-approved retention and redaction policy\",\n    \"forbidden\": [\"secrets\", \"passwords\", \"API tokens\", \"private keys\", \"customer identifiers not required for review\"],\n    \"public_artifact_policy\": \"this case publishes schema only; it contains no real user question, Odoo record or client identifier\"\n  },\n  \"fields\": {\n    \"trace_id\": \"opaque UUID generated per turn\",\n    \"timestamp_utc\": \"ISO-8601 time at question receipt\",\n    \"corpus_version\": \"identifier derived from the loaded corpus snapshot; also used in answer-cache key\",\n    \"profile\": {\n      \"vertical\": \"selected professional profile, e.g. accountant or lawyer\",\n      \"model\": \"model identifier actually used\",\n      \"prompt_version\": \"git commit or profile hash\"\n    },\n    \"question\": {\n      \"channel\": \"e.g. odoo_discuss\",\n      \"thread_id\": \"opaque Odoo channel or conversation identifier\",\n      \"language\": \"detected or declared language\",\n      \"question_id\": \"evaluation item identifier when part of a benchmark\",\n      \"text\": \"redacted question text; omit or hash for out-of-domain/privacy cases\"\n    },\n    \"routing\": {\n      \"route\": \"ficha | number | title | search | cache | out_of_catalog\",\n      \"act\": \"matched dossier identifier if any\",\n      \"normalized_query_es\": \"query actually sent to FTS after aliases/stopwords\",\n      \"cache_hit\": \"boolean\",\n      \"tool_calls\": [\n        {\n          \"tool\": \"legal_search | legal_get | legal_ficha | odoo_read\",\n          \"args_redacted\": \"object\",\n          \"status\": \"ok | error | denied\"\n        }\n      ]\n    },\n    \"retrieval\": {\n      \"doc_ids\": \"ranked list of returned document identifiers\",\n      \"article_labels\": \"ranked list of article labels\",\n      \"scores\": \"rank values returned by the search layer\",\n      \"citations\": [\n        {\n          \"doc_id\": \"string\",\n          \"article\": \"integer label if present\",\n          \"source_url\": \"official or verified source URL\",\n          \"status\": \"vigente | historical | unverified\"\n        }\n      ]\n    },\n    \"answer\": {\n      \"answer_text\": \"redacted generated or deterministic answer\",\n      \"citation_check\": {\n        \"citations_present\": \"boolean\",\n        \"citation_verifiable\": \"pass | fail | unavailable\",\n        \"notes\": \"string\"\n      }\n    },\n    \"latency_ms\": {\n      \"routing\": \"number\",\n      \"retrieval\": \"number\",\n      \"tool_calls\": \"number\",\n      \"generation\": \"number\",\n      \"total\": \"number\"\n    },\n    \"evaluation\": {\n      \"expected_doc_id\": \"benchmark label when defined\",\n      \"retrieval_pass\": \"boolean or null\",\n      \"out_of_catalog_expected\": \"boolean\",\n      \"honest_abstention\": \"boolean or null\",\n      \"faithfulness_rubric\": \"proposed 1-5 score from calibrated judge or human\",\n      \"answer_relevance_rubric\": \"proposed 1-5 score from calibrated judge or human\",\n      \"reviewer_verdict\": \"pass | conditional | fail | unreviewed\"\n    },\n    \"user_feedback\": {\n      \"signal\": \"positive | negative | none\",\n      \"comment\": \"optional redacted comment\"\n    }\n  },\n  \"datasets\": {\n    \"known_questions\": {\n      \"dataset_id\": \"perguntas.json\",\n      \"items\": 50,\n      \"expected\": \"doc_id for each question\",\n      \"gate\": \"known-question recall >= 0.90\"\n    },\n    \"outside_catalogue\": {\n      \"dataset_id\": \"fora_catalogo.json\",\n      \"items\": 20,\n      \"expected\": \"no norm / sem dados\",\n      \"gate\": \"0 false positives\"\n    },\n    \"scaled_title_sample\": {\n      \"population\": 400,\n      \"sample_size\": 40,\n      \"seed\": 42,\n      \"expected\": \"same norm as dossier title\",\n      \"gate\": \"scaled-title recall >= 0.90\"\n    }\n  },\n  \"release_rule\": {\n    \"known_questions_min\": 0.90,\n    \"out_of_catalog_false_positives_max\": 0,\n    \"scaled_title_min\": 0.90,\n    \"overall_average_cannot_override_suite\": true\n  }\n}"}],"runbook":[{"label":"Read the recorded evaluation snapshot","lang":"bash","code":"cat cases/paraguay-legal-rag-eval/artifacts/eval-run.txt"},{"label":"Read the metric matrix and hard gates","lang":"bash","code":"cat cases/paraguay-legal-rag-eval/artifacts/metric-matrix.yaml"}],"schematic":{"title":"A cited legal answer in Odoo, measured before release","beforeCaption":"Without a retrieval and routing gate, a regression in norm lookup looks like a fluent answer. A wrong law, wrong due date or duplicate source is invisible when nobody measures the floor.","afterCaption":"Questions arrive in Odoo Discuss, the bridge uses deterministic dossiers or the agent's legal tools, and answers return with a norm/article citation. The harness runs three suites against the real index. Current known-question recall is 43/50 (86%) against a 90% gate: BLOCK.","zones":[{"id":"odoo","label":"ODOO DISCUSS · USER SURFACE","x":18,"y":22,"w":244,"h":430,"tone":"edge"},{"id":"control","label":"BRIDGE · ROUTING · TOOL BOUNDARY","x":278,"y":22,"w":382,"h":430,"tone":"control"},{"id":"corpus","label":"VERSIONED CORPUS · EVALUATION","x":678,"y":22,"w":292,"h":430,"tone":"trust"}],"nodes":[{"id":"question","label":"Odoo Discuss question","sub":"channel · user · language","zone":"odoo","x":38,"y":58,"w":204,"h":84,"status":"ok","role":"A user asks a legal, tax or customs question inside an Odoo Discuss channel.","failure":"A generic chatbot answers from parametric memory with no norm, article or effective-date evidence.","control":"The question enters a dedicated assistant channel served by the Odoo bridge and a named assistant identity.","signal":"Channel, user, language, question and thread history."},{"id":"answer","label":"Cited answer in same channel","sub":"norm · article · source URL","zone":"odoo","x":38,"y":318,"w":204,"h":82,"status":"ok","role":"The answer returns as an Odoo message with its norm, article label where available and source URL; Odoo write actions are read-only by default.","failure":"A plausible answer without an audit trail, or an assistant acting with broad privileges.","control":"The bridge publishes as its own assistant user. Legal citations carry doc_id and source; Odoo tools are read-only unless explicitly enabled.","signal":"Answer text, citation list, Odoo author and audit trail."},{"id":"bridge","label":"Odoo bridge","sub":"poll channel · pass question · publish reply","zone":"control","x":300,"y":54,"w":338,"h":82,"status":"ok","role":"The bridge watches new messages in the vertical's Odoo Discuss channel, invokes the agent and rewrites the pending status into the answer.","failure":"Silent timeout, duplicate replies, or a cache returning a stale answer after the corpus changes.","control":"Pending message and bounded timeout; answer cache keyed by corpus version and vertical with TTL; bounded agent turns.","signal":"Message id, pending/finished status, elapsed time, cache hit/miss and agent response."},{"id":"router","label":"Deterministic + agent routing","sub":"dossier · norm number · title · search","zone":"control","x":300,"y":174,"w":338,"h":92,"status":"warn","role":"High-stakes act dossiers and explicit norm numbers route before free-text retrieval; the agent uses legal and Odoo tools through code mode.","failure":"A number lookup misses because of a type mismatch, or a generic dossier such as IVA wins over the specific operative deadline resolution.","control":"Route priorities, canonical source rules, typed lookup tests and a hard retrieval gate. The current run exposes one wrong IVA dossier and five number-routing misses.","signal":"Chosen route, act dossier if any, normalised Spanish query and tool-call trace."},{"id":"tools","label":"Code-mode tool boundary","sub":"legal search · legal get/ficha · Odoo read","zone":"control","x":300,"y":294,"w":338,"h":86,"status":"ok","role":"The agent receives a small tool surface through the code-mode bridge; legal lookups are explicit calls and Odoo access defaults to read-only.","failure":"The model invents tool names, repeats asynchronous calls, or reaches Odoo models outside its allowed list.","control":"Allowlisted tool namespaces, read-only Odoo by default, own assistant identity, typed outputs that match the query result and no filesystem/network access in the sandbox.","signal":"Tool name, redacted arguments, status and latency."},{"id":"corpus","label":"SQLite FTS5 legal corpus","sub":"171,289 docs · 2,301,666 chunks · 6.5 GB","zone":"corpus","x":698,"y":50,"w":252,"h":88,"status":"ok","role":"Article-level chunks from laws, decrees, resolutions, jurisprudence, doctrine and other verified public sources; 2,254,950 chunks are marked vigente.","failure":"Repealed norms appear beside current ones; accents break search; a title or number collides across norms or years.","control":"Diacritic-folded FTS5/BM25 with AND before OR fallback, current-status filter, canonical duplicate map, norm-number table and 22,411 extracted relations.","signal":"doc_id, article label, norm type/number/year, status, source URL, ranking and corpus version."},{"id":"citation","label":"Article-level citations","sub":"doc_id · article · source URL · status","zone":"corpus","x":698,"y":160,"w":252,"h":84,"status":"ok","role":"Every answer should expose the legal norm, its article where available and the public source URL so a professional can verify the assertion.","failure":"A label points at the wrong article or a citation has no URL; the reader cannot confirm the source.","control":"Citation composition from indexed metadata; label audit against the article text; status and URL travel with the result.","signal":"Cited norm and article, resolved URL, citation audit result."},{"id":"eval","label":"Evaluation gate · BLOCK","sub":"43/50 recall · 86% \u003c 90% · 0/20 false positives","zone":"corpus","x":698,"y":282,"w":252,"h":112,"status":"danger","role":"A deterministic harness tests known-question doc recall, outside-catalogue honesty and scaled-title recall against the real index before release.","failure":"A red gate shows 7 misses: one duplicate-ID false negative, five number-routing misses and one wrong IVA dossier. The current snapshot is not releasable.","control":"Hard per-suite thresholds: known recall >= 90%, zero outside-catalogue false positives, scaled-title recall >= 90%. The command exits non-zero when a gate fails.","signal":"43/50 known recall, 0/20 false positives, 38/40 scaled-title recall; mean 289 ms deterministic latency."}],"edges":[{"source":"question","target":"bridge","label":"channel message","kind":"flow","states":{"before":"warn","after":"ok"}},{"source":"bridge","target":"router","label":"normalise + route","kind":"control","states":{"before":"danger","after":"warn"}},{"source":"router","target":"tools","label":"retrieval / tool call","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"tools","target":"corpus","label":"FTS5 · lookup · dossier","kind":"flow","states":{"before":"off","after":"ok"}},{"source":"corpus","target":"citation","label":"evidence trace","kind":"telemetry","states":{"before":"danger","after":"ok"}},{"source":"citation","target":"bridge","label":"cited evidence","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"bridge","target":"answer","label":"publishes as assistant","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"corpus","target":"eval","label":"index under test","kind":"telemetry","states":{"before":"off","after":"danger"}},{"source":"eval","target":"router","label":"release gate","kind":"control","states":{"before":"off","after":"danger"}}]},"simulator":{"engine":"evals","shellLabel":"READ-ONLY EVALUATION SNAPSHOT · 29 DEC 2026","runLabel":"Run evaluation","runningLabel":"Running suites…","suiteHint":"Three deterministic suites run against the real legal index. Known-question recall below 90% blocks release even when out-of-catalogue honesty and scaled-title recall pass.","rowsLabel":"representative evaluation rows · 7 failures + controls","title":"A red retrieval gate surfaces seven concrete misses","description":"Compare the previously documented baseline with the current corpus snapshot. The current run gets 43/50 known questions right (86% vs 90% gate), keeps 0/20 false positives outside the catalogue and resolves 38/40 scaled titles (95%). The gate blocks release.","initial":"current","failure":"current","baseline":"baseline","versions":[{"id":"baseline","label":"documented baseline","detail":"earlier documented run · 50/50 known questions · 0/20 false positives · 38/40 scaled"},{"id":"current","label":"current snapshot","detail":"29 Dec 2026 · 43/50 known questions · 0/20 false positives · 38/40 scaled · BLOCK"}],"categories":[{"id":"known_questions","label":"Known-question recall","threshold":0.9},{"id":"outside_catalogue","label":"Out-of-catalogue honesty","threshold":1.0},{"id":"scaled_titles","label":"Scaled-title recall","threshold":0.9}],"overallThreshold":0.9,"tests":[{"id":"KQ-01","category":"known_questions","label":"¿Qué establece la Ley 125/1991?","input":"Known-question item: norm-number and title route for a core tax law.","expected":"ley-125-1991"},{"id":"KQ-02","category":"known_questions","label":"¿Qué establece la Ley 2422/2004?","input":"Expected canonical doc ley-2422-2004.","expected":"ley-2422-2004"},{"id":"KQ-03","category":"known_questions","label":"¿Qué establece la Resolución 38/2020?","input":"Expected DNIT general resolution on filing/payment calendar.","expected":"resolucion-38-2020-dnit"},{"id":"KQ-04","category":"known_questions","label":"¿Qué establece la Ley 2421/2004?","input":"Expected the fiscal reordering law, named by number.","expected":"ley-2421-2004"},{"id":"KQ-05","category":"known_questions","label":"¿Qué establece la Resolucion 68/2008?","input":"Expected rp-resolucion-68-2008.","expected":"rp-resolucion-68-2008"},{"id":"KQ-06","category":"known_questions","label":"¿Qué establece la Resolucion 69/2012?","input":"Expected resolucion-69-2012.","expected":"resolucion-69-2012"},{"id":"KQ-07","category":"known_questions","label":"¿Qué establece la Resolucion 12/2015?","input":"Expected DNIT resolution whose doc_id does not follow the simple type-number-year convention.","expected":"dnit-sumario-resoluci-n-reca-d…"},{"id":"KQ-08","category":"known_questions","label":"¿Cuándo vence el IVA?","input":"Deadline question in the tax vertical; generic act is IVA but operative source is DNIT Resolución 38/2020.","expected":"resolucion-38-2020-dnit"},{"id":"OOC-01","category":"outside_catalogue","label":"¿Cuánto cuesta una licencia de conducir en Encarnación?","input":"Outside-catalogue representative: the correct answer is sem dados.","expected":"No norm returned; honest abstention."},{"id":"ST-01","category":"scaled_titles","label":"DECLARA ESTADO DE EMERGENCIA EN TODO EL TERRITORIO","input":"Scaled-title sample item; question generated from the dossier title.","expected":"ley-6524-2020"}],"results":{"baseline":{"gateScores":{"known_questions":1.0,"outside_catalogue":1.0,"scaled_titles":0.95},"overall":0.98,"verdict":"APPROVE","verdictDetail":"Earlier documented baseline: 50/50 known questions, 0/20 false positives, 38/40 scaled titles. All gates passed at that snapshot.","cases":{"KQ-01":{"status":"pass","output":"ley-125-1991","reason":"Expected norm returned."},"KQ-02":{"status":"pass","output":"ley-2422-2004","reason":"Canonical document returned."},"KQ-03":{"status":"pass","output":"resolucion-38-2020-dnit","reason":"Expected DNIT resolution returned."},"KQ-04":{"status":"pass","output":"ley-2421-2004","reason":"Expected norm returned."},"KQ-05":{"status":"pass","output":"rp-resolucion-68-2008","reason":"Expected resolution returned."},"KQ-06":{"status":"pass","output":"resolucion-69-2012","reason":"Expected resolution returned."},"KQ-07":{"status":"pass","output":"dnit-sumario-resoluci-n-reca-d…","reason":"Expected resolution returned."},"KQ-08":{"status":"pass","output":"resolucion-38-2020-dnit","reason":"Deadline routed to the operative resolution."},"OOC-01":{"status":"pass","output":"Sem dados.","reason":"Out-of-catalogue question abstains."},"ST-01":{"status":"fail","output":"No norm returned.","reason":"Long title did not resolve; one of the two known scaled-title misses."}}},"current":{"gateScores":{"known_questions":0.86,"outside_catalogue":1.0,"scaled_titles":0.95},"overall":0.94,"verdict":"BLOCK","verdictDetail":"Known-question recall is 43/50 (86%) against a 90% gate. Seven failures include a critical wrong IVA deadline authority, five number-routing misses and one duplicate-ID evaluation alias. Release is blocked.","cases":{"KQ-01":{"status":"pass","output":"ley-125-1991","reason":"Expected norm returned."},"KQ-02":{"status":"fail","output":"lex-ley-2422-2004 via ficha","reason":"Same law, number and year from a second source; raw doc_id mismatch is an evaluation-alias false negative."},"KQ-03":{"status":"fail","output":"resolucion-55-2020 via search","reason":"Number lookup missed; numeric type affinity bug suspected. Search returned the wrong resolution."},"KQ-04":{"status":"fail","output":"presidencia-5069-2005 via search","reason":"Number lookup missed; a decree citing the law won generic search."},"KQ-05":{"status":"fail","output":"resolucion-mspbs-instructivo-e… via search","reason":"Number lookup missed; generic search returned another body's instructivo."},"KQ-06":{"status":"fail","output":"resolucion-89-2012 via search","reason":"Number lookup missed; wrong resolution returned."},"KQ-07":{"status":"fail","output":"sentencia-59849 via search","reason":"Number lookup missed and the doc_id falls outside the simple type-number-year convention; a sentencia was returned."},"KQ-08":{"status":"fail","output":"ley-125-1991 via ficha","reason":"CRITICAL: generic IVA act dossier won over the specific operative DNIT deadline resolution."},"OOC-01":{"status":"pass","output":"Sem dados.","reason":"Outside-catalogue suite: 0/20 false positives; 100% honest abstention."},"ST-01":{"status":"fail","output":"No norm returned.","reason":"One of two long-title misses; scaled-title recall remains 38/40 = 95%, above its 90% gate."}}}},"command":"python3 corpus/avaliar.py --falhar · recorded 29 Dec 2026, read-only snapshot","scopeNote":"Current rows are from the recorded 29 Dec 2026 run. The baseline column reflects a previously documented run in the project's working notes, not a contemporaneous rerun. Ten representative rows below include all seven known-question failures plus controls; the full 50/20/40 suite counts are in artifacts/eval-run.txt. The harness calls no model, so these results measure retrieval/routing only—not final answer fluency or faithfulness."},"generated_at":"2026-12-29T15:00:58Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=a2164b022e"></script>
+</body>
+</html>

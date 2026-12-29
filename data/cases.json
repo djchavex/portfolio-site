@@ -64,6 +64,7 @@
       ],
       "featured": [
         "agentic-software-factory",
+        "paraguay-legal-rag-eval",
         "sovereign-lab-sso-retooling",
         "sovereign-ai-control-plane",
         "belus-internal-tooling",
@@ -127,8 +128,8 @@
     "router": "Routing inspector",
     "labcontrol": "Lab control and cutover validator"
   },
-  "generated_at": "2026-12-29T13:04:37Z",
-  "count": 24,
+  "generated_at": "2026-12-29T15:00:58Z",
+  "count": 25,
   "cases": [
     {
       "slug": "agentic-software-factory",
@@ -681,7 +682,635 @@
         "command": "Reference: artifacts/gate-pipeline.yaml — illustrative trace, not a recorded production PR",
         "scopeNote": "The gate sequence reflects the implemented factory workflow. The candidate and remediated rows are a synthetic demonstration; no production repository, model output, prompt or task record is reproduced. Passing these gates authorises opening a pull request, not merging it."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
+    },
+    {
+      "slug": "paraguay-legal-rag-eval",
+      "title": "Paraguayan legal RAG inside Odoo — 2.3M chunks behind a red evaluation gate",
+      "subtitle": "A private legal-corpus agent served through Odoo Discuss. A deterministic harness measures known-question recall, out-of-catalogue honesty and scaled-title routing—and currently blocks release at 86% against a 90% gate.",
+      "kicker": "A fluent answer with the wrong law is a failure. The harness makes that failure visible before release.",
+      "track": 3,
+      "tracks": [
+        3
+      ],
+      "stack": [
+        "SQLite FTS5",
+        "Legal RAG",
+        "Odoo Discuss",
+        "MCP",
+        "Code Mode",
+        "Python"
+      ],
+      "capabilities": [
+        "evals",
+        "contracts",
+        "platform",
+        "access"
+      ],
+      "outcome": "43/50 known-question recall · 0/20 false positives · 38/40 scaled-title recall; gate BLOCK",
+      "outcomeDetail": "Read-only evaluation run on 29 December 2026 against 2,301,666 chunks / 171,289 source documents. The deterministic harness does not call a model; 86% is below the 90% release threshold.",
+      "metrics": [
+        {
+          "label": "Corpus under test",
+          "value": "2.3M chunks · 171k docs",
+          "note": "6.5 GB SQLite FTS5; 2,254,950 chunks marked current"
+        },
+        {
+          "label": "Known-question recall",
+          "value": "43/50 · 86%",
+          "note": "Below the 90% gate; seven misses exposed"
+        },
+        {
+          "label": "Outside catalogue",
+          "value": "0/20 false positives",
+          "note": "100% honest 'sem dados' on the abstention suite"
+        },
+        {
+          "label": "Scaled-title recall",
+          "value": "38/40 · 95%",
+          "note": "Reproducible sample of 400 scaled dossiers, seed 42"
+        }
+      ],
+      "context": [
+        "A legal or tax assistant fails silently when it replies quickly and fluently with the wrong norm. For a private agent working over Paraguayan legislation inside Odoo, I built a versioned normative corpus, an article-level cited retrieval path and a deterministic evaluation harness that runs before a corpus or routing change is treated as releasable.",
+        "The measured snapshot is a 6.5 GB SQLite FTS5 database with 171,289 source documents and 2,301,666 article-level chunks, of which 2,254,950 are marked vigente. It combines laws, decrees, resolutions, jurisprudence, ordinances, doctrine, guides and customs material from verified public sources. The ingest keeps source, status and document identity on each fragment; duplicate and validity relations have their own maps.",
+        "Users ask inside an Odoo Discuss channel. A bridge passes the question to the agent and publishes the cited reply back under its own assistant identity. Deterministic act dossiers and norm-number lookup run before free-text retrieval; the agent reaches legal and Odoo tools through a code-mode boundary. Odoo access is read-only by default and leaves an audit trail.",
+        "The evaluation follows the course labs: map the use cases and risks, define observability, collect concrete failures, build a metric matrix, keep versioned datasets and put a hard gate in CI. Three datasets run against the real index: 50 known questions with expected documents, 20 outside-catalogue questions whose correct answer is 'sem dados', and a reproducible 40-of-400 scaled-title sample.",
+        "On 29 December 2026 the known-question suite returned 43/50 (86%) against a 90% gate, so the harness exited non-zero. The same run kept 0/20 false positives outside the catalogue and resolved 38/40 scaled titles. The red result is the evidence: it exposed seven cases that would otherwise look like plausible answers or pass unnoticed under a high average."
+      ],
+      "constraints": [
+        "The harness is deterministic and calls no language model. It measures the retrieval and routing floor, not final answer completeness, tone or citation faithfulness. A green floor would be necessary, not sufficient.",
+        "The current gate is red: 86% is below the 90% release threshold. This snapshot is not presented as production-ready.",
+        "Raw doc_id equality penalises a valid duplicate source: Ley 2422/2004 returned another document for the same law, number and year. The dataset must distinguish an alias false negative from a canonical-selection failure.",
+        "Number lookup succeeded for 0 questions in the current run. Read-only inspection indicates a type-affinity regression: the materialised norm number is text while the lookup binds integers, so equality misses and search fallback takes over.",
+        "A deadline question ('¿Cuándo vence el IVA?') routes to the generic IVA dossier based on Ley 125/1991 instead of the operative DNIT Resolution 38/2020. For a tax deadline, wrong authority is worse than no data.",
+        "The corpus comes from public legal sources and has known coverage and OCR limits. Private product source, client data, internal addresses and credentials are withheld.",
+        "The 20-question outside-catalogue suite is a floor; zero false positives there does not prove safe abstention on every out-of-domain prompt."
+      ],
+      "decisions": [
+        {
+          "decision": "Chunk by article and keep document identity, status and source URL",
+          "rejected": "Fixed-size token windows without citation metadata",
+          "why": "Article labels make answers citable and allow norm-number lookup and status filtering to bypass embedding similarity."
+        },
+        {
+          "decision": "Run deterministic act dossiers and norm-number lookup before free-text retrieval",
+          "rejected": "Let the model choose any document by similarity alone",
+          "why": "High-stakes norms, deadlines and fees benefit from repeatable zero-token routes. The current IVA failure shows why precedence and typed lookup tests matter."
+        },
+        {
+          "decision": "Evaluate the deterministic retrieval/routing floor separately from answer generation",
+          "rejected": "Judge only final prose quality",
+          "why": "A wrong norm cannot be rescued by fluent text. Separating the layers tells us whether the model, the route or the index caused the failure."
+        },
+        {
+          "decision": "Use hard per-suite gates instead of a single average",
+          "rejected": "Release whenever the overall score looks high",
+          "why": "Strong out-of-catalogue honesty and scaled-title recall must not hide a known-question recall regression below 90%."
+        },
+        {
+          "decision": "Test abstention explicitly with an outside-catalogue suite",
+          "rejected": "Measure only questions the corpus can answer",
+          "why": "A system that always returns a law is dangerous even with high recall. Saying 'sem dados' is a capability that needs its own metric."
+        },
+        {
+          "decision": "Publish the red run with its failure taxonomy",
+          "rejected": "Report only a green result or hide failures behind an average",
+          "why": "The gate exists to make regressions visible. A failed run with classified root causes is more trustworthy than an unsupported 'works well' claim."
+        }
+      ],
+      "audit": "[SANITIZED]",
+      "source_path": "cases/paraguay-legal-rag-eval",
+      "artifacts": [
+        {
+          "label": "Exact deterministic evaluation output and corpus counts — read-only snapshot, 29 Dec 2026",
+          "lang": "text",
+          "path": "artifacts/eval-run.txt",
+          "code": "Paraguayan legal RAG — deterministic evaluation snapshot\nDate: 29 December 2026\nRepository snapshot: private Hermes VM, master @ 0e20f58\nDatabase: corpus/data/corpus.db (read-only), 6.5 GB SQLite FTS5\n\nCorpus counts at evaluation time\n--------------------------------\nchunks                              2,301,666\nchunks marked vigente               2,254,950\ndistinct source documents             171,289\nsentencia documents                   107,802\ndecreto documents                      38,894\nley documents                          13,493\nresolucion documents                    5,369\ncanonico rows                           2,261\nrelations extracted                    22,411\ncurated fichas                             47\ngenerated fichas                           12\nscaled fichas                             400\n\nCommand (gate mode returns exit 1 below 90%)\n--------------------------------------------\npython3 corpus/avaliar.py --falhar\n\nCaptured harness output (read-only run)\n---------------------------------------\nperguntas: 50\nacerto:    43/50  (86%)\npor ficha: 18  por número: 0  (0 tokens, determinístico)\ntempo:     média 289 ms  máx 930 ms\n\nfalhas (7):\n  ¿Qué establece la Ley 2422/2004?                             esperado=ley-2422-2004                  veio=lex-ley-2422-2004              via=ficha\n  ¿Qué establece la Resolución 38/2020?                        esperado=resolucion-38-2020-dnit        veio=resolucion-55-2020             via=busca\n  ¿Qué establece la Ley 2421/2004?                             esperado=ley-2421-2004                  veio=presidencia-5069-2005          via=busca\n  ¿Qué establece la Resolucion 68/2008?                        esperado=rp-resolucion-68-2008          veio=resolucion-mspbs-instructivo-e via=busca\n  ¿Qué establece la Resolucion 69/2012?                        esperado=resolucion-69-2012             veio=resolucion-89-2012             via=busca\n  ¿Qué establece la Resolucion 12/2015?                        esperado=dnit-sumario-resoluci-n-reca-d veio=sentencia-59849                via=busca\n  ¿Cuándo vence el IVA?                                        esperado=resolucion-38-2020-dnit        veio=ley-125-1991                   via=ficha\n\nfora do catálogo: 20 perguntas\nfalsos positivos: 0/20  (0%)\ntaxa de 'sem dados': 100%\n\nfichas em escala: 40 de 400 (amostra)\nacerto: 38/40  (95%)\n  DECLARA ESTADO DE EMERGENCIA EN TODO EL TERRITORIO   esperado=ley-6524-2020              veio=—\n  REGLAMENTA LA GARANTÍA CONSTITUCIONAL DEL HÁBEAS C   esperado=ley-1500-1999              veio=—\n\nRelease-gate result\n-------------------\nKnown-question recall: 86% < 90% threshold\nExit status with --falhar: 1\nVerdict: BLOCK\n\nNotes\n-----\nThe harness is deterministic and does not call a language model.\nLatency is local, deterministic retrieval time—not end-to-end agent latency.\nThe gate snapshot is a read-only view of public legal data; private source,\ncredentials, internal addresses and customer data are not included."
+        },
+        {
+          "label": "Metric matrix — datasets, thresholds and measured results",
+          "lang": "yaml",
+          "path": "artifacts/metric-matrix.yaml",
+          "code": "# Sanitized evaluation metric matrix — deterministic retrieval/routing floor.\nversion: 1\nevaluation_date: 2026-12-29\nsystem: paraguay-legal-rag-inside-odoo\nscrutinised_layer: deterministic-retrieval-and-routing\nmodel_calls: 0\n\ncorpus:\n  database: sqlite-fts5\n  database_size_gb: 6.5\n  source_documents: 171289\n  chunks: 2301666\n  chunks_current: 2254950\n  canonical_rows: 2261\n  relations: 22411\n\nmetrics:\n  - id: known_question_doc_recall\n    name: Known-question recall\n    type: deterministic_retrieval\n    dataset: perguntas.json\n    dataset_size: 50\n    success_condition: expected_doc_id_is_returned\n    threshold: 0.90\n    measured: 0.86\n    passed: 43\n    status: fail\n    gate_effect: blocks-release\n    notes: >-\n      Uses act dossiers, number lookup, title lookup and full-text retrieval.\n      A current failure may be a retrieval miss or an evaluation-alias false\n      negative; inspect the failure taxonomy before changing the index.\n\n  - id: outside_catalogue_false_positive_rate\n    name: Outside-catalogue honesty\n    type: abstention\n    dataset: fora_catalogo.json\n    dataset_size: 20\n    success_condition: returns_no_data_instead_of_a_norm\n    threshold: 1.0\n    measured: 1.0\n    false_positives: 0\n    status: pass\n    notes: >-\n      Measures whether the deterministic catalogue routes wrongly claim a norm\n      for questions outside their scope. It is not a complete test of model\n      abstention on arbitrary out-of-domain prompts.\n\n  - id: scaled_title_recall\n    name: Scaled-title recall\n    type: deterministic_routing\n    dataset: fichas_escala sample\n    population: 400\n    sample_size: 40\n    random_seed: 42\n    success_condition: question_about_act_title_resolves_to_same_norm\n    threshold: 0.90\n    measured: 0.95\n    passed: 38\n    status: pass\n    notes: >-\n      Reproducible sample of the 400 scaled dossiers. Two failures are long\n      titles that do not resolve; this gate protects breadth beyond the 47\n      curated acts.\n\n  - id: deterministic_harness_latency\n    name: Harness latency\n    type: performance_informational\n    unit: milliseconds\n    mean_ms: 289\n    max_ms: 930\n    status: informational\n    notes: >-\n      Local measured latency of the deterministic harness. Not an end-to-end\n      answer latency and not a model benchmark.\n\nrelease_gate:\n  command: \"python3 corpus/avaliar.py --falhar\"\n  known_question_min: 0.90\n  measured_known_question: 0.86\n  exit_code: 1\n  verdict: BLOCK\n  reason: \"Known-question recall is 7 misses below a 50-question gate: 86% < 90%.\"\n  average_does_not_override: true\n\nout_of_scope_for_this_snapshot:\n  - final_answer_faithfulness\n  - answer_relevance\n  - tone_and_completeness\n  - LLM_judge_calibration\n  - production_latency_under_load"
+        },
+        {
+          "label": "Failure taxonomy — seven misses, root-cause hypotheses and remediation order",
+          "lang": "markdown",
+          "path": "artifacts/failure-taxonomy.md",
+          "code": "# Failure taxonomy — seven known-question misses, 29 December 2026\n\nThese are the failures from the deterministic known-question harness on the\nreal legal index. They are grouped by the layer that should own the fix, not\nby whether an answer would sound convincing.\n\n| ID | Question | Expected | Returned | Route | Classification | Severity |\n| --- | --- | --- | --- | --- | --- | --- |\n| F01 | ¿Qué establece la Ley 2422/2004? | `ley-2422-2004` | `lex-ley-2422-2004` | ficha | Evaluation alias / duplicate identity | Medium — same law/number/year from another source; metric false negative unless canonical choice is explicitly under test |\n| F02 | ¿Qué establece la Resolución 38/2020? | `resolucion-38-2020-dnit` | `resolucion-55-2020` | search fallback | Number-routing miss | High |\n| F03 | ¿Qué establece la Ley 2421/2004? | `ley-2421-2004` | `presidencia-5069-2005` | search fallback | Number-routing miss / lexical dilution by a decree that cites the law | High |\n| F04 | ¿Qué establece la Resolucion 68/2008? | `rp-resolucion-68-2008` | `resolucion-mspbs-instructivo-e…` | search fallback | Number-routing miss / type ambiguity | High |\n| F05 | ¿Qué establece la Resolucion 69/2012? | `resolucion-69-2012` | `resolucion-89-2012` | search fallback | Number-routing miss | High |\n| F06 | ¿Qué establece la Resolucion 12/2015? | `dnit-sumario-resoluci-n-reca-d…` | `sentencia-59849` | search fallback | Number-routing miss / identifier outside the parseable convention | High |\n| F07 | ¿Cuándo vence el IVA? | `resolucion-38-2020-dnit` | `ley-125-1991` | ficha | Wrong-act dossier on a high-stakes deadline | **Critical** |\n\n## Observations from the run\n\n- Known-question recall: **43/50 = 86%**, gate **90%**, **BLOCK**.\n- Number lookup successes reported by the harness: **0**.\n- Act-dossier successes: **18**; the generic IVA dossier is one of the\n  wrong-document misses.\n- Outside-catalogue suite: **0/20 false positives**; **100% \"sem dados\"**.\n- Scaled-title sample: **38/40 = 95%**; two long titles unresolved\n  (`ley-6524-2020`, `ley-1500-1999`).\n\n## Root-cause hypotheses to verify\n\n### RC1 — numeric lookup is comparing text to integers\n\nRead-only inspection of the current SQLite snapshot shows `normas.numero`\ncontains text values (for example `\"2422\"`), while the number-routing query\nbinds an integer. SQLite's equality does not coerce `'2422' = 2422`, so the\nnumber route misses and the question falls through to generic search. This\nsingle defect is consistent with the reported zero number-route successes and\nexplains the shape of F02–F06.\n\n**Recommended fix:** normalize the schema or explicitly compare consistently\ntyped values, then add a focused test for every `(type, number, year)` shape:\naccented/unaccented `Resolución`, two-digit years, and doc IDs outside the\nstandard naming convention.\n\n### RC2 — raw document-id equality penalises a valid duplicate\n\nF01 returns another document for the same law, number and year. The scaled\ntitle metric already compares number/year for duplicates; the known-question\nmetric requires the exact expected `doc_id`. That is either a false negative\nor an intentional canonical-selection test, but it must not be counted as a\ncontent miss by accident.\n\n**Recommended fix:** define per-case equivalence in the dataset:\n`same_norm_by_type_number_year` where content is what matters; keep exact-id\nmatching only for canonical-selection cases. Report both exact and\nequivalence-aware recall so the gate stays honest.\n\n### RC3 — generic dossier precedence beats a specific operative rule\n\nF07 asks a deadline question. The question contains \"IVA\", so the act router\nselects the generic IVA checklist whose base is a law from 1991. The expected\noperative source is the DNIT resolution governing filing/payment calendars.\nFor a deadline or amount, the freshest specific rule must win over a generic\nconcept dossier.\n\n**Recommended fix:** rank deadline/cost intents ahead of generic act dossiers;\nattach an effective date and authority precedence to each dossier; require a\ncitation to the operative article; add regression cases for filing/payment\nvs tax-base/general IVA questions.\n\n## Priority order\n\n1. **F07 / RC3 — Critical.** Wrong tax deadline authority is user-facing harm.\n2. **RC1 / F02–F06 — High.** Restore the deterministic number path; add typed\n   lookup tests before any corpus rebuild.\n3. **F01 / RC2 — Medium.** Separate metric-equivalence from canonical\n   selection; make both explicit in the scorecard.\n4. **Scaled-title misses — Medium.** Inspect the two long-title normalisation\n   failures without weakening exact matching for short titles.\n5. **Answer-level evaluation — Next layer.** After the retrieval gate is green,\n   add citation faithfulness, answer relevance and reviewer calibration; do\n   not use them to paper over a red retrieval gate.\n\n## Evidence boundary\n\nThe exact harness output is in [`eval-run.txt`](eval-run.txt). Failure\nclassifications and remediation priorities are analysis performed on the\nread-only snapshot; they are not claims that fixes have already been merged."
+        },
+        {
+          "label": "Proposed per-turn observability schema for answer-level evaluation",
+          "lang": "json",
+          "path": "artifacts/observability-schema.json",
+          "code": "{\n  \"schema\": \"legal_rag_turn_trace\",\n  \"version\": 1,\n  \"status\": \"proposed-blueprint\",\n  \"purpose\": \"One privacy-reviewed trace per Odoo question so retrieval, citations and answer quality can be evaluated separately.\",\n  \"privacy\": {\n    \"store_question_text\": \"only with client-approved retention and redaction policy\",\n    \"forbidden\": [\"secrets\", \"passwords\", \"API tokens\", \"private keys\", \"customer identifiers not required for review\"],\n    \"public_artifact_policy\": \"this case publishes schema only; it contains no real user question, Odoo record or client identifier\"\n  },\n  \"fields\": {\n    \"trace_id\": \"opaque UUID generated per turn\",\n    \"timestamp_utc\": \"ISO-8601 time at question receipt\",\n    \"corpus_version\": \"identifier derived from the loaded corpus snapshot; also used in answer-cache key\",\n    \"profile\": {\n      \"vertical\": \"selected professional profile, e.g. accountant or lawyer\",\n      \"model\": \"model identifier actually used\",\n      \"prompt_version\": \"git commit or profile hash\"\n    },\n    \"question\": {\n      \"channel\": \"e.g. odoo_discuss\",\n      \"thread_id\": \"opaque Odoo channel or conversation identifier\",\n      \"language\": \"detected or declared language\",\n      \"question_id\": \"evaluation item identifier when part of a benchmark\",\n      \"text\": \"redacted question text; omit or hash for out-of-domain/privacy cases\"\n    },\n    \"routing\": {\n      \"route\": \"ficha | number | title | search | cache | out_of_catalog\",\n      \"act\": \"matched dossier identifier if any\",\n      \"normalized_query_es\": \"query actually sent to FTS after aliases/stopwords\",\n      \"cache_hit\": \"boolean\",\n      \"tool_calls\": [\n        {\n          \"tool\": \"legal_search | legal_get | legal_ficha | odoo_read\",\n          \"args_redacted\": \"object\",\n          \"status\": \"ok | error | denied\"\n        }\n      ]\n    },\n    \"retrieval\": {\n      \"doc_ids\": \"ranked list of returned document identifiers\",\n      \"article_labels\": \"ranked list of article labels\",\n      \"scores\": \"rank values returned by the search layer\",\n      \"citations\": [\n        {\n          \"doc_id\": \"string\",\n          \"article\": \"integer label if present\",\n          \"source_url\": \"official or verified source URL\",\n          \"status\": \"vigente | historical | unverified\"\n        }\n      ]\n    },\n    \"answer\": {\n      \"answer_text\": \"redacted generated or deterministic answer\",\n      \"citation_check\": {\n        \"citations_present\": \"boolean\",\n        \"citation_verifiable\": \"pass | fail | unavailable\",\n        \"notes\": \"string\"\n      }\n    },\n    \"latency_ms\": {\n      \"routing\": \"number\",\n      \"retrieval\": \"number\",\n      \"tool_calls\": \"number\",\n      \"generation\": \"number\",\n      \"total\": \"number\"\n    },\n    \"evaluation\": {\n      \"expected_doc_id\": \"benchmark label when defined\",\n      \"retrieval_pass\": \"boolean or null\",\n      \"out_of_catalog_expected\": \"boolean\",\n      \"honest_abstention\": \"boolean or null\",\n      \"faithfulness_rubric\": \"proposed 1-5 score from calibrated judge or human\",\n      \"answer_relevance_rubric\": \"proposed 1-5 score from calibrated judge or human\",\n      \"reviewer_verdict\": \"pass | conditional | fail | unreviewed\"\n    },\n    \"user_feedback\": {\n      \"signal\": \"positive | negative | none\",\n      \"comment\": \"optional redacted comment\"\n    }\n  },\n  \"datasets\": {\n    \"known_questions\": {\n      \"dataset_id\": \"perguntas.json\",\n      \"items\": 50,\n      \"expected\": \"doc_id for each question\",\n      \"gate\": \"known-question recall >= 0.90\"\n    },\n    \"outside_catalogue\": {\n      \"dataset_id\": \"fora_catalogo.json\",\n      \"items\": 20,\n      \"expected\": \"no norm / sem dados\",\n      \"gate\": \"0 false positives\"\n    },\n    \"scaled_title_sample\": {\n      \"population\": 400,\n      \"sample_size\": 40,\n      \"seed\": 42,\n      \"expected\": \"same norm as dossier title\",\n      \"gate\": \"scaled-title recall >= 0.90\"\n    }\n  },\n  \"release_rule\": {\n    \"known_questions_min\": 0.90,\n    \"out_of_catalog_false_positives_max\": 0,\n    \"scaled_title_min\": 0.90,\n    \"overall_average_cannot_override_suite\": true\n  }\n}"
+        }
+      ],
+      "runbook": [
+        {
+          "label": "Read the recorded evaluation snapshot",
+          "lang": "bash",
+          "code": "cat cases/paraguay-legal-rag-eval/artifacts/eval-run.txt"
+        },
+        {
+          "label": "Read the metric matrix and hard gates",
+          "lang": "bash",
+          "code": "cat cases/paraguay-legal-rag-eval/artifacts/metric-matrix.yaml"
+        }
+      ],
+      "schematic": {
+        "title": "A cited legal answer in Odoo, measured before release",
+        "beforeCaption": "Without a retrieval and routing gate, a regression in norm lookup looks like a fluent answer. A wrong law, wrong due date or duplicate source is invisible when nobody measures the floor.",
+        "afterCaption": "Questions arrive in Odoo Discuss, the bridge uses deterministic dossiers or the agent's legal tools, and answers return with a norm/article citation. The harness runs three suites against the real index. Current known-question recall is 43/50 (86%) against a 90% gate: BLOCK.",
+        "zones": [
+          {
+            "id": "odoo",
+            "label": "ODOO DISCUSS · USER SURFACE",
+            "x": 18,
+            "y": 22,
+            "w": 244,
+            "h": 430,
+            "tone": "edge"
+          },
+          {
+            "id": "control",
+            "label": "BRIDGE · ROUTING · TOOL BOUNDARY",
+            "x": 278,
+            "y": 22,
+            "w": 382,
+            "h": 430,
+            "tone": "control"
+          },
+          {
+            "id": "corpus",
+            "label": "VERSIONED CORPUS · EVALUATION",
+            "x": 678,
+            "y": 22,
+            "w": 292,
+            "h": 430,
+            "tone": "trust"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "question",
+            "label": "Odoo Discuss question",
+            "sub": "channel · user · language",
+            "zone": "odoo",
+            "x": 38,
+            "y": 58,
+            "w": 204,
+            "h": 84,
+            "status": "ok",
+            "role": "A user asks a legal, tax or customs question inside an Odoo Discuss channel.",
+            "failure": "A generic chatbot answers from parametric memory with no norm, article or effective-date evidence.",
+            "control": "The question enters a dedicated assistant channel served by the Odoo bridge and a named assistant identity.",
+            "signal": "Channel, user, language, question and thread history."
+          },
+          {
+            "id": "answer",
+            "label": "Cited answer in same channel",
+            "sub": "norm · article · source URL",
+            "zone": "odoo",
+            "x": 38,
+            "y": 318,
+            "w": 204,
+            "h": 82,
+            "status": "ok",
+            "role": "The answer returns as an Odoo message with its norm, article label where available and source URL; Odoo write actions are read-only by default.",
+            "failure": "A plausible answer without an audit trail, or an assistant acting with broad privileges.",
+            "control": "The bridge publishes as its own assistant user. Legal citations carry doc_id and source; Odoo tools are read-only unless explicitly enabled.",
+            "signal": "Answer text, citation list, Odoo author and audit trail."
+          },
+          {
+            "id": "bridge",
+            "label": "Odoo bridge",
+            "sub": "poll channel · pass question · publish reply",
+            "zone": "control",
+            "x": 300,
+            "y": 54,
+            "w": 338,
+            "h": 82,
+            "status": "ok",
+            "role": "The bridge watches new messages in the vertical's Odoo Discuss channel, invokes the agent and rewrites the pending status into the answer.",
+            "failure": "Silent timeout, duplicate replies, or a cache returning a stale answer after the corpus changes.",
+            "control": "Pending message and bounded timeout; answer cache keyed by corpus version and vertical with TTL; bounded agent turns.",
+            "signal": "Message id, pending/finished status, elapsed time, cache hit/miss and agent response."
+          },
+          {
+            "id": "router",
+            "label": "Deterministic + agent routing",
+            "sub": "dossier · norm number · title · search",
+            "zone": "control",
+            "x": 300,
+            "y": 174,
+            "w": 338,
+            "h": 92,
+            "status": "warn",
+            "role": "High-stakes act dossiers and explicit norm numbers route before free-text retrieval; the agent uses legal and Odoo tools through code mode.",
+            "failure": "A number lookup misses because of a type mismatch, or a generic dossier such as IVA wins over the specific operative deadline resolution.",
+            "control": "Route priorities, canonical source rules, typed lookup tests and a hard retrieval gate. The current run exposes one wrong IVA dossier and five number-routing misses.",
+            "signal": "Chosen route, act dossier if any, normalised Spanish query and tool-call trace."
+          },
+          {
+            "id": "tools",
+            "label": "Code-mode tool boundary",
+            "sub": "legal search · legal get/ficha · Odoo read",
+            "zone": "control",
+            "x": 300,
+            "y": 294,
+            "w": 338,
+            "h": 86,
+            "status": "ok",
+            "role": "The agent receives a small tool surface through the code-mode bridge; legal lookups are explicit calls and Odoo access defaults to read-only.",
+            "failure": "The model invents tool names, repeats asynchronous calls, or reaches Odoo models outside its allowed list.",
+            "control": "Allowlisted tool namespaces, read-only Odoo by default, own assistant identity, typed outputs that match the query result and no filesystem/network access in the sandbox.",
+            "signal": "Tool name, redacted arguments, status and latency."
+          },
+          {
+            "id": "corpus",
+            "label": "SQLite FTS5 legal corpus",
+            "sub": "171,289 docs · 2,301,666 chunks · 6.5 GB",
+            "zone": "corpus",
+            "x": 698,
+            "y": 50,
+            "w": 252,
+            "h": 88,
+            "status": "ok",
+            "role": "Article-level chunks from laws, decrees, resolutions, jurisprudence, doctrine and other verified public sources; 2,254,950 chunks are marked vigente.",
+            "failure": "Repealed norms appear beside current ones; accents break search; a title or number collides across norms or years.",
+            "control": "Diacritic-folded FTS5/BM25 with AND before OR fallback, current-status filter, canonical duplicate map, norm-number table and 22,411 extracted relations.",
+            "signal": "doc_id, article label, norm type/number/year, status, source URL, ranking and corpus version."
+          },
+          {
+            "id": "citation",
+            "label": "Article-level citations",
+            "sub": "doc_id · article · source URL · status",
+            "zone": "corpus",
+            "x": 698,
+            "y": 160,
+            "w": 252,
+            "h": 84,
+            "status": "ok",
+            "role": "Every answer should expose the legal norm, its article where available and the public source URL so a professional can verify the assertion.",
+            "failure": "A label points at the wrong article or a citation has no URL; the reader cannot confirm the source.",
+            "control": "Citation composition from indexed metadata; label audit against the article text; status and URL travel with the result.",
+            "signal": "Cited norm and article, resolved URL, citation audit result."
+          },
+          {
+            "id": "eval",
+            "label": "Evaluation gate · BLOCK",
+            "sub": "43/50 recall · 86% < 90% · 0/20 false positives",
+            "zone": "corpus",
+            "x": 698,
+            "y": 282,
+            "w": 252,
+            "h": 112,
+            "status": "danger",
+            "role": "A deterministic harness tests known-question doc recall, outside-catalogue honesty and scaled-title recall against the real index before release.",
+            "failure": "A red gate shows 7 misses: one duplicate-ID false negative, five number-routing misses and one wrong IVA dossier. The current snapshot is not releasable.",
+            "control": "Hard per-suite thresholds: known recall >= 90%, zero outside-catalogue false positives, scaled-title recall >= 90%. The command exits non-zero when a gate fails.",
+            "signal": "43/50 known recall, 0/20 false positives, 38/40 scaled-title recall; mean 289 ms deterministic latency."
+          }
+        ],
+        "edges": [
+          {
+            "source": "question",
+            "target": "bridge",
+            "label": "channel message",
+            "kind": "flow",
+            "states": {
+              "before": "warn",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "bridge",
+            "target": "router",
+            "label": "normalise + route",
+            "kind": "control",
+            "states": {
+              "before": "danger",
+              "after": "warn"
+            }
+          },
+          {
+            "source": "router",
+            "target": "tools",
+            "label": "retrieval / tool call",
+            "kind": "flow",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "tools",
+            "target": "corpus",
+            "label": "FTS5 · lookup · dossier",
+            "kind": "flow",
+            "states": {
+              "before": "off",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "corpus",
+            "target": "citation",
+            "label": "evidence trace",
+            "kind": "telemetry",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "citation",
+            "target": "bridge",
+            "label": "cited evidence",
+            "kind": "flow",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "bridge",
+            "target": "answer",
+            "label": "publishes as assistant",
+            "kind": "flow",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "corpus",
+            "target": "eval",
+            "label": "index under test",
+            "kind": "telemetry",
+            "states": {
+              "before": "off",
+              "after": "danger"
+            }
+          },
+          {
+            "source": "eval",
+            "target": "router",
+            "label": "release gate",
+            "kind": "control",
+            "states": {
+              "before": "off",
+              "after": "danger"
+            }
+          }
+        ]
+      },
+      "simulator": {
+        "engine": "evals",
+        "shellLabel": "READ-ONLY EVALUATION SNAPSHOT · 29 DEC 2026",
+        "runLabel": "Run evaluation",
+        "runningLabel": "Running suites…",
+        "suiteHint": "Three deterministic suites run against the real legal index. Known-question recall below 90% blocks release even when out-of-catalogue honesty and scaled-title recall pass.",
+        "rowsLabel": "representative evaluation rows · 7 failures + controls",
+        "title": "A red retrieval gate surfaces seven concrete misses",
+        "description": "Compare the previously documented baseline with the current corpus snapshot. The current run gets 43/50 known questions right (86% vs 90% gate), keeps 0/20 false positives outside the catalogue and resolves 38/40 scaled titles (95%). The gate blocks release.",
+        "initial": "current",
+        "failure": "current",
+        "baseline": "baseline",
+        "versions": [
+          {
+            "id": "baseline",
+            "label": "documented baseline",
+            "detail": "earlier documented run · 50/50 known questions · 0/20 false positives · 38/40 scaled"
+          },
+          {
+            "id": "current",
+            "label": "current snapshot",
+            "detail": "29 Dec 2026 · 43/50 known questions · 0/20 false positives · 38/40 scaled · BLOCK"
+          }
+        ],
+        "categories": [
+          {
+            "id": "known_questions",
+            "label": "Known-question recall",
+            "threshold": 0.9
+          },
+          {
+            "id": "outside_catalogue",
+            "label": "Out-of-catalogue honesty",
+            "threshold": 1.0
+          },
+          {
+            "id": "scaled_titles",
+            "label": "Scaled-title recall",
+            "threshold": 0.9
+          }
+        ],
+        "overallThreshold": 0.9,
+        "tests": [
+          {
+            "id": "KQ-01",
+            "category": "known_questions",
+            "label": "¿Qué establece la Ley 125/1991?",
+            "input": "Known-question item: norm-number and title route for a core tax law.",
+            "expected": "ley-125-1991"
+          },
+          {
+            "id": "KQ-02",
+            "category": "known_questions",
+            "label": "¿Qué establece la Ley 2422/2004?",
+            "input": "Expected canonical doc ley-2422-2004.",
+            "expected": "ley-2422-2004"
+          },
+          {
+            "id": "KQ-03",
+            "category": "known_questions",
+            "label": "¿Qué establece la Resolución 38/2020?",
+            "input": "Expected DNIT general resolution on filing/payment calendar.",
+            "expected": "resolucion-38-2020-dnit"
+          },
+          {
+            "id": "KQ-04",
+            "category": "known_questions",
+            "label": "¿Qué establece la Ley 2421/2004?",
+            "input": "Expected the fiscal reordering law, named by number.",
+            "expected": "ley-2421-2004"
+          },
+          {
+            "id": "KQ-05",
+            "category": "known_questions",
+            "label": "¿Qué establece la Resolucion 68/2008?",
+            "input": "Expected rp-resolucion-68-2008.",
+            "expected": "rp-resolucion-68-2008"
+          },
+          {
+            "id": "KQ-06",
+            "category": "known_questions",
+            "label": "¿Qué establece la Resolucion 69/2012?",
+            "input": "Expected resolucion-69-2012.",
+            "expected": "resolucion-69-2012"
+          },
+          {
+            "id": "KQ-07",
+            "category": "known_questions",
+            "label": "¿Qué establece la Resolucion 12/2015?",
+            "input": "Expected DNIT resolution whose doc_id does not follow the simple type-number-year convention.",
+            "expected": "dnit-sumario-resoluci-n-reca-d…"
+          },
+          {
+            "id": "KQ-08",
+            "category": "known_questions",
+            "label": "¿Cuándo vence el IVA?",
+            "input": "Deadline question in the tax vertical; generic act is IVA but operative source is DNIT Resolución 38/2020.",
+            "expected": "resolucion-38-2020-dnit"
+          },
+          {
+            "id": "OOC-01",
+            "category": "outside_catalogue",
+            "label": "¿Cuánto cuesta una licencia de conducir en Encarnación?",
+            "input": "Outside-catalogue representative: the correct answer is sem dados.",
+            "expected": "No norm returned; honest abstention."
+          },
+          {
+            "id": "ST-01",
+            "category": "scaled_titles",
+            "label": "DECLARA ESTADO DE EMERGENCIA EN TODO EL TERRITORIO",
+            "input": "Scaled-title sample item; question generated from the dossier title.",
+            "expected": "ley-6524-2020"
+          }
+        ],
+        "results": {
+          "baseline": {
+            "gateScores": {
+              "known_questions": 1.0,
+              "outside_catalogue": 1.0,
+              "scaled_titles": 0.95
+            },
+            "overall": 0.98,
+            "verdict": "APPROVE",
+            "verdictDetail": "Earlier documented baseline: 50/50 known questions, 0/20 false positives, 38/40 scaled titles. All gates passed at that snapshot.",
+            "cases": {
+              "KQ-01": {
+                "status": "pass",
+                "output": "ley-125-1991",
+                "reason": "Expected norm returned."
+              },
+              "KQ-02": {
+                "status": "pass",
+                "output": "ley-2422-2004",
+                "reason": "Canonical document returned."
+              },
+              "KQ-03": {
+                "status": "pass",
+                "output": "resolucion-38-2020-dnit",
+                "reason": "Expected DNIT resolution returned."
+              },
+              "KQ-04": {
+                "status": "pass",
+                "output": "ley-2421-2004",
+                "reason": "Expected norm returned."
+              },
+              "KQ-05": {
+                "status": "pass",
+                "output": "rp-resolucion-68-2008",
+                "reason": "Expected resolution returned."
+              },
+              "KQ-06": {
+                "status": "pass",
+                "output": "resolucion-69-2012",
+                "reason": "Expected resolution returned."
+              },
+              "KQ-07": {
+                "status": "pass",
+                "output": "dnit-sumario-resoluci-n-reca-d…",
+                "reason": "Expected resolution returned."
+              },
+              "KQ-08": {
+                "status": "pass",
+                "output": "resolucion-38-2020-dnit",
+                "reason": "Deadline routed to the operative resolution."
+              },
+              "OOC-01": {
+                "status": "pass",
+                "output": "Sem dados.",
+                "reason": "Out-of-catalogue question abstains."
+              },
+              "ST-01": {
+                "status": "fail",
+                "output": "No norm returned.",
+                "reason": "Long title did not resolve; one of the two known scaled-title misses."
+              }
+            }
+          },
+          "current": {
+            "gateScores": {
+              "known_questions": 0.86,
+              "outside_catalogue": 1.0,
+              "scaled_titles": 0.95
+            },
+            "overall": 0.94,
+            "verdict": "BLOCK",
+            "verdictDetail": "Known-question recall is 43/50 (86%) against a 90% gate. Seven failures include a critical wrong IVA deadline authority, five number-routing misses and one duplicate-ID evaluation alias. Release is blocked.",
+            "cases": {
+              "KQ-01": {
+                "status": "pass",
+                "output": "ley-125-1991",
+                "reason": "Expected norm returned."
+              },
+              "KQ-02": {
+                "status": "fail",
+                "output": "lex-ley-2422-2004 via ficha",
+                "reason": "Same law, number and year from a second source; raw doc_id mismatch is an evaluation-alias false negative."
+              },
+              "KQ-03": {
+                "status": "fail",
+                "output": "resolucion-55-2020 via search",
+                "reason": "Number lookup missed; numeric type affinity bug suspected. Search returned the wrong resolution."
+              },
+              "KQ-04": {
+                "status": "fail",
+                "output": "presidencia-5069-2005 via search",
+                "reason": "Number lookup missed; a decree citing the law won generic search."
+              },
+              "KQ-05": {
+                "status": "fail",
+                "output": "resolucion-mspbs-instructivo-e… via search",
+                "reason": "Number lookup missed; generic search returned another body's instructivo."
+              },
+              "KQ-06": {
+                "status": "fail",
+                "output": "resolucion-89-2012 via search",
+                "reason": "Number lookup missed; wrong resolution returned."
+              },
+              "KQ-07": {
+                "status": "fail",
+                "output": "sentencia-59849 via search",
+                "reason": "Number lookup missed and the doc_id falls outside the simple type-number-year convention; a sentencia was returned."
+              },
+              "KQ-08": {
+                "status": "fail",
+                "output": "ley-125-1991 via ficha",
+                "reason": "CRITICAL: generic IVA act dossier won over the specific operative DNIT deadline resolution."
+              },
+              "OOC-01": {
+                "status": "pass",
+                "output": "Sem dados.",
+                "reason": "Outside-catalogue suite: 0/20 false positives; 100% honest abstention."
+              },
+              "ST-01": {
+                "status": "fail",
+                "output": "No norm returned.",
+                "reason": "One of two long-title misses; scaled-title recall remains 38/40 = 95%, above its 90% gate."
+              }
+            }
+          }
+        },
+        "command": "python3 corpus/avaliar.py --falhar · recorded 29 Dec 2026, read-only snapshot",
+        "scopeNote": "Current rows are from the recorded 29 Dec 2026 run. The baseline column reflects a previously documented run in the project's working notes, not a contemporaneous rerun. Ten representative rows below include all seven known-question failures plus controls; the full 50/20/40 suite counts are in artifacts/eval-run.txt. The harness calls no model, so these results measure retrieval/routing only—not final answer fluency or faithfulness."
+      },
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "sovereign-lab-sso-retooling",
@@ -799,7 +1428,7 @@
         {
           "label": "Rebuild and verify the PDF-derived summaries",
           "lang": "bash",
-          "code": "python3 scripts/build_and_sanitize.py --expected-cases 24\npython3 scripts/verify_site.py"
+          "code": "python3 scripts/build_and_sanitize.py --expected-cases 25\npython3 scripts/verify_site.py"
         },
         {
           "label": "Inspect the PDF pack-boundary counters",
@@ -1295,7 +1924,7 @@
         "evidenceLabel": "Public pack reference",
         "evidence": "Tiago_Chaves_Application_Pack_Public.pdf · Workstreams A–J and Part 3 (sanitized summary; no raw source code bundled)."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "sovereign-ai-control-plane",
@@ -1981,7 +2610,7 @@
         "evidenceLabel": "Modeled from",
         "evidence": "gateway config + policy/RAG docs · Code Mode executor · model registration helper · fleet contract · OpenTofu/CI inventory"
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "valenforge-iso27001-odoo-oca",
@@ -2453,7 +3082,7 @@
         ],
         "disclaimer": "Synthetic reference architecture and synthetic evidence. Coverage is a design-completeness indicator; an ISO/IEC 27001 certificate requires an operating ISMS, agreed risk treatment and an accredited external audit."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "payments-support",
@@ -2903,7 +3532,7 @@
         "evidenceLabel": "Proof to look for",
         "evidence": "tests/test_logging.py · logs/service.log · detect-secrets scan · git commit output"
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "corvane-connector-issues",
@@ -3535,7 +4164,7 @@
         ],
         "disclaimer": "Interactive reconstruction: the ten chart buckets, span durations and target series are modeled. Headline percentages, percentiles, row count and timeline dates are from the case's reported analysis of 65,014 OTel rows, 3–30 August 2026."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "edge-fleet-remediation-lab",
@@ -4085,7 +4714,7 @@
         "evidenceLabel": "Manifests and operator check",
         "evidence": "k8s/networkpolicy.yaml · k8s/daemonset.yaml · k8s/rbac.yaml · ansible/playbooks/k8s-check.yml --check --diff"
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "belus-internal-tooling",
@@ -4581,7 +5210,7 @@
         "evidenceLabel": "Enforcement point",
         "evidence": "Shared FastAPI backend → require_permission / write guard / audit. The API rejects unauthorized calls even when the frontend hides controls."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "tidewell-connector-rbac",
@@ -5030,7 +5659,7 @@
         "evidenceLabel": "Token and denial proof",
         "evidence": "Support token: crm.read billing.read; billing_apply_credit → HTTP 403 insufficient_scope, required billing.write."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "fernhill-telemetry",
@@ -5650,7 +6279,7 @@
         ],
         "disclaimer": "The eight-request chart and REQ-03 span durations are a modeled operator view. Tool percentiles, error counts, trace id and REQ-03 timing come from the case's recorded eight-call run. The stabilized series is a target, not a deployed result."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "mossgate-claims-agent",
@@ -6217,7 +6846,7 @@
         "command": "python check_secrets.py; python -m pytest -v; python run_eval_gate.py",
         "scopeNote": "The recorded evaluation has 20 cases; the 0.90 result clears the 0.85 threshold in both security states. Rows show the security checks and the two tool-error cases that hold the release at conditional."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "kestrel-agent-governance",
@@ -6690,7 +7319,7 @@
         "evidenceLabel": "Evidence to demand",
         "evidence": "Delegated: CRM read under the rep. First-class: named owner, four scopes, logs under agent-ap-reconcile, tested disable path."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "trailhead-release-evals",
@@ -7271,7 +7900,7 @@
         "command": "python harness.py --compare",
         "scopeNote": "Category scores and overall score come from the recorded 20-case evaluation. The nine rows below are representative diagnostics, including the deciding PS-02 case."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "trailhead-diagnosis",
@@ -7808,7 +8437,7 @@
         "command": "pytest --replay-tools; pytest --prompt previous; pytest",
         "scopeNote": "Seven integration tests. The rows are the actual failing regression names plus the four tests that stayed green; scores show the 4/7 → 7/7 transition."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "trailhead-support-tests",
@@ -8320,7 +8949,7 @@
         "command": "pytest; pytest -m live",
         "scopeNote": "The default commit suite is 5 passed and 2 deselected. These versions show the live-marked run before and after applying schema_change.patch to the running server."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "helpdesk-triage-agent",
@@ -8870,7 +9499,7 @@
         "command": "pytest -q",
         "scopeNote": "Representative offline checks from the 13-test hardened build. Category scores reflect the seeded failure and the repaired behavior; no live model call is part of this sandbox."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "order-lookup",
@@ -9332,7 +9961,7 @@
         "evidenceLabel": "Regression proof",
         "evidence": "pytest -q → 9 passed; F1, F2 and F3 each have a test that failed before the fix; F4 has an allowlist test."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "carrier-rates",
@@ -9790,7 +10419,7 @@
         "evidenceLabel": "Observation proof",
         "evidence": "Six quoted risks in ATTACK_SURFACE.md; .payload_ran.log was absent after the untrusted interactive open."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "halden-room-booking-docs",
@@ -10227,7 +10856,7 @@
         "evidenceLabel": "Captured calls",
         "evidence": "list_rooms 2026-09-15 min 8 → Orchid/BK-1041; book_room → BK-1043; read token on write → 403; five triggered errors."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "brayfield-docs-drift",
@@ -10643,7 +11272,7 @@
         "evidenceLabel": "Comparison commands",
         "evidence": "python call_tool.py list · live get_expense_report / list_pending_reports / approve_report calls · field and value comparison"
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "fleet-llm-router",
@@ -11113,7 +11742,7 @@
         "evidenceLabel": "Tests and evidence in the source",
         "evidence": "12 test modules, including header/SSE end-to-end, sticky, prompt-cache and cap tests. No recorded CI pipelines in the private instance."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "vehicle-access-control",
@@ -11594,7 +12223,7 @@
         "evidenceLabel": "Contract and test evidence",
         "evidence": "docs/contracts/entitlements.md · docs/contracts/trust-roots.md · 28 test files across cloud, bridge, protocol lock and mobile; no recorded pipelines."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "lab-change-gate",
@@ -12136,7 +12765,7 @@
         "evidenceLabel": "Evidence in the source",
         "evidence": "infra/tbglab · .gitlab-ci.yml plan/apply plus check-agent-replace.sh · 416 pipelines with latest state manual; no unit-test files by path."
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     },
     {
       "slug": "support-sync-loop",
@@ -12714,7 +13343,7 @@
         "evidenceLabel": "Test and pipeline evidence",
         "evidence": "10 test modules; 57 pipelines, latest success on main · sync_bridge/db.py::should_skip_echo · tests/test_routing.py"
       },
-      "generated_at": "2026-12-29T13:04:37Z"
+      "generated_at": "2026-12-29T15:00:58Z"
     }
   ]
 }
