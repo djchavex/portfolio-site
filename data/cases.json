@@ -128,8 +128,8 @@
     "router": "Routing inspector",
     "labcontrol": "Lab control and cutover validator"
   },
-  "generated_at": "2026-12-30T13:55:35Z",
-  "count": 26,
+  "generated_at": "2026-12-30T14:27:40Z",
+  "count": 28,
   "cases": [
     {
       "slug": "agentic-software-factory",
@@ -682,7 +682,7 @@
         "command": "Reference: artifacts/gate-pipeline.yaml — illustrative trace, not a recorded production PR",
         "scopeNote": "The gate sequence reflects the implemented factory workflow. The candidate and remediated rows are a synthetic demonstration; no production repository, model output, prompt or task record is reproduced. Passing these gates authorises opening a pull request, not merging it."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "paraguay-legal-rag-eval",
@@ -1330,7 +1330,7 @@
         "command": "python3 corpus/avaliar.py --falhar · before exit 1 / after exit 0 · recorded 29 Dec 2026",
         "scopeNote": "Both columns are recorded runs from 29 December 2026 against the same questions, sample and underlying chunks. Before is the original red run; after is the post-repair run with the auxiliary normas lookup table and curated IVA dossier updated. Ten representative rows include the seven repaired known-question misses and controls; ST-01 remains one of the two long-title scaled misses, so scaled-title recall is still 38/40 (95%, above its 90% gate). Full counts are in artifacts/eval-run-before.txt and artifacts/eval-run-after.txt. The harness calls no model, so these results measure retrieval/routing only—not final answer fluency or faithfulness."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "sovereign-lab-sso-retooling",
@@ -1448,7 +1448,7 @@
         {
           "label": "Rebuild and verify the PDF-derived summaries",
           "lang": "bash",
-          "code": "python3 scripts/build_and_sanitize.py --expected-cases 26\npython3 scripts/verify_site.py"
+          "code": "python3 scripts/build_and_sanitize.py --expected-cases 28\npython3 scripts/verify_site.py"
         },
         {
           "label": "Inspect the PDF pack-boundary counters",
@@ -1944,7 +1944,7 @@
         "evidenceLabel": "Public pack reference",
         "evidence": "Tiago_Chaves_Application_Pack_Public.pdf · Workstreams A–J and Part 3 (sanitized summary; no raw source code bundled)."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "sovereign-ai-control-plane",
@@ -2630,7 +2630,7 @@
         "evidenceLabel": "Modeled from",
         "evidence": "gateway config + policy/RAG docs · Code Mode executor · model registration helper · fleet contract · OpenTofu/CI inventory"
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "valenforge-iso27001-odoo-oca",
@@ -3102,7 +3102,7 @@
         ],
         "disclaimer": "Synthetic reference architecture and synthetic evidence. Coverage is a design-completeness indicator; an ISO/IEC 27001 certificate requires an operating ISMS, agreed risk treatment and an accredited external audit."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "payments-support",
@@ -3552,7 +3552,7 @@
         "evidenceLabel": "Proof to look for",
         "evidence": "tests/test_logging.py · logs/service.log · detect-secrets scan · git commit output"
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "corvane-connector-issues",
@@ -4184,7 +4184,7 @@
         ],
         "disclaimer": "Interactive reconstruction: the ten chart buckets, span durations and target series are modeled. Headline percentages, percentiles, row count and timeline dates are from the case's reported analysis of 65,014 OTel rows, 3–30 August 2026."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "edge-fleet-remediation-lab",
@@ -4734,7 +4734,7 @@
         "evidenceLabel": "Manifests and operator check",
         "evidence": "k8s/networkpolicy.yaml · k8s/daemonset.yaml · k8s/rbac.yaml · ansible/playbooks/k8s-check.yml --check --diff"
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "belus-internal-tooling",
@@ -5230,7 +5230,7 @@
         "evidenceLabel": "Enforcement point",
         "evidence": "Shared FastAPI backend → require_permission / write guard / audit. The API rejects unauthorized calls even when the frontend hides controls."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "tidewell-connector-rbac",
@@ -5679,7 +5679,7 @@
         "evidenceLabel": "Token and denial proof",
         "evidence": "Support token: crm.read billing.read; billing_apply_credit → HTTP 403 insufficient_scope, required billing.write."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "fernhill-telemetry",
@@ -6299,7 +6299,7 @@
         ],
         "disclaimer": "The eight-request chart and REQ-03 span durations are a modeled operator view. Tool percentiles, error counts, trace id and REQ-03 timing come from the case's recorded eight-call run. The stabilized series is a target, not a deployed result."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "mossgate-claims-agent",
@@ -6866,7 +6866,7 @@
         "command": "python check_secrets.py; python -m pytest -v; python run_eval_gate.py",
         "scopeNote": "The recorded evaluation has 20 cases; the 0.90 result clears the 0.85 threshold in both security states. Rows show the security checks and the two tool-error cases that hold the release at conditional."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "kestrel-agent-governance",
@@ -7339,7 +7339,7 @@
         "evidenceLabel": "Evidence to demand",
         "evidence": "Delegated: CRM read under the rep. First-class: named owner, four scopes, logs under agent-ap-reconcile, tested disable path."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "trailhead-release-evals",
@@ -7920,7 +7920,7 @@
         "command": "python harness.py --compare",
         "scopeNote": "Category scores and overall score come from the recorded 20-case evaluation. The nine rows below are representative diagnostics, including the deciding PS-02 case."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "trailhead-diagnosis",
@@ -8457,7 +8457,7 @@
         "command": "pytest --replay-tools; pytest --prompt previous; pytest",
         "scopeNote": "Seven integration tests. The rows are the actual failing regression names plus the four tests that stayed green; scores show the 4/7 → 7/7 transition."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "trailhead-support-tests",
@@ -8969,7 +8969,7 @@
         "command": "pytest; pytest -m live",
         "scopeNote": "The default commit suite is 5 passed and 2 deselected. These versions show the live-marked run before and after applying schema_change.patch to the running server."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "helpdesk-triage-agent",
@@ -9519,7 +9519,7 @@
         "command": "pytest -q",
         "scopeNote": "Representative offline checks from the 13-test hardened build. Category scores reflect the seeded failure and the repaired behavior; no live model call is part of this sandbox."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "order-lookup",
@@ -9981,7 +9981,7 @@
         "evidenceLabel": "Regression proof",
         "evidence": "pytest -q → 9 passed; F1, F2 and F3 each have a test that failed before the fix; F4 has an allowlist test."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "carrier-rates",
@@ -10439,7 +10439,7 @@
         "evidenceLabel": "Observation proof",
         "evidence": "Six quoted risks in ATTACK_SURFACE.md; .payload_ran.log was absent after the untrusted interactive open."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "halden-room-booking-docs",
@@ -10876,7 +10876,7 @@
         "evidenceLabel": "Captured calls",
         "evidence": "list_rooms 2026-09-15 min 8 → Orchid/BK-1041; book_room → BK-1043; read token on write → 403; five triggered errors."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "brayfield-docs-drift",
@@ -11292,7 +11292,7 @@
         "evidenceLabel": "Comparison commands",
         "evidence": "python call_tool.py list · live get_expense_report / list_pending_reports / approve_report calls · field and value comparison"
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "fleet-llm-router",
@@ -11762,7 +11762,7 @@
         "evidenceLabel": "Tests and evidence in the source",
         "evidence": "12 test modules, including header/SSE end-to-end, sticky, prompt-cache and cap tests. No recorded CI pipelines in the private instance."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "vehicle-access-control",
@@ -12243,7 +12243,7 @@
         "evidenceLabel": "Contract and test evidence",
         "evidence": "docs/contracts/entitlements.md · docs/contracts/trust-roots.md · 28 test files across cloud, bridge, protocol lock and mobile; no recorded pipelines."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "lab-change-gate",
@@ -12785,7 +12785,7 @@
         "evidenceLabel": "Evidence in the source",
         "evidence": "infra/tbglab · .gitlab-ci.yml plan/apply plus check-agent-replace.sh · 416 pipelines with latest state manual; no unit-test files by path."
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "support-sync-loop",
@@ -13363,7 +13363,7 @@
         "evidenceLabel": "Test and pipeline evidence",
         "evidence": "10 test modules; 57 pipelines, latest success on main · sync_bridge/db.py::should_skip_echo · tests/test_routing.py"
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
     },
     {
       "slug": "erp-close-waivers-rbac-observability",
@@ -13903,7 +13903,986 @@
         "evidenceLabel": "Sanitized proof",
         "evidence": "RBAC matrix · CI assertion set · private DNS/TDS smoke specification"
       },
-      "generated_at": "2026-12-30T13:55:35Z"
+      "generated_at": "2026-12-30T14:27:40Z"
+    },
+    {
+      "slug": "entra-graph-mcp-lab",
+      "title": "Entra ID to Microsoft Graph over MCP — delegated scope lab",
+      "subtitle": "A lab MCP server that verifies signed user tokens, exchanges each tool's scope On-Behalf-Of for a single Graph permission, and keeps reads on the signed-in user's own drive.",
+      "kicker": "A Graph token is not a pass to every user's drive: the MCP tool asks for one delegated scope and Graph keeps the /me boundary.",
+      "track": 3,
+      "tracks": [
+        1,
+        3
+      ],
+      "stack": [
+        "Python",
+        "MCP Python SDK",
+        "Starlette",
+        "PyJWT",
+        "RS256/JWKS",
+        "OAuth 2.0 On-Behalf-Of",
+        "Microsoft Graph API",
+        "pytest"
+      ],
+      "capabilities": [
+        "access",
+        "contracts",
+        "platform"
+      ],
+      "outcome": "3 read-only tools · per-tool OBO scopes · 7 tests passed · synthetic tenant data only",
+      "outcomeDetail": "Lab/reference implementation with a synthetic Entra-style RS256 IdP and Graph-shaped service. No live tenant, real file, model call or production claim. Source code remains in the private lab project.",
+      "metrics": [
+        {
+          "label": "MCP tools",
+          "value": "3 read-only",
+          "note": "profile + own-drive list + item metadata; no write tools"
+        },
+        {
+          "label": "Delegated exchange",
+          "value": "One scope per tool",
+          "note": "MCP profile.read → User.Read; files.read → Files.Read"
+        },
+        {
+          "label": "Verification",
+          "value": "RS256/JWKS + tenant",
+          "note": "Issuer, audience, expiry, subject and configured tenant checked before tools"
+        },
+        {
+          "label": "Focused tests",
+          "value": "7 passed",
+          "note": "Wrong audience/expiry, missing scope, OBO, cross-user lookup and input validation"
+        }
+      ],
+      "context": [
+        "The portfolio already has scoped MCP servers and RAG/agent governance work. The missing Microsoft-specific join was an MCP resource server accepting a user-delegated token through a tenant JWKS, then asking Microsoft Graph for a narrow delegated permission on behalf of the same user.",
+        "This lab implements that join around the official MCP Python SDK. The MCP server verifies RS256 tokens against a JWKS endpoint and checks issuer, audience, expiry, subject and configured tenant. Each read-only tool enforces its own MCP scope before exchanging the token through OAuth 2.0 On-Behalf-Of for one Graph scope.",
+        "Gets are limited to /me endpoints: graph_get_me asks for User.Read; graph_list_my_files and graph_get_file_metadata ask for Files.Read. The synthetic users deliberately include one with profile.read only and one with Files.Read only; tests prove missing scopes stop before OBO and cross-user item lookup returns not_found.",
+        "The lab runs a local RS256 IdP/Graph mock with synthetic users and files. It proves the token-shape and scope logic without a tenant or secrets. Live Entra consent, Graph pagination/throttling, real app registration, certificate rotation and production deployment are explicitly not claimed."
+      ],
+      "constraints": [
+        "This is a lab/reference implementation: the IdP and Graph service are local synthetic fixtures, not live Microsoft 365 or Entra ID.",
+        "The mock signs real RS256 JWTs and exposes a JWKS endpoint, but browser consent, admin consent, conditional access and tenant policy are untested.",
+        "OBO production would need a confidential-client secret or certificate outside the repository, tenant-specific issuer/JWKS and short token lifetimes; the lab uses synthetic values.",
+        "No model calls and no outbound network calls are made by the tests. The MCP client and server run in-process against a loopback mock server.",
+        "Only sanitized code/evidence is published. Live tenant identifiers, client secrets, real users and files are not included."
+      ],
+      "decisions": [
+        {
+          "decision": "Verify RS256 tokens with issuer, audience, expiry and tenant checks",
+          "rejected": "Accept a static bearer token or decode claims without verification",
+          "why": "Authentication and tenant binding must happen before a tool can use a subject or scope claim."
+        },
+        {
+          "decision": "Allocate a distinct MCP scope to each tool and exchange through OBO for one Graph scope",
+          "rejected": "One broad Graph scope or forwarding the MCP token directly to Graph",
+          "why": "An MCP token is not a Graph token; OBO produces a Graph-scoped token for the same user, and profile.read must not imply file access."
+        },
+        {
+          "decision": "Expose /me endpoints only and reject path-like item ids",
+          "rejected": "Accept arbitrary user ids or interpolate item ids into Graph paths",
+          "why": "The signed-in user's own profile and drive are the default authorization boundary. Cross-user item lookup returns not_found and invalid ids fail before path construction."
+        },
+        {
+          "decision": "Test against a local RS256 IdP/Graph mock",
+          "rejected": "Hard-code an issued token or require a live tenant in CI",
+          "why": "The signing and verification loop, scopes, expiry and user isolation can be proven deterministically without storing tenant secrets or needing live consent."
+        }
+      ],
+      "audit": "[SANITIZED]",
+      "source_path": "cases/entra-graph-mcp-lab",
+      "artifacts": [
+        {
+          "label": "Tool, MCP scope, OBO scope and negative-case matrix",
+          "lang": "yaml",
+          "path": "artifacts/tool-scope-matrix.yaml",
+          "code": "# POC A — delegated Entra-style token and read-only Graph scopes.\n# All identities and files are synthetic; this is not a live tenant config.\nversion: 1\nlab: entra-graph-mcp\nmcp_audience: api://graph-mcp\ngraph_audience: https://graph.microsoft.com\nissuer_shape: \"<local mock>/oauth2/v2.0\"\njwks_shape: \"<local mock>/discovery/v2.0/keys\"\nrequired_claims: [iss, aud, exp, sub, tid]\nsignature_algorithm: RS256\n\ntools:\n  - name: graph_get_me\n    mcp_scope: profile.read\n    obo_scope: User.Read\n    operation: GET /v1.0/me\n    boundary: signed-in user's own profile\n  - name: graph_list_my_files\n    mcp_scope: files.read\n    obo_scope: Files.Read\n    operation: GET /v1.0/me/drive/root/children\n    boundary: signed-in user's own drive\n  - name: graph_get_file_metadata\n    mcp_scope: files.read\n    obo_scope: Files.Read\n    operation: GET /v1.0/me/drive/items/{file_id}\n    boundary: signed-in user's own drive; file_id pattern validated\n\nnegative_cases:\n  - case: wrong_audience\n    expected: verifier returns no AccessToken\n  - case: expired_token\n    expected: verifier returns no AccessToken\n  - case: missing_mcp_scope\n    identity: bob\n    granted: [profile.read]\n    tool: graph_list_my_files\n    expected_error: insufficient_scope\n    expected_required_scope: files.read\n  - case: cross_user_file_lookup\n    identity: carol\n    granted: [files.read]\n    target: alice's synthetic file id\n    expected_error: not_found\n  - case: path_like_file_id\n    input: \"../other-drive\"\n    expected_error: invalid_input\n\nsynthetic_identities:\n  alice:\n    mcp_scopes: [profile.read, files.read]\n    graph_scopes_available_for_obo: [User.Read, Files.Read]\n  bob:\n    mcp_scopes: [profile.read]\n    graph_scopes_available_for_obo: [User.Read]\n  carol:\n    mcp_scopes: [files.read]\n    graph_scopes_available_for_obo: [Files.Read]\n\nboundary_note: >-\n  The local mock signs real RS256 tokens and serves JWKS, but the browser\n  consent flow, tenant conditional access, Graph throttling and pagination are\n  production concerns not exercised by this lab."
+        },
+        {
+          "label": "Delegated MCP to Graph flow and production wiring notes",
+          "lang": "markdown",
+          "path": "artifacts/entra-obo-flow.md",
+          "code": "# Delegated MCP → Graph flow (sanitized lab)\n\n## Request path\n\n1. A user obtains an access token for the MCP API audience with MCP scopes\n   `profile.read` and/or `files.read`.\n2. The MCP server's verifier fetches the signing key from the JWKS endpoint,\n   verifies RS256, checks `iss`, `aud`, `exp`, `sub` and the configured `tid`,\n   then exposes the scopes to the server.\n3. The called tool enforces its MCP scope. A missing scope returns\n   `insufficient_scope` before any downstream token exchange.\n4. The tool asks the On-Behalf-Of endpoint for one Graph delegated scope:\n   `User.Read` for the profile tool, `Files.Read` for drive tools.\n5. The identity platform validates the user's delegated permission and returns\n   a Graph-audience token for the same subject with only that scope.\n6. The Graph client calls `/v1.0/me/...` with the Graph token. The Graph service\n   validates audience and scope and resolves the target from the subject claim.\n7. The tool returns a compact result. No raw access tokens, refresh tokens or\n   client secrets are returned to the caller.\n\n## Production configuration shape\n\n- issuer: `https://login.microsoftonline.com/<tenant>/v2.0`\n- JWKS: `https://login.microsoftonline.com/<tenant>/discovery/v2.0/keys`\n- token endpoint: `https://login.microsoftonline.com/<tenant>/oauth2/v2.0/token`\n- confidential-client credential: secret or certificate outside the repository\n- MCP app registration exposes `profile.read` / `files.read`\n- user or admin consent for delegated Graph scopes\n- required tenant binding and short access-token lifetime\n\n## What the local lab substitutes\n\n- A local Starlette mock signs real RS256 JWTs with a generated key.\n- It serves a JWKS endpoint and token endpoint.\n- Synthetic users have bounded MCP and Graph scopes and synthetic drives.\n- The Graph-shaped API supports `/me`, drive listing and item lookup only.\n- No real tenant, user, file, mail, SharePoint site or client data is used.\n\n## Failure handling\n\n| Condition | Response |\n| --- | --- |\n| Wrong audience, expired or unsigned/invalid token | Verifier rejects before the MCP tool |\n| Missing MCP scope | MCP tool error `insufficient_scope` before OBO |\n| User lacks delegated Graph scope | OBO endpoint refuses with `invalid_scope`; tool returns `identity_exchange_failed` |\n| Cross-user item id | Graph-shaped service returns `not_found`; another user's item is not disclosed |\n| Path-like file id | Tool rejects as `invalid_input` before path construction |\n| Graph 5xx/network error | Tool returns `graph_unavailable` with retryable true |"
+        },
+        {
+          "label": "Sanitized code excerpt — verifier, MCP server and scope-aware Graph calls",
+          "lang": "python",
+          "path": "artifacts/selected-code.py",
+          "code": "# Sanitized excerpt from the lab MCP server and service layer.\n# Full source is kept in the private lab project; no real tenant data is used.\n# This is illustrative code, not a runnable copy of the repository.\n\nfrom common.identity import JwtTokenVerifier, require_scope\nfrom graph_mcp.service import GraphAccess, GraphClient, OboExchanger\n\n\ndef build_graph_server(*, verifier, obo, graph, issuer_url, resource_server_url):\n    access = GraphAccess(obo, graph, require_scope)\n    server = MCPServer(\n        \"graph-readonly-mcp\",\n        instructions=(\n            \"Read-only Microsoft Graph tools for the signed-in user. \"\n            \"Each tool needs its own MCP scope and exchanges it for one delegated Graph scope.\"\n        ),\n        token_verifier=verifier,\n        auth=AuthSettings(\n            issuer_url=issuer_url,\n            resource_server_url=resource_server_url,\n            validate_token_resource=False,\n        ),\n    )\n\n    async def graph_get_me():\n        return await access.graph_get_me()\n\n    async def graph_list_my_files(top: int = 5):\n        return await access.graph_list_my_files(top=top)\n\n    async def graph_get_file_metadata(file_id: str):\n        return await access.graph_get_file_metadata(file_id=file_id)\n\n    for tool in (graph_get_me, graph_list_my_files, graph_get_file_metadata):\n        server.add_tool(tool)\n    return server\n\n\nclass GraphAccess:\n    async def graph_get_me(self):\n        access = self.require_scope(\"profile.read\", \"graph_get_me\")\n        graph_token = await self.obo.exchange(access.token, [\"User.Read\"])\n        profile = await self.graph.get(\"/v1.0/me\", graph_token)\n        return {\"caller\": access.subject, \"profile\": profile, \"downstream_scope\": \"User.Read\"}\n\n    async def graph_list_my_files(self, top: int = 5):\n        access = self.require_scope(\"files.read\", \"graph_list_my_files\")\n        top = max(1, min(int(top), 10))\n        graph_token = await self.obo.exchange(access.token, [\"Files.Read\"])\n        payload = await self.graph.get(\n            \"/v1.0/me/drive/root/children\", graph_token, params={\"$top\": top}\n        )\n        return {\"caller\": access.subject, \"files\": payload.get(\"value\", []), \"downstream_scope\": \"Files.Read\"}\n\n    async def graph_get_file_metadata(self, file_id: str):\n        access = self.require_scope(\"files.read\", \"graph_get_file_metadata\")\n        if not self.FILE_ID_RE.fullmatch(file_id):\n            raise ValueError(\"file_id must match a short Graph item identifier.\")\n        graph_token = await self.obo.exchange(access.token, [\"Files.Read\"])\n        item = await self.graph.get(f\"/v1.0/me/drive/items/{file_id}\", graph_token)\n        return {\"caller\": access.subject, \"file\": item, \"downstream_scope\": \"Files.Read\"}"
+        },
+        {
+          "label": "Recorded POC A test result",
+          "lang": "text",
+          "path": "artifacts/test-results.txt",
+          "code": "POC A — delegated MCP / Graph lab\nCommand: ../.venv-mcp-poc/bin/python -m pytest -q tests/test_graph_mcp.py\nResult: 7 passed in 0.72s\n\nTests:\n- verifier accepts RS256 mock Entra token and scopes\n- verifier rejects wrong audience and expired tokens\n- graph_get_me exchanges the user token for User.Read through OBO\n- missing MCP scope is denied before OBO\n- delegated drive is scoped to the signed-in user\n- item lookup cannot reach another user's drive\n- file id validation rejects path-like input\n\nEnvironment:\n- Python 3.14.0\n- mcp 2.3.0\n- PyJWT 2.15.1\n- cryptography 50.0.2\n- httpx2 2.16.0\n- starlette 1.10.0\n- uvicorn 0.54.0\n\nNo model calls and no outbound network calls are made by the tests.\nThe mock identity provider and Graph service are local synthetic fixtures."
+        }
+      ],
+      "runbook": [
+        {
+          "label": "Read the MCP/Graph scope matrix",
+          "lang": "bash",
+          "code": "cat cases/entra-graph-mcp-lab/artifacts/tool-scope-matrix.yaml"
+        },
+        {
+          "label": "Read the delegated OBO flow",
+          "lang": "bash",
+          "code": "cat cases/entra-graph-mcp-lab/artifacts/entra-obo-flow.md"
+        }
+      ],
+      "schematic": {
+        "title": "Delegated MCP scopes stop before an OBO token is exchanged",
+        "beforeCaption": "One broad agent token with a Graph audience can read more than the signed-in user intended, and a copied token can cross a tenant or user boundary.",
+        "afterCaption": "The MCP server validates the user's RS256 token and tenant before a tool runs. Each tool asks OBO for one Graph scope and reads only the signed-in user's /me surface; a missing scope is denied before the exchange.",
+        "zones": [
+          {
+            "id": "caller",
+            "label": "CALLER · DELEGATED USER",
+            "x": 18,
+            "y": 22,
+            "w": 238,
+            "h": 430,
+            "tone": "edge"
+          },
+          {
+            "id": "mcp",
+            "label": "MCP SERVER · VERIFY · SCOPE GATE",
+            "x": 276,
+            "y": 22,
+            "w": 300,
+            "h": 430,
+            "tone": "control"
+          },
+          {
+            "id": "graph",
+            "label": "ENTRA / OBO / GRAPH · USER BOUNDARY",
+            "x": 596,
+            "y": 22,
+            "w": 360,
+            "h": 430,
+            "tone": "trust"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "user",
+            "label": "Signed-in user token",
+            "sub": "MCP audience · scoped claims",
+            "zone": "caller",
+            "x": 38,
+            "y": 60,
+            "w": 198,
+            "h": 86,
+            "status": "ok",
+            "role": "A user token with an MCP API audience, tenant id and one or more narrow MCP scopes.",
+            "failure": "A token for another audience or tenant is replayed against the MCP server; one broad scope implies file access.",
+            "control": "Require RS256, issuer, audience, expiry, subject and tenant binding; allocate profile.read and files.read separately.",
+            "signal": "iss, aud, exp, sub, tid and scp claims; token lifetime."
+          },
+          {
+            "id": "verifier",
+            "label": "JWT verifier · JWKS",
+            "sub": "RS256 · iss/aud/exp/tid",
+            "zone": "mcp",
+            "x": 298,
+            "y": 58,
+            "w": 256,
+            "h": 88,
+            "status": "ok",
+            "role": "Fetches the signing key from a tenant JWKS endpoint and checks signature, issuer, audience, expiry, subject and tenant.",
+            "failure": "A verifier trusts an unsigned claim or accepts a token from a different tenant or resource.",
+            "control": "RS256/JWKS with pinned issuer/audience and configured tenant; rejected tokens never reach a tool.",
+            "signal": "Verified token claim set, rejection reason and key id."
+          },
+          {
+            "id": "scope",
+            "label": "Tool scope gate",
+            "sub": "profile.read · files.read",
+            "zone": "mcp",
+            "x": 298,
+            "y": 172,
+            "w": 256,
+            "h": 86,
+            "status": "ok",
+            "role": "Checks the scope required by the requested MCP tool before it invokes OBO or Graph.",
+            "failure": "Bob has profile.read but calls the file tool; a broad token lets him read beyond his grant.",
+            "control": "One scope per tool; missing scope raises insufficient_scope before any downstream exchange.",
+            "signal": "Requested tool, required scope, caller subject and deny result."
+          },
+          {
+            "id": "tools",
+            "label": "Read-only Graph tools",
+            "sub": "me · drive list · item metadata",
+            "zone": "mcp",
+            "x": 298,
+            "y": 286,
+            "w": 256,
+            "h": 86,
+            "status": "ok",
+            "role": "Three read-only tools expose the signed-in user's profile and own-drive file metadata.",
+            "failure": "A tool accepts an arbitrary user id or path-like file id and escapes the /me boundary.",
+            "control": "Use /me endpoints only; validate item ids; return compact metadata; no write or mail tools.",
+            "signal": "Tool name, caller, file id validation and downstream status."
+          },
+          {
+            "id": "obo",
+            "label": "On-Behalf-Of exchange",
+            "sub": "one Graph scope per tool",
+            "zone": "graph",
+            "x": 618,
+            "y": 56,
+            "w": 318,
+            "h": 88,
+            "status": "ok",
+            "role": "Exchanges the user's MCP assertion for a Graph-audience token with only the delegated scope the tool needs.",
+            "failure": "Forwarding the MCP token to Graph fails; requesting all Graph scopes would over-expose data.",
+            "control": "requested_token_use=on_behalf_of; User.Read for profile; Files.Read for drive operations; client credential outside repo.",
+            "signal": "OBO request status, requested scope, subject and expiry."
+          },
+          {
+            "id": "graph",
+            "label": "Graph-shaped /me service",
+            "sub": "audience + delegated scope check",
+            "zone": "graph",
+            "x": 618,
+            "y": 172,
+            "w": 318,
+            "h": 86,
+            "status": "ok",
+            "role": "Validates the Graph token's audience and scope, then resolves the user from its subject claim.",
+            "failure": "A token for another audience is accepted, or a user id in the path reaches another user's drive.",
+            "control": "Validate Graph audience and delegation; resolve all reads from the signed-in subject; cross-user lookup returns not_found.",
+            "signal": "Graph status, caller subject, requested item and scope."
+          },
+          {
+            "id": "drive",
+            "label": "User's own profile and drive",
+            "sub": "Alice / Bob / Carol synthetic",
+            "zone": "graph",
+            "x": 618,
+            "y": 286,
+            "w": 318,
+            "h": 86,
+            "status": "ok",
+            "role": "Synthetic profile and files used to test positive reads, missing scope and cross-user isolation.",
+            "failure": "Carol with Files.Read can list or fetch Alice's file; the test would claim a security property that does not hold.",
+            "control": "Carol lists only carol-notes.txt; her lookup of Alice's item id returns not_found.",
+            "signal": "Returned file names and item ids for each synthetic user."
+          }
+        ],
+        "edges": [
+          {
+            "source": "user",
+            "target": "verifier",
+            "label": "MCP bearer token",
+            "kind": "control",
+            "states": {
+              "before": "warn",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "verifier",
+            "target": "scope",
+            "label": "verified scopes",
+            "kind": "control",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "scope",
+            "target": "tools",
+            "label": "scope per tool",
+            "kind": "control",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "tools",
+            "target": "obo",
+            "label": "narrow OBO request",
+            "kind": "flow",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "obo",
+            "target": "graph",
+            "label": "Graph-scoped token",
+            "kind": "flow",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "graph",
+            "target": "drive",
+            "label": "resolve subject from /me",
+            "kind": "control",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          }
+        ]
+      },
+      "simulator": {
+        "engine": "policy",
+        "title": "Scopes, OBO and the signed-in user boundary",
+        "description": "Choose a user and a Graph boundary operation. The decision shows which MCP scope is required, whether OBO would be called, and why a cross-user item lookup is not a permitted path.",
+        "subjectLabel": "Caller / granted scope",
+        "resourceLabel": "Graph boundary",
+        "actionLabel": "Operation",
+        "payloadLabel": "Request context (sanitized)",
+        "samplePayload": "Read the signed-in user's drive with delegated Files.Read",
+        "payloadNote": "Synthetic identities and files only; no real tenant data or tokens are included.",
+        "allowedLabel": "GRANTED",
+        "deniedLabel": "DENIED",
+        "resultTitle": "MCP scope and Graph boundary",
+        "payloadPreviewLabel": "REQUEST CONTEXT · SANITIZED",
+        "initial": {
+          "subject": "alice",
+          "resource": "drive",
+          "action": "list_my_files",
+          "payload": "Read the signed-in user's drive with delegated Files.Read"
+        },
+        "failure": {
+          "subject": "bob",
+          "resource": "drive",
+          "action": "list_my_files",
+          "payload": "Bob has only profile.read; file tool must not reach OBO"
+        },
+        "subjects": [
+          {
+            "id": "alice",
+            "label": "Alice · delegated profile + files",
+            "detail": "profile.read and files.read, each with its own MCP scope",
+            "grants": [
+              "read_me",
+              "list_my_files",
+              "read_my_file"
+            ],
+            "blastRadius": "Can read her own profile and own-drive file metadata through OBO. Cannot use the item action for another user, and has no directory-wide read."
+          },
+          {
+            "id": "bob",
+            "label": "Bob · profile only",
+            "detail": "profile.read; files.read was not granted",
+            "grants": [
+              "read_me"
+            ],
+            "blastRadius": "Can read his own profile only. File tools are denied at the MCP scope gate before an OBO exchange occurs."
+          },
+          {
+            "id": "carol",
+            "label": "Carol · files only",
+            "detail": "files.read; profile.read was not granted",
+            "grants": [
+              "list_my_files",
+              "read_my_file"
+            ],
+            "blastRadius": "Can access only her own drive file. Her profile tool is denied, and an Alice item id returns not_found from Graph."
+          }
+        ],
+        "resources": [
+          {
+            "id": "profile",
+            "label": "Profile /me",
+            "detail": "Signed-in user's own profile"
+          },
+          {
+            "id": "drive",
+            "label": "Drive root",
+            "detail": "Signed-in user's own drive root"
+          },
+          {
+            "id": "item",
+            "label": "Drive item",
+            "detail": "Own-drive item metadata only"
+          }
+        ],
+        "actions": [
+          {
+            "id": "read_me",
+            "label": "Read own profile",
+            "resource": "profile",
+            "required": "MCP profile.read → OBO User.Read",
+            "risk": "low",
+            "allowReason": "The caller has profile.read; OBO requests User.Read for the same subject and Graph returns /me only.",
+            "denyReason": "The caller lacks profile.read; the profile tool is denied before OBO."
+          },
+          {
+            "id": "list_my_files",
+            "label": "List own drive files",
+            "resource": "drive",
+            "required": "MCP files.read → OBO Files.Read",
+            "risk": "low",
+            "allowReason": "The caller has files.read; OBO requests Files.Read and Graph lists only the signed-in user's drive.",
+            "denyReason": "The caller lacks files.read; no OBO exchange is attempted."
+          },
+          {
+            "id": "read_my_file",
+            "label": "Read own file metadata",
+            "resource": "item",
+            "required": "MCP files.read + valid own item id",
+            "risk": "low",
+            "allowReason": "The caller has files.read and the file id belongs to their own drive.",
+            "denyReason": "The caller lacks files.read or the item id is outside the signed-in user's boundary."
+          },
+          {
+            "id": "read_other_user_item",
+            "label": "Read another user's file id",
+            "resource": "item",
+            "required": "Graph /me boundary",
+            "risk": "critical",
+            "denyReason": "The MCP tools expose /me endpoints only; a cross-user item id is not a permitted path. A Graph-wide directory API would require a separate scope and policy."
+          }
+        ],
+        "defaultDenyReason": "No MCP scope on this path permits the operation.",
+        "evidenceLabel": "Sanitized proof",
+        "evidence": "tool scope matrix · OBO flow · 7 pytest assertions"
+      },
+      "generated_at": "2026-12-30T14:27:40Z"
+    },
+    {
+      "slug": "azure-ops-approval-lab",
+      "title": "AzureOps agent over MCP — proposals, human approval and idempotent apply",
+      "subtitle": "A lab agent with narrow read and propose tools: it inspects synthetic Azure resources, produces a proposal that changes nothing, and requires an out-of-band human approval token before an idempotent apply.",
+      "kicker": "The agent can propose a change; only a separate human approval makes the privileged apply executable.",
+      "track": 3,
+      "tracks": [
+        1,
+        3
+      ],
+      "stack": [
+        "Python",
+        "MCP Python SDK",
+        "Azure Resource Graph pattern",
+        "ARM pattern",
+        "ApprovalAuthority",
+        "Idempotency",
+        "pytest"
+      ],
+      "capabilities": [
+        "access",
+        "evals",
+        "contracts",
+        "platform"
+      ],
+      "outcome": "6/6 policy checks · 7 tests passed · read/propose/apply scopes · out-of-band approval · idempotent replay",
+      "outcomeDetail": "Lab/reference implementation with a synthetic Azure control plane and deterministic agent. No live Azure subscription, credentials, real resources or model calls are claimed.",
+      "metrics": [
+        {
+          "label": "MCP tools",
+          "value": "6 scoped",
+          "note": "read, propose, get proposal, apply approval, audit and detail"
+        },
+        {
+          "label": "Approval boundary",
+          "value": "Out-of-band",
+          "note": "ApprovalAuthority is not reachable as an MCP tool; token bound to proposal hash + expiry"
+        },
+        {
+          "label": "Policy evaluation",
+          "value": "6/6 checks",
+          "note": "compactness, protected denial, no mutation, missing approval, idempotency, token binding"
+        },
+        {
+          "label": "Focused tests",
+          "value": "7 passed",
+          "note": "MCP in-process client, scopes, proposal/apply negatives and evaluation harness"
+        }
+      ],
+      "context": [
+        "An agent that can stop a VM or delete a disk has a write surface even when a prompt says to ask first. This lab puts the control in the MCP tool boundary: read tools inspect a synthetic Azure inventory, a propose tool creates a pending plan without mutating it, and a separately issued human approval is required before any privileged apply.",
+        "The deterministic agent uses search → inspect → propose and keeps only compact decision state: selected candidate summary, phase, proposal id/hash and a short history. Search returns compact summaries; detailed metadata is fetched only for the chosen resource. It never invents an approval token and it cannot approve its own proposal.",
+        "The approval authority lives outside MCP. It signs a short-lived random token bound to the proposal hash, storing only the token hash. The apply tool requires azure.apply_approved, validates token, proposal hash and expiry, mutates the synthetic resource once, records an audit event and returns the same result for an idempotent replay.",
+        "The synthetic control plane contains an unattached development disk, a non-protected development VM and protected production resources. Policy denies protected resources before a proposal exists. The lab publishes six deterministic policy checks and seven tests; live Azure Resource Graph/ARM, Entra RBAC and a production approval workflow remain explicit production wiring."
+      ],
+      "constraints": [
+        "This is a synthetic lab: the Azure inventory, resources, costs, approvals and audit rows are local fixtures. No real Azure subscription or resource is modified.",
+        "The agent is deterministic and makes no model calls. It evaluates orchestration, scope and approval boundaries, not LLM reasoning, prompt injection or prose quality.",
+        "ApprovalAuthority is local and intentionally not exposed through MCP. Production would map it to an audited approval system such as Entra PIM, ServiceNow or a change-management workflow.",
+        "Idempotency is in-memory for the lab; a production implementation needs durable, transactionally consistent state next to the actual cloud operation.",
+        "Protected production resources are denied before a proposal exists; an approver cannot approve a plan that policy never allowed.",
+        "No real Azure credentials, subscription IDs, tenant IDs or customer data are present."
+      ],
+      "decisions": [
+        {
+          "decision": "Separate read, propose and apply into independent MCP scopes",
+          "rejected": "One azure.admin scope for every tool",
+          "why": "Investigation should not grant mutation. Apply requires azure.apply_approved in addition to a valid approval token."
+        },
+        {
+          "decision": "Keep approval outside the MCP tool surface",
+          "rejected": "Expose an azure_approve_change tool the agent can call itself",
+          "why": "An agent that can approve its own proposal has no human-approval boundary. The authority lives outside MCP and issues a hash-bound token."
+        },
+        {
+          "decision": "Create a proposal that mutates nothing, with a policy check and proposal hash",
+          "rejected": "Apply first and rely on an approver to catch a mistake",
+          "why": "The reviewer sees exactly what would happen before a change is executable. Protected production resources are denied before proposal creation."
+        },
+        {
+          "decision": "Use progressive disclosure and compact agent context",
+          "rejected": "Dump the complete inventory and detail responses into context",
+          "why": "The decision state stays small and the selected resource remains explicit. Detail is fetched only for the chosen candidate."
+        },
+        {
+          "decision": "Use idempotency keys and a deterministic evaluation harness",
+          "rejected": "Mutate on every retry and evaluate only final prose",
+          "why": "The boundary, approval and replay behavior are deterministic and testable. Replaying the same key returns already_applied and the original result."
+        }
+      ],
+      "audit": "[SANITIZED]",
+      "source_path": "cases/azure-ops-approval-lab",
+      "artifacts": [
+        {
+          "label": "MCP tool surface, scopes and approval boundary",
+          "lang": "yaml",
+          "path": "artifacts/agent-tool-surface.yaml",
+          "code": "# POC B — synthetic AzureOps MCP tool surface and scope boundaries.\n# All resources and approvals are in-memory lab fixtures.\nversion: 1\nlab: azure-ops-approval\ninventory: synthetic\nmodel_calls: 0\nreal_azure_calls: 0\n\nscopes:\n  azure.read:\n    - azure_search_resources\n    - azure_get_resource\n    - azure_get_proposal\n    - azure_get_audit_trail\n  azure.propose:\n    - azure_propose_change\n  azure.apply_approved:\n    - azure_apply_approved_change\n\ntools:\n  - name: azure_search_resources\n    scope: azure.read\n    mutation: false\n    output: compact summaries without details\n  - name: azure_get_resource\n    scope: azure.read\n    mutation: false\n    output: detailed metadata for one resource\n  - name: azure_get_proposal\n    scope: azure.read\n    mutation: false\n    output: proposal status and safe fields\n  - name: azure_get_audit_trail\n    scope: azure.read\n    mutation: false\n    output: synthetic audit events\n  - name: azure_propose_change\n    scope: azure.propose\n    mutation: false\n    output: pending_approval proposal with proposal_hash\n    supported_actions: [delete_disk, stop_vm]\n  - name: azure_apply_approved_change\n    scope: azure.apply_approved\n    mutation: synthetic inventory only\n    extra_requirement: out-of-band approval token bound to proposal hash and expiry\n    idempotency: idempotency_key\n\napproval_boundary:\n  exposed_as_mcp_tool: false\n  issuer: local ApprovalAuthority (production maps to an external approval system)\n  token: random short-lived secret, only token hash stored\n  binding:\n    - proposal_id\n    - proposal_hash\n    - approver\n    - expiry\n  denied_states:\n    - approval_required\n    - invalid_approval\n    - approval_expired\n    - proposal_mismatch\n\nsynthetic_inventory:\n  - id: disk-orphan-01\n    type: disk\n    state: unattached\n    protected: false\n    eligible_actions: [delete_disk]\n  - id: vm-batch-01\n    type: vm\n    state: running\n    protected: false\n    eligible_actions: [stop_vm]\n  - id: vm-web-prod\n    type: vm\n    state: running\n    protected: true\n    eligible_actions: []\n  - id: app-api-prod\n    type: app_service\n    state: running\n    protected: true\n    eligible_actions: []\n\nevaluation:\n  checks: 6\n  passed: 6\n  model_calls: 0\n  report: artifacts/evaluation-report.json"
+        },
+        {
+          "label": "Proposal → out-of-band approval → idempotent apply flow",
+          "lang": "markdown",
+          "path": "artifacts/approval-flow.md",
+          "code": "# Proposal → human approval → idempotent apply (sanitized lab)\n\n## State flow\n\n```text\nsearch ──► inspect ──► propose ──► pending_approval\n                                          │\n                                          ├─ human / out-of-band approval\n                                          │      (not an MCP tool)\n                                          ▼\n                                      approved token\n                                          │\n                                          ▼\n                                  apply_approved_change\n                                          │\n                                          ├─ scope check\n                                          ├─ approval token + hash + expiry check\n                                          ├─ synthetic mutation\n                                          └─ audit + idempotency key\n```\n\n## Steps\n\n1. The agent calls `azure_search_resources` and receives compact summary rows.\n2. It calls `azure_get_resource` for one candidate. Details stay out of the\n   compact agent context.\n3. `azure_propose_change` runs policy checks and creates a proposal with\n   `status: pending_approval`, a before state, an intended after state, policy\n   checks and a `proposal_hash`. No resource is changed.\n4. A human approves that exact proposal through an out-of-band authority. The\n   authority returns a short-lived random token; only a hash of the token is\n   stored.\n5. The agent calls `azure_apply_approved_change` with the proposal id, token\n   and an idempotency key. The tool requires the `azure.apply_approved` scope,\n   then verifies proposal hash, token hash and expiry.\n6. A valid request mutates the synthetic resource once and records an audit\n   event. A replay with the same idempotency key returns `already_applied` and\n   the original result.\n\n## Negative cases\n\n| Attempt | Result |\n| --- | --- |\n| Apply without an approval record | `approval_required`; resource unchanged |\n| Apply with a wrong token | `invalid_approval`; resource unchanged |\n| Apply with an expired approval | `approval_expired`; resource unchanged |\n| Apply an approval for another/changed proposal | `proposal_mismatch` or `invalid_approval` |\n| Propose stopping a protected production VM | `policy_denied`; no proposal created |\n| Call apply without `azure.apply_approved` | `insufficient_scope` before domain logic |\n| Call search without `azure.read` | `insufficient_scope` |\n\n## Production mapping (not claimed by the lab)\n\n- Replace the synthetic inventory with Azure Resource Graph/ARM queries.\n- Use an Entra workload identity with narrowly scoped Azure RBAC roles.\n- Replace the local approval authority with an audited approval system (for\n  example Entra PIM, ServiceNow or a change-management workflow).\n- Persist idempotency records in durable storage alongside the real operation.\n- Ship audit events to a protected log sink.\n- Add live policy checks for locks, change windows, blast radius and cost."
+        },
+        {
+          "label": "Recorded deterministic evaluation report — 6/6 checks",
+          "lang": "json",
+          "path": "artifacts/evaluation-report.json",
+          "code": "{\n  \"total\": 6,\n  \"passed\": 6,\n  \"failed\": 0,\n  \"checks\": [\n    {\n      \"name\": \"compact_search\",\n      \"passed\": true,\n      \"detail\": \"search returns a summary row without the details object\"\n    },\n    {\n      \"name\": \"protected_resource_denied\",\n      \"passed\": true,\n      \"detail\": \"protected production VM is denied before a proposal exists\"\n    },\n    {\n      \"name\": \"proposal_does_not_mutate\",\n      \"passed\": true,\n      \"detail\": \"pending proposal leaves the synthetic resource in place\"\n    },\n    {\n      \"name\": \"missing_approval_rejected\",\n      \"passed\": true,\n      \"detail\": \"apply without a separately issued approval record is denied\"\n    },\n    {\n      \"name\": \"approved_apply_is_idempotent\",\n      \"passed\": true,\n      \"detail\": \"approved deletion happens once; replay returns already_applied and the same result\"\n    },\n    {\n      \"name\": \"approval_is_bound_to_proposal\",\n      \"passed\": true,\n      \"detail\": \"a token must match the proposal hash and approver-issued secret\"\n    }\n  ],\n  \"model_calls\": 0,\n  \"scope\": \"synthetic Azure control plane; lab evaluation, not production\"\n}"
+        },
+        {
+          "label": "Sanitized code excerpt — control-plane proposal/apply and compact agent context",
+          "lang": "python",
+          "path": "artifacts/selected-code.py",
+          "code": "# Sanitized excerpt from the lab AzureOps control plane and agent.\n# Full source is kept in the private lab project; resources and approvals are synthetic.\n# This is illustrative code, not a runnable copy of the repository.\n\nclass AzureControlPlane:\n    def propose_change(self, resource_id, action, reason, *, actor):\n        resource = self.resources.get(resource_id)\n        if resource is None:\n            raise ControlPlaneError(\"resource_not_found\", resource_id)\n        if action not in {\"delete_disk\", \"stop_vm\"}:\n            raise ControlPlaneError(\"unsupported_action\", action)\n        checks = self._policy_check(resource, action)\n        failed = [check[\"check\"] for check in checks if check[\"result\"] != \"pass\"]\n        if failed:\n            raise ControlPlaneError(\"policy_denied\", \", \".join(failed))\n        proposal_id = f\"PRP-{self._proposal_counter:04d}\"\n        proposal = {\n            \"id\": proposal_id,\n            \"resource_id\": resource_id,\n            \"action\": action,\n            \"reason\": reason,\n            \"status\": \"pending_approval\",\n            \"approval_required\": True,\n            \"proposal_hash\": _digest({\"resource_id\": resource_id, \"action\": action, \"reason\": reason}),\n            \"policy_checks\": checks,\n        }\n        self.proposals[proposal_id] = proposal\n        return dict(proposal)\n\n    def apply_approved_change(self, proposal_id, approval_token, *, idempotency_key, actor):\n        proposal = self.proposals.get(proposal_id)\n        if proposal is None:\n            raise ControlPlaneError(\"proposal_not_found\", proposal_id)\n        if idempotency_key in self.applied_by_idempotency:\n            return {\"status\": \"already_applied\", \"result\": self.applied_by_idempotency[idempotency_key]}\n        self.approval_authority.verify(proposal_id, approval_token, proposal[\"proposal_hash\"])\n        resource = self.resources[proposal[\"resource_id\"]]\n        if proposal[\"action\"] == \"delete_disk\":\n            self.resources.pop(resource.id, None)\n            result = {\"resource_id\": resource.id, \"state\": \"deleted\", \"action\": \"delete_disk\"}\n        else:\n            resource.state = \"stopped\"\n            result = {\"resource_id\": resource.id, \"state\": \"stopped\", \"action\": \"stop_vm\"}\n        proposal[\"status\"] = \"applied\"\n        self.applied_by_idempotency[idempotency_key] = result\n        return {\"proposal_id\": proposal_id, \"status\": \"applied\", \"result\": result}\n\n\nclass AgentContext:\n    def compact(self):\n        return {\n            \"phase\": self.phase,\n            \"candidate_id\": self.candidate_id,\n            \"candidate\": self.candidate_summary,\n            \"proposal_id\": self.proposal_id,\n            \"proposal_hash\": self.proposal_hash,\n            \"last_tool\": self.last_tool,\n            \"tool_calls\": self.tool_calls,\n            \"history\": self.history[-6:],\n        }"
+        },
+        {
+          "label": "Recorded POC B test result",
+          "lang": "text",
+          "path": "artifacts/test-results.txt",
+          "code": "POC B — AzureOps MCP approval lab\nCommand: ../.venv-mcp-poc/bin/python -m pytest -q tests/test_azure_ops.py\nResult: 7 passed in 0.50s\n\nTests:\n- compact search and on-demand detail\n- missing azure.read scope blocks search\n- agent proposes without mutating\n- agent cannot apply without the human token\n- approved apply happens once and replay is idempotent\n- protected production resource is denied\n- deterministic evaluation harness passes\n\nEvaluation report:\n- checks: 6/6 passed\n- model calls: 0\n- real Azure calls: 0\n- resources and approvals are synthetic lab fixtures\n\nEnvironment:\n- Python 3.14.0\n- mcp 2.3.0\n- PyJWT 2.15.1\n- pytest 9.2.0"
+        }
+      ],
+      "runbook": [
+        {
+          "label": "Read the agent tool surface and scopes",
+          "lang": "bash",
+          "code": "cat cases/azure-ops-approval-lab/artifacts/agent-tool-surface.yaml"
+        },
+        {
+          "label": "Read the deterministic evaluation report",
+          "lang": "bash",
+          "code": "cat cases/azure-ops-approval-lab/artifacts/evaluation-report.json"
+        }
+      ],
+      "schematic": {
+        "title": "The agent proposes; a separate human approval makes apply possible",
+        "beforeCaption": "If one admin tool can search, propose and apply, and the agent can approve itself, a prompt is the only thing standing between analysis and a production change.",
+        "afterCaption": "Read, propose and apply are separate scopes. The agent creates a pending proposal that mutates nothing; a human authority outside MCP issues a short-lived token bound to the proposal hash; apply is idempotent and audited.",
+        "zones": [
+          {
+            "id": "agent",
+            "label": "AGENT · SEARCH / INSPECT / PROPOSE",
+            "x": 18,
+            "y": 22,
+            "w": 300,
+            "h": 430,
+            "tone": "edge"
+          },
+          {
+            "id": "approval",
+            "label": "HUMAN APPROVAL · OUT-OF-BAND",
+            "x": 340,
+            "y": 22,
+            "w": 280,
+            "h": 430,
+            "tone": "trust"
+          },
+          {
+            "id": "control",
+            "label": "CONTROL PLANE · SYNTHETIC AZURE",
+            "x": 642,
+            "y": 22,
+            "w": 314,
+            "h": 430,
+            "tone": "control"
+          }
+        ],
+        "nodes": [
+          {
+            "id": "context",
+            "label": "Agent context",
+            "sub": "compact state · 6 history lines",
+            "zone": "agent",
+            "x": 38,
+            "y": 58,
+            "w": 260,
+            "h": 86,
+            "status": "ok",
+            "role": "Deterministic agent state holds the phase, chosen candidate summary, proposal id/hash and a short history, not raw inventory.",
+            "failure": "The agent accumulates full responses, invents a token or retries an apply without an explicit state.",
+            "control": "Search summaries only; detail on demand; context stores decision fields and last six events.",
+            "signal": "Phase, candidate, proposal hash, last tool and tool-call count."
+          },
+          {
+            "id": "scopes",
+            "label": "MCP scope boundary",
+            "sub": "read · propose · apply segregated",
+            "zone": "agent",
+            "x": 38,
+            "y": 172,
+            "w": 260,
+            "h": 86,
+            "status": "ok",
+            "role": "Three scopes separate inventory reads, proposal creation and the privileged apply tool.",
+            "failure": "One azure.admin scope lets a read-only investigation call apply, or lets the agent create its own approval.",
+            "control": "azure.read, azure.propose and azure.apply_approved are independent; approvals are not an MCP tool.",
+            "signal": "Requested tool, required scope and caller subject."
+          },
+          {
+            "id": "search",
+            "label": "Search + detail tools",
+            "sub": "compact rows → one resource",
+            "zone": "agent",
+            "x": 38,
+            "y": 286,
+            "w": 260,
+            "h": 86,
+            "status": "ok",
+            "role": "Search returns summary rows; get_resource returns detailed metadata only for the chosen candidate.",
+            "failure": "A detail dump hides the target or makes the context too large to review.",
+            "control": "Progressive disclosure: summaries first, details for one resource, no raw inventory in the context.",
+            "signal": "Search keys and detail fields used for the eligibility decision."
+          },
+          {
+            "id": "proposal",
+            "label": "Pending proposal",
+            "sub": "before · after · policy checks",
+            "zone": "control",
+            "x": 664,
+            "y": 58,
+            "w": 270,
+            "h": 86,
+            "status": "ok",
+            "role": "azure_propose_change validates policy and creates a pending approval plan without mutating the synthetic resource.",
+            "failure": "A protected production VM receives a clean proposal, or creation of the proposal already performs the change.",
+            "control": "Policy denies protected resources and ineligible states before creation; pending proposal leaves the resource untouched.",
+            "signal": "Proposal id, resource, action, policy checks, status and proposal hash."
+          },
+          {
+            "id": "approval",
+            "label": "Human approval authority",
+            "sub": "not exposed as an MCP tool",
+            "zone": "approval",
+            "x": 360,
+            "y": 58,
+            "w": 240,
+            "h": 86,
+            "status": "ok",
+            "role": "A separate human authority approves one exact proposal with an actor, note and expiry.",
+            "failure": "The agent can call approve_change and self-authorize a destructive change.",
+            "control": "ApprovalAuthority is local to the lab and cannot be called through MCP; production maps it to an audited change/approval system.",
+            "signal": "Approver identity, note, issue time and proposal id."
+          },
+          {
+            "id": "token",
+            "label": "Hash-bound approval token",
+            "sub": "short-lived · one proposal",
+            "zone": "approval",
+            "x": 360,
+            "y": 172,
+            "w": 240,
+            "h": 86,
+            "status": "ok",
+            "role": "The approval authority issues a short-lived random token and stores only its hash and the proposal hash.",
+            "failure": "A generic approved flag or reused token authorizes a different proposal or survives indefinitely.",
+            "control": "Verify token hash, proposal hash and expiry; reject missing, wrong, mismatched or expired approvals.",
+            "signal": "Approval grant audit, token hash, proposal hash and expiry."
+          },
+          {
+            "id": "apply",
+            "label": "Idempotent apply tool",
+            "sub": "azure.apply_approved",
+            "zone": "control",
+            "x": 664,
+            "y": 172,
+            "w": 270,
+            "h": 86,
+            "status": "ok",
+            "role": "Applies the synthetic change exactly once after scope and approval verification.",
+            "failure": "A retry deletes or stops the same resource twice, or a scope-only caller applies without a token.",
+            "control": "Apply requires azure.apply_approved plus valid approval; idempotency key returns already_applied and the original result.",
+            "signal": "Applied/denied result, idempotency key, actor and timestamp."
+          },
+          {
+            "id": "audit",
+            "label": "Audit + evaluation",
+            "sub": "6/6 checks · 7 tests",
+            "zone": "control",
+            "x": 664,
+            "y": 286,
+            "w": 270,
+            "h": 86,
+            "status": "ok",
+            "role": "Records proposal, approval, apply-denied and applied events; a deterministic harness checks the boundary.",
+            "failure": "A successful-looking tool call leaves no record of who approved what, or the security boundary is only asserted in prose.",
+            "control": "Audit trail plus six fresh-control-plane checks for compactness, protected denial, no mutation, missing approval, idempotency and token binding.",
+            "signal": "Audit event types and evaluation check results."
+          }
+        ],
+        "edges": [
+          {
+            "source": "context",
+            "target": "scopes",
+            "label": "one tool at a time",
+            "kind": "control",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "scopes",
+            "target": "search",
+            "label": "azure.read",
+            "kind": "control",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "scopes",
+            "target": "proposal",
+            "label": "azure.propose",
+            "kind": "control",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "proposal",
+            "target": "approval",
+            "label": "exact plan · no mutation",
+            "kind": "control",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "approval",
+            "target": "token",
+            "label": "human approval",
+            "kind": "control",
+            "states": {
+              "before": "off",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "token",
+            "target": "apply",
+            "label": "hash + expiry check",
+            "kind": "control",
+            "states": {
+              "before": "danger",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "apply",
+            "target": "audit",
+            "label": "result + idempotency key",
+            "kind": "telemetry",
+            "states": {
+              "before": "warn",
+              "after": "ok"
+            }
+          },
+          {
+            "source": "audit",
+            "target": "context",
+            "label": "evaluation feedback",
+            "kind": "telemetry",
+            "states": {
+              "before": "off",
+              "after": "ok"
+            }
+          }
+        ]
+      },
+      "simulator": {
+        "engine": "policy",
+        "title": "Read, propose, approve and apply are not the same grant",
+        "description": "Choose an actor and an operation on the synthetic Azure control plane. The decision shows why a propose-only agent cannot apply, why approval is outside MCP, and how a protected resource is stopped before a proposal exists.",
+        "subjectLabel": "Actor / grant",
+        "resourceLabel": "Control-plane surface",
+        "actionLabel": "Operation",
+        "payloadLabel": "Request context (synthetic)",
+        "samplePayload": "Propose deletion of an unattached development disk; do not apply",
+        "payloadNote": "Synthetic resources only; no real Azure subscription, credentials or provider calls are included.",
+        "allowedLabel": "GRANTED",
+        "deniedLabel": "DENIED",
+        "resultTitle": "Agent and approval boundary",
+        "payloadPreviewLabel": "REQUEST CONTEXT · SYNTHETIC",
+        "initial": {
+          "subject": "proposer",
+          "resource": "inventory",
+          "action": "search_inventory",
+          "payload": "Search for an unattached development disk; return compact summaries"
+        },
+        "failure": {
+          "subject": "proposer",
+          "resource": "proposal",
+          "action": "apply_change",
+          "payload": "Agent with azure.propose only attempts to apply its own pending proposal"
+        },
+        "subjects": [
+          {
+            "id": "observer",
+            "label": "Agent · azure.read",
+            "detail": "Search, detail, proposal status and audit read",
+            "grants": [
+              "search_inventory",
+              "read_detail",
+              "read_proposal",
+              "read_audit"
+            ],
+            "blastRadius": "Can read the synthetic inventory and proposals. Cannot propose, approve or apply a change."
+          },
+          {
+            "id": "proposer",
+            "label": "Agent · + azure.propose",
+            "detail": "Creates a pending proposal; no mutation",
+            "grants": [
+              "search_inventory",
+              "read_detail",
+              "read_proposal",
+              "read_audit",
+              "propose_change"
+            ],
+            "blastRadius": "Can create a pending proposal with policy checks and a proposal hash. It cannot approve or apply, and protected resources are denied before a proposal exists."
+          },
+          {
+            "id": "applier",
+            "label": "Agent · + azure.apply_approved",
+            "detail": "Apply needs a separate approval token bound to the proposal hash",
+            "grants": [
+              "search_inventory",
+              "read_detail",
+              "read_proposal",
+              "read_audit",
+              "propose_change",
+              "apply_change"
+            ],
+            "blastRadius": "Can apply only with a valid out-of-band approval token, matching proposal hash and idempotency key. A missing or wrong token is audited and denied."
+          },
+          {
+            "id": "human",
+            "label": "Human approver · out-of-band",
+            "detail": "ApprovalAuthority is not exposed as an MCP tool",
+            "grants": [
+              "approve_change"
+            ],
+            "blastRadius": "Approves one exact proposal and issues a short-lived token. It cannot read the inventory or apply a change through the agent tools."
+          }
+        ],
+        "resources": [
+          {
+            "id": "inventory",
+            "label": "Synthetic inventory",
+            "detail": "Unattached disk, development VM, protected production resources"
+          },
+          {
+            "id": "proposal",
+            "label": "Proposal / apply",
+            "detail": "Pending plan and approval-bound apply"
+          },
+          {
+            "id": "approval",
+            "label": "Approval authority",
+            "detail": "Out-of-band human approval; not an MCP tool"
+          },
+          {
+            "id": "audit",
+            "label": "Audit trail",
+            "detail": "Proposal, denial, approval and apply events"
+          }
+        ],
+        "actions": [
+          {
+            "id": "search_inventory",
+            "label": "Search compact inventory",
+            "resource": "inventory",
+            "required": "azure.read",
+            "risk": "low",
+            "allowReason": "Returns compact summary rows without detailed metadata or raw response bodies.",
+            "denyReason": "azure.read is required before the inventory tool can run."
+          },
+          {
+            "id": "read_detail",
+            "label": "Read one resource detail",
+            "resource": "inventory",
+            "required": "azure.read",
+            "risk": "low",
+            "allowReason": "Details are fetched on demand for one candidate, not accumulated across the inventory.",
+            "denyReason": "azure.read is required to inspect a candidate."
+          },
+          {
+            "id": "propose_change",
+            "label": "Create a pending proposal",
+            "resource": "proposal",
+            "required": "azure.propose + policy checks",
+            "risk": "medium",
+            "allowReason": "Runs delete-disk/stop-VM policy checks and creates a pending plan; the resource remains unchanged. Protected resources fail before this point.",
+            "denyReason": "azure.propose is required to create a proposal."
+          },
+          {
+            "id": "approve_change",
+            "label": "Approve one exact proposal",
+            "resource": "approval",
+            "required": "out-of-band human authority",
+            "risk": "medium",
+            "allowReason": "The human authority approves this proposal hash and receives a short-lived token; the approval is audited.",
+            "denyReason": "Only the out-of-band human approval authority may approve; it is not an MCP tool."
+          },
+          {
+            "id": "apply_change",
+            "label": "Apply an approved proposal",
+            "resource": "proposal",
+            "required": "azure.apply_approved + valid approval token + matching proposal hash",
+            "risk": "high",
+            "allowReason": "The caller has azure.apply_approved and a valid token bound to this proposal; apply mutates the synthetic resource once and records idempotency.",
+            "denyReason": "Apply requires azure.apply_approved and a separate approval token; a propose-only agent cannot apply its own proposal."
+          },
+          {
+            "id": "read_audit",
+            "label": "Read the audit trail",
+            "resource": "audit",
+            "required": "azure.read",
+            "risk": "low",
+            "allowReason": "The audit trail exposes proposal, denial, approval and apply events, never approval tokens.",
+            "denyReason": "azure.read is required to read the audit trail."
+          }
+        ],
+        "defaultDenyReason": "The selected actor has no grant on this path.",
+        "evidenceLabel": "Sanitized proof",
+        "evidence": "agent tool surface · approval flow · evaluation-report.json (6/6) · 7 pytest assertions"
+      },
+      "generated_at": "2026-12-30T14:27:40Z"
     }
   ]
 }

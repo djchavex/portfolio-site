@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AzureOps agent over MCP — proposals, human approval and idempotent apply · Tiago Chaves</title>
+  <meta name="description" content="AzureOps agent over MCP — proposals, human approval and idempotent apply — A lab agent with narrow read and propose tools: it inspects synthetic Azure resources, produces a proposal that changes nothing, and requires an out-of-band human approval token before an idempotent apply. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=e4aaefcdb1">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="azure-ops-approval-lab">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 03</a><span aria-hidden="true">/</span>
+        <span aria-current="page">azure-ops-approval-lab</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 28 · T03 Internal Tooling &amp; Agent Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">AzureOps agent over MCP — proposals, human approval and idempotent apply</h1>
+      <p class="case-subtitle">A lab agent with narrow read and propose tools: it inspects synthetic Azure resources, produces a proposal that changes nothing, and requires an out-of-band human approval token before an idempotent apply.</p>
+      <p class="case-kicker">The agent can propose a change; only a separate human approval makes the privileged apply executable.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>azure-ops-approval-lab</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T03 · Internal Tooling &amp; Agent Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>Python</li><li>MCP Python SDK</li><li>Azure Resource Graph pattern</li><li>ARM pattern</li><li>ApprovalAuthority</li><li>Idempotency</li><li>pytest</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">6 scoped</span>
+  <span class="case-metric-label">MCP tools</span>
+  <span class="case-metric-note">read, propose, get proposal, apply approval, audit and detail</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">Out-of-band</span>
+  <span class="case-metric-label">Approval boundary</span>
+  <span class="case-metric-note">ApprovalAuthority is not reachable as an MCP tool; token bound to proposal hash + expiry</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">6/6 checks</span>
+  <span class="case-metric-label">Policy evaluation</span>
+  <span class="case-metric-note">compactness, protected denial, no mutation, missing approval, idempotency, token binding</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">7 passed</span>
+  <span class="case-metric-label">Focused tests</span>
+  <span class="case-metric-note">MCP in-process client, scopes, proposal/apply negatives and evaluation harness</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> 6/6 policy checks · 7 tests passed · read/propose/apply scopes · out-of-band approval · idempotent replay</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>An agent that can stop a VM or delete a disk has a write surface even when a prompt says to ask first. This lab puts the control in the MCP tool boundary: read tools inspect a synthetic Azure inventory, a propose tool creates a pending plan without mutating it, and a separately issued human approval is required before any privileged apply.</p><p>The deterministic agent uses search → inspect → propose and keeps only compact decision state: selected candidate summary, phase, proposal id/hash and a short history. Search returns compact summaries; detailed metadata is fetched only for the chosen resource. It never invents an approval token and it cannot approve its own proposal.</p><p>The approval authority lives outside MCP. It signs a short-lived random token bound to the proposal hash, storing only the token hash. The apply tool requires azure.apply_approved, validates token, proposal hash and expiry, mutates the synthetic resource once, records an audit event and returns the same result for an idempotent replay.</p><p>The synthetic control plane contains an unattached development disk, a non-protected development VM and protected production resources. Policy denies protected resources before a proposal exists. The lab publishes six deterministic policy checks and seven tests; live Azure Resource Graph/ARM, Entra RBAC and a production approval workflow remain explicit production wiring.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>This is a synthetic lab: the Azure inventory, resources, costs, approvals and audit rows are local fixtures. No real Azure subscription or resource is modified.</li><li>The agent is deterministic and makes no model calls. It evaluates orchestration, scope and approval boundaries, not LLM reasoning, prompt injection or prose quality.</li><li>ApprovalAuthority is local and intentionally not exposed through MCP. Production would map it to an audited approval system such as Entra PIM, ServiceNow or a change-management workflow.</li><li>Idempotency is in-memory for the lab; a production implementation needs durable, transactionally consistent state next to the actual cloud operation.</li><li>Protected production resources are denied before a proposal exists; an approver cannot approve a plan that policy never allowed.</li><li>No real Azure credentials, subscription IDs, tenant IDs or customer data are present.</li></ul>
+            <p class="constraint-foot">Lab/reference implementation with a synthetic Azure control plane and deterministic agent. No live Azure subscription, credentials, real resources or model calls are claimed.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>Agent context</strong> — Deterministic agent state holds the phase, chosen candidate summary, proposal id/hash and a short history, not raw inventory.</li><li><strong>MCP scope boundary</strong> — Three scopes separate inventory reads, proposal creation and the privileged apply tool.</li><li><strong>Search + detail tools</strong> — Search returns summary rows; get_resource returns detailed metadata only for the chosen candidate.</li><li><strong>Pending proposal</strong> — azure_propose_change validates policy and creates a pending approval plan without mutating the synthetic resource.</li><li><strong>Human approval authority</strong> — A separate human authority approves one exact proposal with an actor, note and expiry.</li><li><strong>Hash-bound approval token</strong> — The approval authority issues a short-lived random token and stores only its hash and the proposal hash.</li><li><strong>Idempotent apply tool</strong> — Applies the synthetic change exactly once after scope and approval verification.</li><li><strong>Audit + evaluation</strong> — Records proposal, approval, apply-denied and applied events; a deterministic harness checks the boundary.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Access boundary simulator</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="policy">
+          <div class="app-loading" role="status">Loading access boundary simulator…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Separate read, propose and apply into independent MCP scopes</th>
+  <td>One azure.admin scope for every tool</td>
+  <td>Investigation should not grant mutation. Apply requires azure.apply_approved in addition to a valid approval token.</td>
+</tr><tr>
+  <th scope="row">Keep approval outside the MCP tool surface</th>
+  <td>Expose an azure_approve_change tool the agent can call itself</td>
+  <td>An agent that can approve its own proposal has no human-approval boundary. The authority lives outside MCP and issues a hash-bound token.</td>
+</tr><tr>
+  <th scope="row">Create a proposal that mutates nothing, with a policy check and proposal hash</th>
+  <td>Apply first and rely on an approver to catch a mistake</td>
+  <td>The reviewer sees exactly what would happen before a change is executable. Protected production resources are denied before proposal creation.</td>
+</tr><tr>
+  <th scope="row">Use progressive disclosure and compact agent context</th>
+  <td>Dump the complete inventory and detail responses into context</td>
+  <td>The decision state stays small and the selected resource remains explicit. Detail is fetched only for the chosen candidate.</td>
+</tr><tr>
+  <th scope="row">Use idempotency keys and a deterministic evaluation harness</th>
+  <td>Mutate on every retry and evaluate only final prose</td>
+  <td>The boundary, approval and replay behavior are deterministic and testable. Replaying the same key returns already_applied and the original result.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · yaml</span>
+      <h3>MCP tool surface, scopes and approval boundary</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/agent-tool-surface.yaml</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy MCP tool surface, scopes and approval boundary">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1"><span class="tok-comment"># POC B — synthetic AzureOps MCP tool surface and scope boundaries.</span>
+<span class="tok-comment"># All resources and approvals are in-memory lab fixtures.</span>
+version: <span class="tok-number">1</span>
+lab: azure<span class="tok-punct">-</span>ops<span class="tok-punct">-</span>approval
+inventory: synthetic
+model_calls: <span class="tok-number">0</span>
+real_azure_calls: <span class="tok-number">0</span>
+
+scopes:
+  azure.read:
+    <span class="tok-punct">-</span> azure_search_resources
+    <span class="tok-punct">-</span> azure_get_resource
+    <span class="tok-punct">-</span> azure_get_proposal
+    <span class="tok-punct">-</span> azure_get_audit_trail
+  azure.propose:
+    <span class="tok-punct">-</span> azure_propose_change
+  azure.apply_approved:
+    <span class="tok-punct">-</span> azure_apply_approved_change
+
+tools:
+  <span class="tok-punct">-</span> name<span class="tok-punct">:</span> azure_search_resources
+    scope: azure.read
+    mutation: <span class="tok-keyword">false</span>
+    output: compact summaries without details
+  <span class="tok-punct">-</span> name<span class="tok-punct">:</span> azure_get_resource
+    scope: azure.read
+    mutation: <span class="tok-keyword">false</span>
+    output: detailed metadata for one resource
+  <span class="tok-punct">-</span> name<span class="tok-punct">:</span> azure_get_proposal
+    scope: azure.read
+    mutation: <span class="tok-keyword">false</span>
+    output: proposal status and safe fields
+  <span class="tok-punct">-</span> name<span class="tok-punct">:</span> azure_get_audit_trail
+    scope: azure.read
+    mutation: <span class="tok-keyword">false</span>
+    output: synthetic audit events
+  <span class="tok-punct">-</span> name<span class="tok-punct">:</span> azure_propose_change
+    scope: azure.propose
+    mutation: <span class="tok-keyword">false</span>
+    output: pending_approval proposal with proposal_hash
+    supported_actions: <span class="tok-punct">[</span>delete_disk<span class="tok-punct">,</span> stop_vm<span class="tok-punct">]</span>
+  <span class="tok-punct">-</span> name<span class="tok-punct">:</span> azure_apply_approved_change
+    scope: azure.apply_approved
+    mutation: synthetic inventory only
+    extra_requirement: out<span class="tok-punct">-</span>of<span class="tok-punct">-</span>band approval token bound to proposal hash and expiry
+    idempotency: idempotency_key
+
+approval_boundary:
+  exposed_as_mcp_tool: <span class="tok-keyword">false</span>
+  issuer: local ApprovalAuthority (production maps to an external approval system)
+  token: random short<span class="tok-punct">-</span>lived secret<span class="tok-punct">,</span> only token hash stored
+  binding:
+    <span class="tok-punct">-</span> proposal_id
+    <span class="tok-punct">-</span> proposal_hash
+    <span class="tok-punct">-</span> approver
+    <span class="tok-punct">-</span> expiry
+  denied_states:
+    <span class="tok-punct">-</span> approval_required
+    <span class="tok-punct">-</span> invalid_approval
+    <span class="tok-punct">-</span> approval_expired
+    <span class="tok-punct">-</span> proposal_mismatch
+
+synthetic_inventory:
+  <span class="tok-punct">-</span> id<span class="tok-punct">:</span> disk<span class="tok-punct">-</span>orphan<span class="tok-punct">-</span><span class="tok-number">01</span>
+    type: disk
+    state: unattached
+    protected: <span class="tok-keyword">false</span>
+    eligible_actions: <span class="tok-punct">[</span>delete_disk<span class="tok-punct">]</span>
+  <span class="tok-punct">-</span> id<span class="tok-punct">:</span> vm<span class="tok-punct">-</span>batch<span class="tok-punct">-</span><span class="tok-number">01</span>
+    type: vm
+    state: running
+    protected: <span class="tok-keyword">false</span>
+    eligible_actions: <span class="tok-punct">[</span>stop_vm<span class="tok-punct">]</span>
+  <span class="tok-punct">-</span> id<span class="tok-punct">:</span> vm<span class="tok-punct">-</span>web<span class="tok-punct">-</span>prod
+    type: vm
+    state: running
+    protected: <span class="tok-keyword">true</span>
+    eligible_actions: <span class="tok-punct">[</span><span class="tok-punct">]</span>
+  <span class="tok-punct">-</span> id<span class="tok-punct">:</span> app<span class="tok-punct">-</span>api<span class="tok-punct">-</span>prod
+    type: app_service
+    state: running
+    protected: <span class="tok-keyword">true</span>
+    eligible_actions: <span class="tok-punct">[</span><span class="tok-punct">]</span>
+
+evaluation:
+  checks: <span class="tok-number">6</span>
+  passed: <span class="tok-number">6</span>
+  model_calls: <span class="tok-number">0</span>
+  report: artifacts/evaluation<span class="tok-punct">-</span>report.json</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · markdown</span>
+      <h3>Proposal → out-of-band approval → idempotent apply flow</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/approval-flow.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Proposal → out-of-band approval → idempotent apply flow">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-heading"># Proposal → human approval → idempotent apply (sanitized lab)
+</span>
+<span class="tok-heading">## State flow
+</span>
+```text
+search ──► inspect ──► propose ──► pending_approval
+                                          │
+                                          ├─ human / out-of-band approval
+                                          │      (not an MCP tool)
+                                          ▼
+                                      approved token
+                                          │
+                                          ▼
+                                  apply_approved_change
+                                          │
+                                          ├─ scope check
+                                          ├─ approval token + hash + expiry check
+                                          ├─ synthetic mutation
+                                          └─ audit + idempotency key
+```
+
+<span class="tok-heading">## Steps
+</span>
+1. The agent calls <span class="tok-string">`azure_search_resources`</span> and receives compact summary rows.
+2. It calls <span class="tok-string">`azure_get_resource`</span> for one candidate. Details stay out of the
+   compact agent context.
+3. <span class="tok-string">`azure_propose_change`</span> runs policy checks and creates a proposal with
+   <span class="tok-string">`status: pending_approval`</span>, a before state, an intended after state, policy
+   checks and a <span class="tok-string">`proposal_hash`</span>. No resource is changed.
+4. A human approves that exact proposal through an out-of-band authority. The
+   authority returns a short-lived random token; only a hash of the token is
+   stored.
+5. The agent calls <span class="tok-string">`azure_apply_approved_change`</span> with the proposal id, token
+   and an idempotency key. The tool requires the <span class="tok-string">`azure.apply_approved`</span> scope,
+   then verifies proposal hash, token hash and expiry.
+6. A valid request mutates the synthetic resource once and records an audit
+   event. A replay with the same idempotency key returns <span class="tok-string">`already_applied`</span> and
+   the original result.
+
+<span class="tok-heading">## Negative cases
+</span>
+<span class="tok-table">| Attempt | Result |
+</span><span class="tok-table">| --- | --- |
+</span><span class="tok-table">| Apply without an approval record | <span class="tok-string">`approval_required`</span>; resource unchanged |
+</span><span class="tok-table">| Apply with a wrong token | <span class="tok-string">`invalid_approval`</span>; resource unchanged |
+</span><span class="tok-table">| Apply with an expired approval | <span class="tok-string">`approval_expired`</span>; resource unchanged |
+</span><span class="tok-table">| Apply an approval for another/changed proposal | <span class="tok-string">`proposal_mismatch`</span> or <span class="tok-string">`invalid_approval`</span> |
+</span><span class="tok-table">| Propose stopping a protected production VM | <span class="tok-string">`policy_denied`</span>; no proposal created |
+</span><span class="tok-table">| Call apply without <span class="tok-string">`azure.apply_approved`</span> | <span class="tok-string">`insufficient_scope`</span> before domain logic |
+</span><span class="tok-table">| Call search without <span class="tok-string">`azure.read`</span> | <span class="tok-string">`insufficient_scope`</span> |
+</span>
+<span class="tok-heading">## Production mapping (not claimed by the lab)
+</span>
+- Replace the synthetic inventory with Azure Resource Graph/ARM queries.
+- Use an Entra workload identity with narrowly scoped Azure RBAC roles.
+- Replace the local approval authority with an audited approval system (for
+  example Entra PIM, ServiceNow or a change-management workflow).
+- Persist idempotency records in durable storage alongside the real operation.
+- Ship audit events to a protected log sink.
+- Add live policy checks for locks, change windows, blast radius and cost.</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 03 · json</span>
+      <h3>Recorded deterministic evaluation report — 6/6 checks</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/evaluation-report.json</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-3" aria-label="Copy Recorded deterministic evaluation report — 6/6 checks">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-3"><span class="tok-punct">{</span>
+  <span class="tok-key">&quot;total&quot;</span><span class="tok-punct">:</span> <span class="tok-number">6</span><span class="tok-punct">,</span>
+  <span class="tok-key">&quot;passed&quot;</span><span class="tok-punct">:</span> <span class="tok-number">6</span><span class="tok-punct">,</span>
+  <span class="tok-key">&quot;failed&quot;</span><span class="tok-punct">:</span> <span class="tok-number">0</span><span class="tok-punct">,</span>
+  <span class="tok-key">&quot;checks&quot;</span><span class="tok-punct">:</span> <span class="tok-punct">[</span>
+    <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;name&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;compact_search&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;passed&quot;</span><span class="tok-punct">:</span> <span class="tok-keyword">true</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;detail&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;search returns a summary row without the details object&quot;</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;name&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;protected_resource_denied&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;passed&quot;</span><span class="tok-punct">:</span> <span class="tok-keyword">true</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;detail&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;protected production VM is denied before a proposal exists&quot;</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;name&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;proposal_does_not_mutate&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;passed&quot;</span><span class="tok-punct">:</span> <span class="tok-keyword">true</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;detail&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;pending proposal leaves the synthetic resource in place&quot;</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;name&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;missing_approval_rejected&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;passed&quot;</span><span class="tok-punct">:</span> <span class="tok-keyword">true</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;detail&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;apply without a separately issued approval record is denied&quot;</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;name&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;approved_apply_is_idempotent&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;passed&quot;</span><span class="tok-punct">:</span> <span class="tok-keyword">true</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;detail&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;approved deletion happens once; replay returns already_applied and the same result&quot;</span>
+    <span class="tok-punct">}</span><span class="tok-punct">,</span>
+    <span class="tok-punct">{</span>
+      <span class="tok-key">&quot;name&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;approval_is_bound_to_proposal&quot;</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;passed&quot;</span><span class="tok-punct">:</span> <span class="tok-keyword">true</span><span class="tok-punct">,</span>
+      <span class="tok-key">&quot;detail&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;a token must match the proposal hash and approver-issued secret&quot;</span>
+    <span class="tok-punct">}</span>
+  <span class="tok-punct">]</span><span class="tok-punct">,</span>
+  <span class="tok-key">&quot;model_calls&quot;</span><span class="tok-punct">:</span> <span class="tok-number">0</span><span class="tok-punct">,</span>
+  <span class="tok-key">&quot;scope&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;synthetic Azure control plane; lab evaluation, not production&quot;</span>
+<span class="tok-punct">}</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 04 · python</span>
+      <h3>Sanitized code excerpt — control-plane proposal/apply and compact agent context</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/selected-code.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-4" aria-label="Copy Sanitized code excerpt — control-plane proposal/apply and compact agent context">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-4"><span class="tok-comment"># Sanitized excerpt from the lab AzureOps control plane and agent.</span>
+<span class="tok-comment"># Full source is kept in the private lab project; resources and approvals are synthetic.</span>
+<span class="tok-comment"># This is illustrative code, not a runnable copy of the repository.</span>
+
+<span class="tok-keyword">class</span> AzureControlPlane<span class="tok-punct">:</span>
+    <span class="tok-keyword">def</span> propose_change<span class="tok-punct">(</span>self<span class="tok-punct">,</span> resource_id<span class="tok-punct">,</span> action<span class="tok-punct">,</span> reason<span class="tok-punct">,</span> <span class="tok-punct">*</span><span class="tok-punct">,</span> actor<span class="tok-punct">)</span><span class="tok-punct">:</span>
+        resource <span class="tok-punct">=</span> self<span class="tok-punct">.</span>resources<span class="tok-punct">.</span>get<span class="tok-punct">(</span>resource_id<span class="tok-punct">)</span>
+        <span class="tok-keyword">if</span> resource <span class="tok-keyword">is</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+            <span class="tok-keyword">raise</span> ControlPlaneError<span class="tok-punct">(</span><span class="tok-string">&quot;resource_not_found&quot;</span><span class="tok-punct">,</span> resource_id<span class="tok-punct">)</span>
+        <span class="tok-keyword">if</span> action <span class="tok-keyword">not</span> <span class="tok-keyword">in</span> <span class="tok-punct">{</span><span class="tok-string">&quot;delete_disk&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;stop_vm&quot;</span><span class="tok-punct">}</span><span class="tok-punct">:</span>
+            <span class="tok-keyword">raise</span> ControlPlaneError<span class="tok-punct">(</span><span class="tok-string">&quot;unsupported_action&quot;</span><span class="tok-punct">,</span> action<span class="tok-punct">)</span>
+        checks <span class="tok-punct">=</span> self<span class="tok-punct">.</span>_policy_check<span class="tok-punct">(</span>resource<span class="tok-punct">,</span> action<span class="tok-punct">)</span>
+        failed <span class="tok-punct">=</span> <span class="tok-punct">[</span>check<span class="tok-punct">[</span><span class="tok-string">&quot;check&quot;</span><span class="tok-punct">]</span> <span class="tok-keyword">for</span> check <span class="tok-keyword">in</span> checks <span class="tok-keyword">if</span> check<span class="tok-punct">[</span><span class="tok-string">&quot;result&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">!=</span> <span class="tok-string">&quot;pass&quot;</span><span class="tok-punct">]</span>
+        <span class="tok-keyword">if</span> failed<span class="tok-punct">:</span>
+            <span class="tok-keyword">raise</span> ControlPlaneError<span class="tok-punct">(</span><span class="tok-string">&quot;policy_denied&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;, &quot;</span><span class="tok-punct">.</span>join<span class="tok-punct">(</span>failed<span class="tok-punct">)</span><span class="tok-punct">)</span>
+        proposal_id <span class="tok-punct">=</span> <span class="tok-string">f&quot;</span><span class="tok-string">PRP-</span><span class="tok-punct">{</span>self<span class="tok-punct">.</span>_proposal_counter<span class="tok-punct">:</span><span class="tok-string">04d</span><span class="tok-punct">}</span><span class="tok-string">&quot;</span>
+        proposal <span class="tok-punct">=</span> <span class="tok-punct">{</span>
+            <span class="tok-string">&quot;id&quot;</span><span class="tok-punct">:</span> proposal_id<span class="tok-punct">,</span>
+            <span class="tok-string">&quot;resource_id&quot;</span><span class="tok-punct">:</span> resource_id<span class="tok-punct">,</span>
+            <span class="tok-string">&quot;action&quot;</span><span class="tok-punct">:</span> action<span class="tok-punct">,</span>
+            <span class="tok-string">&quot;reason&quot;</span><span class="tok-punct">:</span> reason<span class="tok-punct">,</span>
+            <span class="tok-string">&quot;status&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;pending_approval&quot;</span><span class="tok-punct">,</span>
+            <span class="tok-string">&quot;approval_required&quot;</span><span class="tok-punct">:</span> <span class="tok-keyword">True</span><span class="tok-punct">,</span>
+            <span class="tok-string">&quot;proposal_hash&quot;</span><span class="tok-punct">:</span> _digest<span class="tok-punct">(</span><span class="tok-punct">{</span><span class="tok-string">&quot;resource_id&quot;</span><span class="tok-punct">:</span> resource_id<span class="tok-punct">,</span> <span class="tok-string">&quot;action&quot;</span><span class="tok-punct">:</span> action<span class="tok-punct">,</span> <span class="tok-string">&quot;reason&quot;</span><span class="tok-punct">:</span> reason<span class="tok-punct">}</span><span class="tok-punct">)</span><span class="tok-punct">,</span>
+            <span class="tok-string">&quot;policy_checks&quot;</span><span class="tok-punct">:</span> checks<span class="tok-punct">,</span>
+        <span class="tok-punct">}</span>
+        self<span class="tok-punct">.</span>proposals<span class="tok-punct">[</span>proposal_id<span class="tok-punct">]</span> <span class="tok-punct">=</span> proposal
+        <span class="tok-keyword">return</span> dict<span class="tok-punct">(</span>proposal<span class="tok-punct">)</span>
+
+    <span class="tok-keyword">def</span> apply_approved_change<span class="tok-punct">(</span>self<span class="tok-punct">,</span> proposal_id<span class="tok-punct">,</span> approval_token<span class="tok-punct">,</span> <span class="tok-punct">*</span><span class="tok-punct">,</span> idempotency_key<span class="tok-punct">,</span> actor<span class="tok-punct">)</span><span class="tok-punct">:</span>
+        proposal <span class="tok-punct">=</span> self<span class="tok-punct">.</span>proposals<span class="tok-punct">.</span>get<span class="tok-punct">(</span>proposal_id<span class="tok-punct">)</span>
+        <span class="tok-keyword">if</span> proposal <span class="tok-keyword">is</span> <span class="tok-keyword">None</span><span class="tok-punct">:</span>
+            <span class="tok-keyword">raise</span> ControlPlaneError<span class="tok-punct">(</span><span class="tok-string">&quot;proposal_not_found&quot;</span><span class="tok-punct">,</span> proposal_id<span class="tok-punct">)</span>
+        <span class="tok-keyword">if</span> idempotency_key <span class="tok-keyword">in</span> self<span class="tok-punct">.</span>applied_by_idempotency<span class="tok-punct">:</span>
+            <span class="tok-keyword">return</span> <span class="tok-punct">{</span><span class="tok-string">&quot;status&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;already_applied&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;result&quot;</span><span class="tok-punct">:</span> self<span class="tok-punct">.</span>applied_by_idempotency<span class="tok-punct">[</span>idempotency_key<span class="tok-punct">]</span><span class="tok-punct">}</span>
+        self<span class="tok-punct">.</span>approval_authority<span class="tok-punct">.</span>verify<span class="tok-punct">(</span>proposal_id<span class="tok-punct">,</span> approval_token<span class="tok-punct">,</span> proposal<span class="tok-punct">[</span><span class="tok-string">&quot;proposal_hash&quot;</span><span class="tok-punct">]</span><span class="tok-punct">)</span>
+        resource <span class="tok-punct">=</span> self<span class="tok-punct">.</span>resources<span class="tok-punct">[</span>proposal<span class="tok-punct">[</span><span class="tok-string">&quot;resource_id&quot;</span><span class="tok-punct">]</span><span class="tok-punct">]</span>
+        <span class="tok-keyword">if</span> proposal<span class="tok-punct">[</span><span class="tok-string">&quot;action&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">==</span> <span class="tok-string">&quot;delete_disk&quot;</span><span class="tok-punct">:</span>
+            self<span class="tok-punct">.</span>resources<span class="tok-punct">.</span>pop<span class="tok-punct">(</span>resource<span class="tok-punct">.</span>id<span class="tok-punct">,</span> <span class="tok-keyword">None</span><span class="tok-punct">)</span>
+            result <span class="tok-punct">=</span> <span class="tok-punct">{</span><span class="tok-string">&quot;resource_id&quot;</span><span class="tok-punct">:</span> resource<span class="tok-punct">.</span>id<span class="tok-punct">,</span> <span class="tok-string">&quot;state&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;deleted&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;action&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;delete_disk&quot;</span><span class="tok-punct">}</span>
+        <span class="tok-keyword">else</span><span class="tok-punct">:</span>
+            resource<span class="tok-punct">.</span>state <span class="tok-punct">=</span> <span class="tok-string">&quot;stopped&quot;</span>
+            result <span class="tok-punct">=</span> <span class="tok-punct">{</span><span class="tok-string">&quot;resource_id&quot;</span><span class="tok-punct">:</span> resource<span class="tok-punct">.</span>id<span class="tok-punct">,</span> <span class="tok-string">&quot;state&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;stopped&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;action&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;stop_vm&quot;</span><span class="tok-punct">}</span>
+        proposal<span class="tok-punct">[</span><span class="tok-string">&quot;status&quot;</span><span class="tok-punct">]</span> <span class="tok-punct">=</span> <span class="tok-string">&quot;applied&quot;</span>
+        self<span class="tok-punct">.</span>applied_by_idempotency<span class="tok-punct">[</span>idempotency_key<span class="tok-punct">]</span> <span class="tok-punct">=</span> result
+        <span class="tok-keyword">return</span> <span class="tok-punct">{</span><span class="tok-string">&quot;proposal_id&quot;</span><span class="tok-punct">:</span> proposal_id<span class="tok-punct">,</span> <span class="tok-string">&quot;status&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;applied&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;result&quot;</span><span class="tok-punct">:</span> result<span class="tok-punct">}</span>
+
+
+<span class="tok-keyword">class</span> AgentContext<span class="tok-punct">:</span>
+    <span class="tok-keyword">def</span> compact<span class="tok-punct">(</span>self<span class="tok-punct">)</span><span class="tok-punct">:</span>
+        <span class="tok-keyword">return</span> <span class="tok-punct">{</span>
+            <span class="tok-string">&quot;phase&quot;</span><span class="tok-punct">:</span> self<span class="tok-punct">.</span>phase<span class="tok-punct">,</span>
+            <span class="tok-string">&quot;candidate_id&quot;</span><span class="tok-punct">:</span> self<span class="tok-punct">.</span>candidate_id<span class="tok-punct">,</span>
+            <span class="tok-string">&quot;candidate&quot;</span><span class="tok-punct">:</span> self<span class="tok-punct">.</span>candidate_summary<span class="tok-punct">,</span>
+            <span class="tok-string">&quot;proposal_id&quot;</span><span class="tok-punct">:</span> self<span class="tok-punct">.</span>proposal_id<span class="tok-punct">,</span>
+            <span class="tok-string">&quot;proposal_hash&quot;</span><span class="tok-punct">:</span> self<span class="tok-punct">.</span>proposal_hash<span class="tok-punct">,</span>
+            <span class="tok-string">&quot;last_tool&quot;</span><span class="tok-punct">:</span> self<span class="tok-punct">.</span>last_tool<span class="tok-punct">,</span>
+            <span class="tok-string">&quot;tool_calls&quot;</span><span class="tok-punct">:</span> self<span class="tok-punct">.</span>tool_calls<span class="tok-punct">,</span>
+            <span class="tok-string">&quot;history&quot;</span><span class="tok-punct">:</span> self<span class="tok-punct">.</span>history<span class="tok-punct">[</span><span class="tok-punct">-</span><span class="tok-number">6</span><span class="tok-punct">:</span><span class="tok-punct">]</span><span class="tok-punct">,</span>
+        <span class="tok-punct">}</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 05 · text</span>
+      <h3>Recorded POC B test result</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/test-results.txt</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-5" aria-label="Copy Recorded POC B test result">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-5">POC B — AzureOps MCP approval lab
+Command: ../.venv-mcp-poc/bin/python -m pytest -q tests/test_azure_ops.py
+Result: 7 passed in 0.50s
+
+Tests:
+- compact search and on-demand detail
+- missing azure.read scope blocks search
+- agent proposes without mutating
+- agent cannot apply without the human token
+- approved apply happens once and replay is idempotent
+- protected production resource is denied
+- deterministic evaluation harness passes
+
+Evaluation report:
+- checks: 6/6 passed
+- model calls: 0
+- real Azure calls: 0
+- resources and approvals are synthetic lab fixtures
+
+Environment:
+- Python 3.14.0
+- mcp 2.3.0
+- PyJWT 2.15.1
+- pytest 9.2.0</code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Read the agent tool surface and scopes</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Read the agent tool surface and scopes">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1">cat cases/azure-ops-approval-lab/artifacts/agent-tool-surface.yaml</code></pre>
+</article><article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 02 · reproduce</span>
+      <h3>Read the deterministic evaluation report</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-2" aria-label="Copy Read the deterministic evaluation report">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-2">cat cases/azure-ops-approval-lab/artifacts/evaluation-report.json</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/azure-ops-approval-lab/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../entra-graph-mcp-lab/"><span class="mini-label">← Previous</span><strong>Entra ID to Microsoft Graph over MCP — delegated scope lab</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <span class="pager-link pager-next is-empty" aria-hidden="true"></span>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"azure-ops-approval-lab","title":"AzureOps agent over MCP — proposals, human approval and idempotent apply","subtitle":"A lab agent with narrow read and propose tools: it inspects synthetic Azure resources, produces a proposal that changes nothing, and requires an out-of-band human approval token before an idempotent apply.","kicker":"The agent can propose a change; only a separate human approval makes the privileged apply executable.","track":3,"tracks":[1,3],"stack":["Python","MCP Python SDK","Azure Resource Graph pattern","ARM pattern","ApprovalAuthority","Idempotency","pytest"],"capabilities":["access","evals","contracts","platform"],"outcome":"6/6 policy checks · 7 tests passed · read/propose/apply scopes · out-of-band approval · idempotent replay","outcomeDetail":"Lab/reference implementation with a synthetic Azure control plane and deterministic agent. No live Azure subscription, credentials, real resources or model calls are claimed.","metrics":[{"label":"MCP tools","value":"6 scoped","note":"read, propose, get proposal, apply approval, audit and detail"},{"label":"Approval boundary","value":"Out-of-band","note":"ApprovalAuthority is not reachable as an MCP tool; token bound to proposal hash + expiry"},{"label":"Policy evaluation","value":"6/6 checks","note":"compactness, protected denial, no mutation, missing approval, idempotency, token binding"},{"label":"Focused tests","value":"7 passed","note":"MCP in-process client, scopes, proposal/apply negatives and evaluation harness"}],"context":["An agent that can stop a VM or delete a disk has a write surface even when a prompt says to ask first. This lab puts the control in the MCP tool boundary: read tools inspect a synthetic Azure inventory, a propose tool creates a pending plan without mutating it, and a separately issued human approval is required before any privileged apply.","The deterministic agent uses search → inspect → propose and keeps only compact decision state: selected candidate summary, phase, proposal id/hash and a short history. Search returns compact summaries; detailed metadata is fetched only for the chosen resource. It never invents an approval token and it cannot approve its own proposal.","The approval authority lives outside MCP. It signs a short-lived random token bound to the proposal hash, storing only the token hash. The apply tool requires azure.apply_approved, validates token, proposal hash and expiry, mutates the synthetic resource once, records an audit event and returns the same result for an idempotent replay.","The synthetic control plane contains an unattached development disk, a non-protected development VM and protected production resources. Policy denies protected resources before a proposal exists. The lab publishes six deterministic policy checks and seven tests; live Azure Resource Graph/ARM, Entra RBAC and a production approval workflow remain explicit production wiring."],"constraints":["This is a synthetic lab: the Azure inventory, resources, costs, approvals and audit rows are local fixtures. No real Azure subscription or resource is modified.","The agent is deterministic and makes no model calls. It evaluates orchestration, scope and approval boundaries, not LLM reasoning, prompt injection or prose quality.","ApprovalAuthority is local and intentionally not exposed through MCP. Production would map it to an audited approval system such as Entra PIM, ServiceNow or a change-management workflow.","Idempotency is in-memory for the lab; a production implementation needs durable, transactionally consistent state next to the actual cloud operation.","Protected production resources are denied before a proposal exists; an approver cannot approve a plan that policy never allowed.","No real Azure credentials, subscription IDs, tenant IDs or customer data are present."],"decisions":[{"decision":"Separate read, propose and apply into independent MCP scopes","rejected":"One azure.admin scope for every tool","why":"Investigation should not grant mutation. Apply requires azure.apply_approved in addition to a valid approval token."},{"decision":"Keep approval outside the MCP tool surface","rejected":"Expose an azure_approve_change tool the agent can call itself","why":"An agent that can approve its own proposal has no human-approval boundary. The authority lives outside MCP and issues a hash-bound token."},{"decision":"Create a proposal that mutates nothing, with a policy check and proposal hash","rejected":"Apply first and rely on an approver to catch a mistake","why":"The reviewer sees exactly what would happen before a change is executable. Protected production resources are denied before proposal creation."},{"decision":"Use progressive disclosure and compact agent context","rejected":"Dump the complete inventory and detail responses into context","why":"The decision state stays small and the selected resource remains explicit. Detail is fetched only for the chosen candidate."},{"decision":"Use idempotency keys and a deterministic evaluation harness","rejected":"Mutate on every retry and evaluate only final prose","why":"The boundary, approval and replay behavior are deterministic and testable. Replaying the same key returns already_applied and the original result."}],"audit":"[SANITIZED]","source_path":"cases/azure-ops-approval-lab","artifacts":[{"label":"MCP tool surface, scopes and approval boundary","lang":"yaml","path":"artifacts/agent-tool-surface.yaml","code":"# POC B — synthetic AzureOps MCP tool surface and scope boundaries.\n# All resources and approvals are in-memory lab fixtures.\nversion: 1\nlab: azure-ops-approval\ninventory: synthetic\nmodel_calls: 0\nreal_azure_calls: 0\n\nscopes:\n  azure.read:\n    - azure_search_resources\n    - azure_get_resource\n    - azure_get_proposal\n    - azure_get_audit_trail\n  azure.propose:\n    - azure_propose_change\n  azure.apply_approved:\n    - azure_apply_approved_change\n\ntools:\n  - name: azure_search_resources\n    scope: azure.read\n    mutation: false\n    output: compact summaries without details\n  - name: azure_get_resource\n    scope: azure.read\n    mutation: false\n    output: detailed metadata for one resource\n  - name: azure_get_proposal\n    scope: azure.read\n    mutation: false\n    output: proposal status and safe fields\n  - name: azure_get_audit_trail\n    scope: azure.read\n    mutation: false\n    output: synthetic audit events\n  - name: azure_propose_change\n    scope: azure.propose\n    mutation: false\n    output: pending_approval proposal with proposal_hash\n    supported_actions: [delete_disk, stop_vm]\n  - name: azure_apply_approved_change\n    scope: azure.apply_approved\n    mutation: synthetic inventory only\n    extra_requirement: out-of-band approval token bound to proposal hash and expiry\n    idempotency: idempotency_key\n\napproval_boundary:\n  exposed_as_mcp_tool: false\n  issuer: local ApprovalAuthority (production maps to an external approval system)\n  token: random short-lived secret, only token hash stored\n  binding:\n    - proposal_id\n    - proposal_hash\n    - approver\n    - expiry\n  denied_states:\n    - approval_required\n    - invalid_approval\n    - approval_expired\n    - proposal_mismatch\n\nsynthetic_inventory:\n  - id: disk-orphan-01\n    type: disk\n    state: unattached\n    protected: false\n    eligible_actions: [delete_disk]\n  - id: vm-batch-01\n    type: vm\n    state: running\n    protected: false\n    eligible_actions: [stop_vm]\n  - id: vm-web-prod\n    type: vm\n    state: running\n    protected: true\n    eligible_actions: []\n  - id: app-api-prod\n    type: app_service\n    state: running\n    protected: true\n    eligible_actions: []\n\nevaluation:\n  checks: 6\n  passed: 6\n  model_calls: 0\n  report: artifacts/evaluation-report.json"},{"label":"Proposal → out-of-band approval → idempotent apply flow","lang":"markdown","path":"artifacts/approval-flow.md","code":"# Proposal → human approval → idempotent apply (sanitized lab)\n\n## State flow\n\n```text\nsearch ──► inspect ──► propose ──► pending_approval\n                                          │\n                                          ├─ human / out-of-band approval\n                                          │      (not an MCP tool)\n                                          ▼\n                                      approved token\n                                          │\n                                          ▼\n                                  apply_approved_change\n                                          │\n                                          ├─ scope check\n                                          ├─ approval token + hash + expiry check\n                                          ├─ synthetic mutation\n                                          └─ audit + idempotency key\n```\n\n## Steps\n\n1. The agent calls `azure_search_resources` and receives compact summary rows.\n2. It calls `azure_get_resource` for one candidate. Details stay out of the\n   compact agent context.\n3. `azure_propose_change` runs policy checks and creates a proposal with\n   `status: pending_approval`, a before state, an intended after state, policy\n   checks and a `proposal_hash`. No resource is changed.\n4. A human approves that exact proposal through an out-of-band authority. The\n   authority returns a short-lived random token; only a hash of the token is\n   stored.\n5. The agent calls `azure_apply_approved_change` with the proposal id, token\n   and an idempotency key. The tool requires the `azure.apply_approved` scope,\n   then verifies proposal hash, token hash and expiry.\n6. A valid request mutates the synthetic resource once and records an audit\n   event. A replay with the same idempotency key returns `already_applied` and\n   the original result.\n\n## Negative cases\n\n| Attempt | Result |\n| --- | --- |\n| Apply without an approval record | `approval_required`; resource unchanged |\n| Apply with a wrong token | `invalid_approval`; resource unchanged |\n| Apply with an expired approval | `approval_expired`; resource unchanged |\n| Apply an approval for another/changed proposal | `proposal_mismatch` or `invalid_approval` |\n| Propose stopping a protected production VM | `policy_denied`; no proposal created |\n| Call apply without `azure.apply_approved` | `insufficient_scope` before domain logic |\n| Call search without `azure.read` | `insufficient_scope` |\n\n## Production mapping (not claimed by the lab)\n\n- Replace the synthetic inventory with Azure Resource Graph/ARM queries.\n- Use an Entra workload identity with narrowly scoped Azure RBAC roles.\n- Replace the local approval authority with an audited approval system (for\n  example Entra PIM, ServiceNow or a change-management workflow).\n- Persist idempotency records in durable storage alongside the real operation.\n- Ship audit events to a protected log sink.\n- Add live policy checks for locks, change windows, blast radius and cost."},{"label":"Recorded deterministic evaluation report — 6/6 checks","lang":"json","path":"artifacts/evaluation-report.json","code":"{\n  \"total\": 6,\n  \"passed\": 6,\n  \"failed\": 0,\n  \"checks\": [\n    {\n      \"name\": \"compact_search\",\n      \"passed\": true,\n      \"detail\": \"search returns a summary row without the details object\"\n    },\n    {\n      \"name\": \"protected_resource_denied\",\n      \"passed\": true,\n      \"detail\": \"protected production VM is denied before a proposal exists\"\n    },\n    {\n      \"name\": \"proposal_does_not_mutate\",\n      \"passed\": true,\n      \"detail\": \"pending proposal leaves the synthetic resource in place\"\n    },\n    {\n      \"name\": \"missing_approval_rejected\",\n      \"passed\": true,\n      \"detail\": \"apply without a separately issued approval record is denied\"\n    },\n    {\n      \"name\": \"approved_apply_is_idempotent\",\n      \"passed\": true,\n      \"detail\": \"approved deletion happens once; replay returns already_applied and the same result\"\n    },\n    {\n      \"name\": \"approval_is_bound_to_proposal\",\n      \"passed\": true,\n      \"detail\": \"a token must match the proposal hash and approver-issued secret\"\n    }\n  ],\n  \"model_calls\": 0,\n  \"scope\": \"synthetic Azure control plane; lab evaluation, not production\"\n}"},{"label":"Sanitized code excerpt — control-plane proposal/apply and compact agent context","lang":"python","path":"artifacts/selected-code.py","code":"# Sanitized excerpt from the lab AzureOps control plane and agent.\n# Full source is kept in the private lab project; resources and approvals are synthetic.\n# This is illustrative code, not a runnable copy of the repository.\n\nclass AzureControlPlane:\n    def propose_change(self, resource_id, action, reason, *, actor):\n        resource = self.resources.get(resource_id)\n        if resource is None:\n            raise ControlPlaneError(\"resource_not_found\", resource_id)\n        if action not in {\"delete_disk\", \"stop_vm\"}:\n            raise ControlPlaneError(\"unsupported_action\", action)\n        checks = self._policy_check(resource, action)\n        failed = [check[\"check\"] for check in checks if check[\"result\"] != \"pass\"]\n        if failed:\n            raise ControlPlaneError(\"policy_denied\", \", \".join(failed))\n        proposal_id = f\"PRP-{self._proposal_counter:04d}\"\n        proposal = {\n            \"id\": proposal_id,\n            \"resource_id\": resource_id,\n            \"action\": action,\n            \"reason\": reason,\n            \"status\": \"pending_approval\",\n            \"approval_required\": True,\n            \"proposal_hash\": _digest({\"resource_id\": resource_id, \"action\": action, \"reason\": reason}),\n            \"policy_checks\": checks,\n        }\n        self.proposals[proposal_id] = proposal\n        return dict(proposal)\n\n    def apply_approved_change(self, proposal_id, approval_token, *, idempotency_key, actor):\n        proposal = self.proposals.get(proposal_id)\n        if proposal is None:\n            raise ControlPlaneError(\"proposal_not_found\", proposal_id)\n        if idempotency_key in self.applied_by_idempotency:\n            return {\"status\": \"already_applied\", \"result\": self.applied_by_idempotency[idempotency_key]}\n        self.approval_authority.verify(proposal_id, approval_token, proposal[\"proposal_hash\"])\n        resource = self.resources[proposal[\"resource_id\"]]\n        if proposal[\"action\"] == \"delete_disk\":\n            self.resources.pop(resource.id, None)\n            result = {\"resource_id\": resource.id, \"state\": \"deleted\", \"action\": \"delete_disk\"}\n        else:\n            resource.state = \"stopped\"\n            result = {\"resource_id\": resource.id, \"state\": \"stopped\", \"action\": \"stop_vm\"}\n        proposal[\"status\"] = \"applied\"\n        self.applied_by_idempotency[idempotency_key] = result\n        return {\"proposal_id\": proposal_id, \"status\": \"applied\", \"result\": result}\n\n\nclass AgentContext:\n    def compact(self):\n        return {\n            \"phase\": self.phase,\n            \"candidate_id\": self.candidate_id,\n            \"candidate\": self.candidate_summary,\n            \"proposal_id\": self.proposal_id,\n            \"proposal_hash\": self.proposal_hash,\n            \"last_tool\": self.last_tool,\n            \"tool_calls\": self.tool_calls,\n            \"history\": self.history[-6:],\n        }"},{"label":"Recorded POC B test result","lang":"text","path":"artifacts/test-results.txt","code":"POC B — AzureOps MCP approval lab\nCommand: ../.venv-mcp-poc/bin/python -m pytest -q tests/test_azure_ops.py\nResult: 7 passed in 0.50s\n\nTests:\n- compact search and on-demand detail\n- missing azure.read scope blocks search\n- agent proposes without mutating\n- agent cannot apply without the human token\n- approved apply happens once and replay is idempotent\n- protected production resource is denied\n- deterministic evaluation harness passes\n\nEvaluation report:\n- checks: 6/6 passed\n- model calls: 0\n- real Azure calls: 0\n- resources and approvals are synthetic lab fixtures\n\nEnvironment:\n- Python 3.14.0\n- mcp 2.3.0\n- PyJWT 2.15.1\n- pytest 9.2.0"}],"runbook":[{"label":"Read the agent tool surface and scopes","lang":"bash","code":"cat cases/azure-ops-approval-lab/artifacts/agent-tool-surface.yaml"},{"label":"Read the deterministic evaluation report","lang":"bash","code":"cat cases/azure-ops-approval-lab/artifacts/evaluation-report.json"}],"schematic":{"title":"The agent proposes; a separate human approval makes apply possible","beforeCaption":"If one admin tool can search, propose and apply, and the agent can approve itself, a prompt is the only thing standing between analysis and a production change.","afterCaption":"Read, propose and apply are separate scopes. The agent creates a pending proposal that mutates nothing; a human authority outside MCP issues a short-lived token bound to the proposal hash; apply is idempotent and audited.","zones":[{"id":"agent","label":"AGENT · SEARCH / INSPECT / PROPOSE","x":18,"y":22,"w":300,"h":430,"tone":"edge"},{"id":"approval","label":"HUMAN APPROVAL · OUT-OF-BAND","x":340,"y":22,"w":280,"h":430,"tone":"trust"},{"id":"control","label":"CONTROL PLANE · SYNTHETIC AZURE","x":642,"y":22,"w":314,"h":430,"tone":"control"}],"nodes":[{"id":"context","label":"Agent context","sub":"compact state · 6 history lines","zone":"agent","x":38,"y":58,"w":260,"h":86,"status":"ok","role":"Deterministic agent state holds the phase, chosen candidate summary, proposal id/hash and a short history, not raw inventory.","failure":"The agent accumulates full responses, invents a token or retries an apply without an explicit state.","control":"Search summaries only; detail on demand; context stores decision fields and last six events.","signal":"Phase, candidate, proposal hash, last tool and tool-call count."},{"id":"scopes","label":"MCP scope boundary","sub":"read · propose · apply segregated","zone":"agent","x":38,"y":172,"w":260,"h":86,"status":"ok","role":"Three scopes separate inventory reads, proposal creation and the privileged apply tool.","failure":"One azure.admin scope lets a read-only investigation call apply, or lets the agent create its own approval.","control":"azure.read, azure.propose and azure.apply_approved are independent; approvals are not an MCP tool.","signal":"Requested tool, required scope and caller subject."},{"id":"search","label":"Search + detail tools","sub":"compact rows → one resource","zone":"agent","x":38,"y":286,"w":260,"h":86,"status":"ok","role":"Search returns summary rows; get_resource returns detailed metadata only for the chosen candidate.","failure":"A detail dump hides the target or makes the context too large to review.","control":"Progressive disclosure: summaries first, details for one resource, no raw inventory in the context.","signal":"Search keys and detail fields used for the eligibility decision."},{"id":"proposal","label":"Pending proposal","sub":"before · after · policy checks","zone":"control","x":664,"y":58,"w":270,"h":86,"status":"ok","role":"azure_propose_change validates policy and creates a pending approval plan without mutating the synthetic resource.","failure":"A protected production VM receives a clean proposal, or creation of the proposal already performs the change.","control":"Policy denies protected resources and ineligible states before creation; pending proposal leaves the resource untouched.","signal":"Proposal id, resource, action, policy checks, status and proposal hash."},{"id":"approval","label":"Human approval authority","sub":"not exposed as an MCP tool","zone":"approval","x":360,"y":58,"w":240,"h":86,"status":"ok","role":"A separate human authority approves one exact proposal with an actor, note and expiry.","failure":"The agent can call approve_change and self-authorize a destructive change.","control":"ApprovalAuthority is local to the lab and cannot be called through MCP; production maps it to an audited change/approval system.","signal":"Approver identity, note, issue time and proposal id."},{"id":"token","label":"Hash-bound approval token","sub":"short-lived · one proposal","zone":"approval","x":360,"y":172,"w":240,"h":86,"status":"ok","role":"The approval authority issues a short-lived random token and stores only its hash and the proposal hash.","failure":"A generic approved flag or reused token authorizes a different proposal or survives indefinitely.","control":"Verify token hash, proposal hash and expiry; reject missing, wrong, mismatched or expired approvals.","signal":"Approval grant audit, token hash, proposal hash and expiry."},{"id":"apply","label":"Idempotent apply tool","sub":"azure.apply_approved","zone":"control","x":664,"y":172,"w":270,"h":86,"status":"ok","role":"Applies the synthetic change exactly once after scope and approval verification.","failure":"A retry deletes or stops the same resource twice, or a scope-only caller applies without a token.","control":"Apply requires azure.apply_approved plus valid approval; idempotency key returns already_applied and the original result.","signal":"Applied/denied result, idempotency key, actor and timestamp."},{"id":"audit","label":"Audit + evaluation","sub":"6/6 checks · 7 tests","zone":"control","x":664,"y":286,"w":270,"h":86,"status":"ok","role":"Records proposal, approval, apply-denied and applied events; a deterministic harness checks the boundary.","failure":"A successful-looking tool call leaves no record of who approved what, or the security boundary is only asserted in prose.","control":"Audit trail plus six fresh-control-plane checks for compactness, protected denial, no mutation, missing approval, idempotency and token binding.","signal":"Audit event types and evaluation check results."}],"edges":[{"source":"context","target":"scopes","label":"one tool at a time","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"scopes","target":"search","label":"azure.read","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"scopes","target":"proposal","label":"azure.propose","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"proposal","target":"approval","label":"exact plan · no mutation","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"approval","target":"token","label":"human approval","kind":"control","states":{"before":"off","after":"ok"}},{"source":"token","target":"apply","label":"hash + expiry check","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"apply","target":"audit","label":"result + idempotency key","kind":"telemetry","states":{"before":"warn","after":"ok"}},{"source":"audit","target":"context","label":"evaluation feedback","kind":"telemetry","states":{"before":"off","after":"ok"}}]},"simulator":{"engine":"policy","title":"Read, propose, approve and apply are not the same grant","description":"Choose an actor and an operation on the synthetic Azure control plane. The decision shows why a propose-only agent cannot apply, why approval is outside MCP, and how a protected resource is stopped before a proposal exists.","subjectLabel":"Actor / grant","resourceLabel":"Control-plane surface","actionLabel":"Operation","payloadLabel":"Request context (synthetic)","samplePayload":"Propose deletion of an unattached development disk; do not apply","payloadNote":"Synthetic resources only; no real Azure subscription, credentials or provider calls are included.","allowedLabel":"GRANTED","deniedLabel":"DENIED","resultTitle":"Agent and approval boundary","payloadPreviewLabel":"REQUEST CONTEXT · SYNTHETIC","initial":{"subject":"proposer","resource":"inventory","action":"search_inventory","payload":"Search for an unattached development disk; return compact summaries"},"failure":{"subject":"proposer","resource":"proposal","action":"apply_change","payload":"Agent with azure.propose only attempts to apply its own pending proposal"},"subjects":[{"id":"observer","label":"Agent · azure.read","detail":"Search, detail, proposal status and audit read","grants":["search_inventory","read_detail","read_proposal","read_audit"],"blastRadius":"Can read the synthetic inventory and proposals. Cannot propose, approve or apply a change."},{"id":"proposer","label":"Agent · + azure.propose","detail":"Creates a pending proposal; no mutation","grants":["search_inventory","read_detail","read_proposal","read_audit","propose_change"],"blastRadius":"Can create a pending proposal with policy checks and a proposal hash. It cannot approve or apply, and protected resources are denied before a proposal exists."},{"id":"applier","label":"Agent · + azure.apply_approved","detail":"Apply needs a separate approval token bound to the proposal hash","grants":["search_inventory","read_detail","read_proposal","read_audit","propose_change","apply_change"],"blastRadius":"Can apply only with a valid out-of-band approval token, matching proposal hash and idempotency key. A missing or wrong token is audited and denied."},{"id":"human","label":"Human approver · out-of-band","detail":"ApprovalAuthority is not exposed as an MCP tool","grants":["approve_change"],"blastRadius":"Approves one exact proposal and issues a short-lived token. It cannot read the inventory or apply a change through the agent tools."}],"resources":[{"id":"inventory","label":"Synthetic inventory","detail":"Unattached disk, development VM, protected production resources"},{"id":"proposal","label":"Proposal / apply","detail":"Pending plan and approval-bound apply"},{"id":"approval","label":"Approval authority","detail":"Out-of-band human approval; not an MCP tool"},{"id":"audit","label":"Audit trail","detail":"Proposal, denial, approval and apply events"}],"actions":[{"id":"search_inventory","label":"Search compact inventory","resource":"inventory","required":"azure.read","risk":"low","allowReason":"Returns compact summary rows without detailed metadata or raw response bodies.","denyReason":"azure.read is required before the inventory tool can run."},{"id":"read_detail","label":"Read one resource detail","resource":"inventory","required":"azure.read","risk":"low","allowReason":"Details are fetched on demand for one candidate, not accumulated across the inventory.","denyReason":"azure.read is required to inspect a candidate."},{"id":"propose_change","label":"Create a pending proposal","resource":"proposal","required":"azure.propose + policy checks","risk":"medium","allowReason":"Runs delete-disk/stop-VM policy checks and creates a pending plan; the resource remains unchanged. Protected resources fail before this point.","denyReason":"azure.propose is required to create a proposal."},{"id":"approve_change","label":"Approve one exact proposal","resource":"approval","required":"out-of-band human authority","risk":"medium","allowReason":"The human authority approves this proposal hash and receives a short-lived token; the approval is audited.","denyReason":"Only the out-of-band human approval authority may approve; it is not an MCP tool."},{"id":"apply_change","label":"Apply an approved proposal","resource":"proposal","required":"azure.apply_approved + valid approval token + matching proposal hash","risk":"high","allowReason":"The caller has azure.apply_approved and a valid token bound to this proposal; apply mutates the synthetic resource once and records idempotency.","denyReason":"Apply requires azure.apply_approved and a separate approval token; a propose-only agent cannot apply its own proposal."},{"id":"read_audit","label":"Read the audit trail","resource":"audit","required":"azure.read","risk":"low","allowReason":"The audit trail exposes proposal, denial, approval and apply events, never approval tokens.","denyReason":"azure.read is required to read the audit trail."}],"defaultDenyReason":"The selected actor has no grant on this path.","evidenceLabel":"Sanitized proof","evidence":"agent tool surface · approval flow · evaluation-report.json (6/6) · 7 pytest assertions"},"generated_at":"2026-12-30T14:27:40Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=e4aaefcdb1"></script>
+</body>
+</html>

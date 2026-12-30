@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entra ID to Microsoft Graph over MCP — delegated scope lab · Tiago Chaves</title>
+  <meta name="description" content="Entra ID to Microsoft Graph over MCP — delegated scope lab — A lab MCP server that verifies signed user tokens, exchanges each tool&#x27;s scope On-Behalf-Of for a single Graph permission, and keeps reads on the signed-in user&#x27;s own drive. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=e4aaefcdb1">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="entra-graph-mcp-lab">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 03</a><span aria-hidden="true">/</span>
+        <span aria-current="page">entra-graph-mcp-lab</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 27 · T03 Internal Tooling &amp; Agent Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">Entra ID to Microsoft Graph over MCP — delegated scope lab</h1>
+      <p class="case-subtitle">A lab MCP server that verifies signed user tokens, exchanges each tool&#x27;s scope On-Behalf-Of for a single Graph permission, and keeps reads on the signed-in user&#x27;s own drive.</p>
+      <p class="case-kicker">A Graph token is not a pass to every user&#x27;s drive: the MCP tool asks for one delegated scope and Graph keeps the /me boundary.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>entra-graph-mcp-lab</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T03 · Internal Tooling &amp; Agent Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>Python</li><li>MCP Python SDK</li><li>Starlette</li><li>PyJWT</li><li>RS256/JWKS</li><li>OAuth 2.0 On-Behalf-Of</li><li>Microsoft Graph API</li><li>pytest</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">3 read-only</span>
+  <span class="case-metric-label">MCP tools</span>
+  <span class="case-metric-note">profile + own-drive list + item metadata; no write tools</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">One scope per tool</span>
+  <span class="case-metric-label">Delegated exchange</span>
+  <span class="case-metric-note">MCP profile.read → User.Read; files.read → Files.Read</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">RS256/JWKS + tenant</span>
+  <span class="case-metric-label">Verification</span>
+  <span class="case-metric-note">Issuer, audience, expiry, subject and configured tenant checked before tools</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">7 passed</span>
+  <span class="case-metric-label">Focused tests</span>
+  <span class="case-metric-note">Wrong audience/expiry, missing scope, OBO, cross-user lookup and input validation</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> 3 read-only tools · per-tool OBO scopes · 7 tests passed · synthetic tenant data only</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>The portfolio already has scoped MCP servers and RAG/agent governance work. The missing Microsoft-specific join was an MCP resource server accepting a user-delegated token through a tenant JWKS, then asking Microsoft Graph for a narrow delegated permission on behalf of the same user.</p><p>This lab implements that join around the official MCP Python SDK. The MCP server verifies RS256 tokens against a JWKS endpoint and checks issuer, audience, expiry, subject and configured tenant. Each read-only tool enforces its own MCP scope before exchanging the token through OAuth 2.0 On-Behalf-Of for one Graph scope.</p><p>Gets are limited to /me endpoints: graph_get_me asks for User.Read; graph_list_my_files and graph_get_file_metadata ask for Files.Read. The synthetic users deliberately include one with profile.read only and one with Files.Read only; tests prove missing scopes stop before OBO and cross-user item lookup returns not_found.</p><p>The lab runs a local RS256 IdP/Graph mock with synthetic users and files. It proves the token-shape and scope logic without a tenant or secrets. Live Entra consent, Graph pagination/throttling, real app registration, certificate rotation and production deployment are explicitly not claimed.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>This is a lab/reference implementation: the IdP and Graph service are local synthetic fixtures, not live Microsoft 365 or Entra ID.</li><li>The mock signs real RS256 JWTs and exposes a JWKS endpoint, but browser consent, admin consent, conditional access and tenant policy are untested.</li><li>OBO production would need a confidential-client secret or certificate outside the repository, tenant-specific issuer/JWKS and short token lifetimes; the lab uses synthetic values.</li><li>No model calls and no outbound network calls are made by the tests. The MCP client and server run in-process against a loopback mock server.</li><li>Only sanitized code/evidence is published. Live tenant identifiers, client secrets, real users and files are not included.</li></ul>
+            <p class="constraint-foot">Lab/reference implementation with a synthetic Entra-style RS256 IdP and Graph-shaped service. No live tenant, real file, model call or production claim. Source code remains in the private lab project.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>Signed-in user token</strong> — A user token with an MCP API audience, tenant id and one or more narrow MCP scopes.</li><li><strong>JWT verifier · JWKS</strong> — Fetches the signing key from a tenant JWKS endpoint and checks signature, issuer, audience, expiry, subject and tenant.</li><li><strong>Tool scope gate</strong> — Checks the scope required by the requested MCP tool before it invokes OBO or Graph.</li><li><strong>Read-only Graph tools</strong> — Three read-only tools expose the signed-in user&#x27;s profile and own-drive file metadata.</li><li><strong>On-Behalf-Of exchange</strong> — Exchanges the user&#x27;s MCP assertion for a Graph-audience token with only the delegated scope the tool needs.</li><li><strong>Graph-shaped /me service</strong> — Validates the Graph token&#x27;s audience and scope, then resolves the user from its subject claim.</li><li><strong>User&#x27;s own profile and drive</strong> — Synthetic profile and files used to test positive reads, missing scope and cross-user isolation.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Access boundary simulator</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="policy">
+          <div class="app-loading" role="status">Loading access boundary simulator…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Verify RS256 tokens with issuer, audience, expiry and tenant checks</th>
+  <td>Accept a static bearer token or decode claims without verification</td>
+  <td>Authentication and tenant binding must happen before a tool can use a subject or scope claim.</td>
+</tr><tr>
+  <th scope="row">Allocate a distinct MCP scope to each tool and exchange through OBO for one Graph scope</th>
+  <td>One broad Graph scope or forwarding the MCP token directly to Graph</td>
+  <td>An MCP token is not a Graph token; OBO produces a Graph-scoped token for the same user, and profile.read must not imply file access.</td>
+</tr><tr>
+  <th scope="row">Expose /me endpoints only and reject path-like item ids</th>
+  <td>Accept arbitrary user ids or interpolate item ids into Graph paths</td>
+  <td>The signed-in user&#x27;s own profile and drive are the default authorization boundary. Cross-user item lookup returns not_found and invalid ids fail before path construction.</td>
+</tr><tr>
+  <th scope="row">Test against a local RS256 IdP/Graph mock</th>
+  <td>Hard-code an issued token or require a live tenant in CI</td>
+  <td>The signing and verification loop, scopes, expiry and user isolation can be proven deterministically without storing tenant secrets or needing live consent.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · yaml</span>
+      <h3>Tool, MCP scope, OBO scope and negative-case matrix</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/tool-scope-matrix.yaml</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Tool, MCP scope, OBO scope and negative-case matrix">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1"><span class="tok-comment"># POC A — delegated Entra-style token and read-only Graph scopes.</span>
+<span class="tok-comment"># All identities and files are synthetic; this is not a live tenant config.</span>
+version: <span class="tok-number">1</span>
+lab: entra<span class="tok-punct">-</span>graph<span class="tok-punct">-</span>mcp
+mcp_audience: api<span class="tok-punct">:</span>//graph<span class="tok-punct">-</span>mcp
+graph_audience: https<span class="tok-punct">:</span>//graph.microsoft.com
+issuer_shape: <span class="tok-string">&quot;&lt;local mock&gt;/oauth2/v2.0&quot;</span>
+jwks_shape: <span class="tok-string">&quot;&lt;local mock&gt;/discovery/v2.0/keys&quot;</span>
+required_claims: <span class="tok-punct">[</span>iss<span class="tok-punct">,</span> aud<span class="tok-punct">,</span> exp<span class="tok-punct">,</span> sub<span class="tok-punct">,</span> tid<span class="tok-punct">]</span>
+signature_algorithm: RS256
+
+tools:
+  <span class="tok-punct">-</span> name<span class="tok-punct">:</span> graph_get_me
+    mcp_scope: profile.read
+    obo_scope: User.Read
+    operation: GET /v1.<span class="tok-number">0</span>/me
+    boundary: signed<span class="tok-punct">-</span>in user<span class="tok-string">&#x27;s own profile
+  - name: graph_list_my_files
+    mcp_scope: files.read
+    obo_scope: Files.Read
+    operation: GET /v1.0/me/drive/root/children
+    boundary: signed-in user&#x27;</span>s own drive
+  <span class="tok-punct">-</span> name<span class="tok-punct">:</span> graph_get_file_metadata
+    mcp_scope: files.read
+    obo_scope: Files.Read
+    operation: GET /v1.<span class="tok-number">0</span>/me/drive/items/<span class="tok-punct">{</span>file_id<span class="tok-punct">}</span>
+    boundary: signed<span class="tok-punct">-</span>in user<span class="tok-string">&#x27;s own drive; file_id pattern validated
+
+negative_cases:
+  - case: wrong_audience
+    expected: verifier returns no AccessToken
+  - case: expired_token
+    expected: verifier returns no AccessToken
+  - case: missing_mcp_scope
+    identity: bob
+    granted: [profile.read]
+    tool: graph_list_my_files
+    expected_error: insufficient_scope
+    expected_required_scope: files.read
+  - case: cross_user_file_lookup
+    identity: carol
+    granted: [files.read]
+    target: alice&#x27;</span>s synthetic file id
+    expected_error: not_found
+  <span class="tok-punct">-</span> case<span class="tok-punct">:</span> path_like_file_id
+    input: <span class="tok-string">&quot;../other-drive&quot;</span>
+    expected_error: invalid_input
+
+synthetic_identities:
+  alice:
+    mcp_scopes: <span class="tok-punct">[</span>profile.read<span class="tok-punct">,</span> files.read<span class="tok-punct">]</span>
+    graph_scopes_available_for_obo: <span class="tok-punct">[</span>User.Read<span class="tok-punct">,</span> Files.Read<span class="tok-punct">]</span>
+  bob:
+    mcp_scopes: <span class="tok-punct">[</span>profile.read<span class="tok-punct">]</span>
+    graph_scopes_available_for_obo: <span class="tok-punct">[</span>User.Read<span class="tok-punct">]</span>
+  carol:
+    mcp_scopes: <span class="tok-punct">[</span>files.read<span class="tok-punct">]</span>
+    graph_scopes_available_for_obo: <span class="tok-punct">[</span>Files.Read<span class="tok-punct">]</span>
+
+boundary_note: <span class="tok-punct">&gt;</span><span class="tok-punct">-</span>
+  The local mock signs real RS256 tokens and serves JWKS<span class="tok-punct">,</span> but the browser
+  consent flow<span class="tok-punct">,</span> tenant conditional access<span class="tok-punct">,</span> Graph throttling and pagination are
+  production concerns not exercised by this lab.</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · markdown</span>
+      <h3>Delegated MCP to Graph flow and production wiring notes</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/entra-obo-flow.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Delegated MCP to Graph flow and production wiring notes">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-heading"># Delegated MCP → Graph flow (sanitized lab)
+</span>
+<span class="tok-heading">## Request path
+</span>
+1. A user obtains an access token for the MCP API audience with MCP scopes
+   <span class="tok-string">`profile.read`</span> and/or <span class="tok-string">`files.read`</span>.
+2. The MCP server&#x27;s verifier fetches the signing key from the JWKS endpoint,
+   verifies RS256, checks <span class="tok-string">`iss`</span>, <span class="tok-string">`aud`</span>, <span class="tok-string">`exp`</span>, <span class="tok-string">`sub`</span> and the configured <span class="tok-string">`tid`</span>,
+   then exposes the scopes to the server.
+3. The called tool enforces its MCP scope. A missing scope returns
+   <span class="tok-string">`insufficient_scope`</span> before any downstream token exchange.
+4. The tool asks the On-Behalf-Of endpoint for one Graph delegated scope:
+   <span class="tok-string">`User.Read`</span> for the profile tool, <span class="tok-string">`Files.Read`</span> for drive tools.
+5. The identity platform validates the user&#x27;s delegated permission and returns
+   a Graph-audience token for the same subject with only that scope.
+6. The Graph client calls <span class="tok-string">`/v1.0/me/...`</span> with the Graph token. The Graph service
+   validates audience and scope and resolves the target from the subject claim.
+7. The tool returns a compact result. No raw access tokens, refresh tokens or
+   client secrets are returned to the caller.
+
+<span class="tok-heading">## Production configuration shape
+</span>
+- issuer: <span class="tok-string">`https://login.microsoftonline.com/&lt;tenant&gt;/v2.0`</span>
+- JWKS: <span class="tok-string">`https://login.microsoftonline.com/&lt;tenant&gt;/discovery/v2.0/keys`</span>
+- token endpoint: <span class="tok-string">`https://login.microsoftonline.com/&lt;tenant&gt;/oauth2/v2.0/token`</span>
+- confidential-client credential: secret or certificate outside the repository
+- MCP app registration exposes <span class="tok-string">`profile.read`</span> / <span class="tok-string">`files.read`</span>
+- user or admin consent for delegated Graph scopes
+- required tenant binding and short access-token lifetime
+
+<span class="tok-heading">## What the local lab substitutes
+</span>
+- A local Starlette mock signs real RS256 JWTs with a generated key.
+- It serves a JWKS endpoint and token endpoint.
+- Synthetic users have bounded MCP and Graph scopes and synthetic drives.
+- The Graph-shaped API supports <span class="tok-string">`/me`</span>, drive listing and item lookup only.
+- No real tenant, user, file, mail, SharePoint site or client data is used.
+
+<span class="tok-heading">## Failure handling
+</span>
+<span class="tok-table">| Condition | Response |
+</span><span class="tok-table">| --- | --- |
+</span><span class="tok-table">| Wrong audience, expired or unsigned/invalid token | Verifier rejects before the MCP tool |
+</span><span class="tok-table">| Missing MCP scope | MCP tool error <span class="tok-string">`insufficient_scope`</span> before OBO |
+</span><span class="tok-table">| User lacks delegated Graph scope | OBO endpoint refuses with <span class="tok-string">`invalid_scope`</span>; tool returns <span class="tok-string">`identity_exchange_failed`</span> |
+</span><span class="tok-table">| Cross-user item id | Graph-shaped service returns <span class="tok-string">`not_found`</span>; another user&#x27;s item is not disclosed |
+</span><span class="tok-table">| Path-like file id | Tool rejects as <span class="tok-string">`invalid_input`</span> before path construction |
+</span><span class="tok-table">| Graph 5xx/network error | Tool returns <span class="tok-string">`graph_unavailable`</span> with retryable true |</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 03 · python</span>
+      <h3>Sanitized code excerpt — verifier, MCP server and scope-aware Graph calls</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/selected-code.py</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-3" aria-label="Copy Sanitized code excerpt — verifier, MCP server and scope-aware Graph calls">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-3"><span class="tok-comment"># Sanitized excerpt from the lab MCP server and service layer.</span>
+<span class="tok-comment"># Full source is kept in the private lab project; no real tenant data is used.</span>
+<span class="tok-comment"># This is illustrative code, not a runnable copy of the repository.</span>
+
+<span class="tok-keyword">from</span> common<span class="tok-punct">.</span>identity <span class="tok-keyword">import</span> JwtTokenVerifier<span class="tok-punct">,</span> require_scope
+<span class="tok-keyword">from</span> graph_mcp<span class="tok-punct">.</span>service <span class="tok-keyword">import</span> GraphAccess<span class="tok-punct">,</span> GraphClient<span class="tok-punct">,</span> OboExchanger
+
+
+<span class="tok-keyword">def</span> build_graph_server<span class="tok-punct">(</span><span class="tok-punct">*</span><span class="tok-punct">,</span> verifier<span class="tok-punct">,</span> obo<span class="tok-punct">,</span> graph<span class="tok-punct">,</span> issuer_url<span class="tok-punct">,</span> resource_server_url<span class="tok-punct">)</span><span class="tok-punct">:</span>
+    access <span class="tok-punct">=</span> GraphAccess<span class="tok-punct">(</span>obo<span class="tok-punct">,</span> graph<span class="tok-punct">,</span> require_scope<span class="tok-punct">)</span>
+    server <span class="tok-punct">=</span> MCPServer<span class="tok-punct">(</span>
+        <span class="tok-string">&quot;graph-readonly-mcp&quot;</span><span class="tok-punct">,</span>
+        instructions<span class="tok-punct">=</span><span class="tok-punct">(</span>
+            <span class="tok-string">&quot;Read-only Microsoft Graph tools for the signed-in user. &quot;</span>
+            <span class="tok-string">&quot;Each tool needs its own MCP scope and exchanges it for one delegated Graph scope.&quot;</span>
+        <span class="tok-punct">)</span><span class="tok-punct">,</span>
+        token_verifier<span class="tok-punct">=</span>verifier<span class="tok-punct">,</span>
+        auth<span class="tok-punct">=</span>AuthSettings<span class="tok-punct">(</span>
+            issuer_url<span class="tok-punct">=</span>issuer_url<span class="tok-punct">,</span>
+            resource_server_url<span class="tok-punct">=</span>resource_server_url<span class="tok-punct">,</span>
+            validate_token_resource<span class="tok-punct">=</span><span class="tok-keyword">False</span><span class="tok-punct">,</span>
+        <span class="tok-punct">)</span><span class="tok-punct">,</span>
+    <span class="tok-punct">)</span>
+
+    <span class="tok-keyword">async</span> <span class="tok-keyword">def</span> graph_get_me<span class="tok-punct">(</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+        <span class="tok-keyword">return</span> <span class="tok-keyword">await</span> access<span class="tok-punct">.</span>graph_get_me<span class="tok-punct">(</span><span class="tok-punct">)</span>
+
+    <span class="tok-keyword">async</span> <span class="tok-keyword">def</span> graph_list_my_files<span class="tok-punct">(</span>top<span class="tok-punct">:</span> int <span class="tok-punct">=</span> <span class="tok-number">5</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+        <span class="tok-keyword">return</span> <span class="tok-keyword">await</span> access<span class="tok-punct">.</span>graph_list_my_files<span class="tok-punct">(</span>top<span class="tok-punct">=</span>top<span class="tok-punct">)</span>
+
+    <span class="tok-keyword">async</span> <span class="tok-keyword">def</span> graph_get_file_metadata<span class="tok-punct">(</span>file_id<span class="tok-punct">:</span> str<span class="tok-punct">)</span><span class="tok-punct">:</span>
+        <span class="tok-keyword">return</span> <span class="tok-keyword">await</span> access<span class="tok-punct">.</span>graph_get_file_metadata<span class="tok-punct">(</span>file_id<span class="tok-punct">=</span>file_id<span class="tok-punct">)</span>
+
+    <span class="tok-keyword">for</span> tool <span class="tok-keyword">in</span> <span class="tok-punct">(</span>graph_get_me<span class="tok-punct">,</span> graph_list_my_files<span class="tok-punct">,</span> graph_get_file_metadata<span class="tok-punct">)</span><span class="tok-punct">:</span>
+        server<span class="tok-punct">.</span>add_tool<span class="tok-punct">(</span>tool<span class="tok-punct">)</span>
+    <span class="tok-keyword">return</span> server
+
+
+<span class="tok-keyword">class</span> GraphAccess<span class="tok-punct">:</span>
+    <span class="tok-keyword">async</span> <span class="tok-keyword">def</span> graph_get_me<span class="tok-punct">(</span>self<span class="tok-punct">)</span><span class="tok-punct">:</span>
+        access <span class="tok-punct">=</span> self<span class="tok-punct">.</span>require_scope<span class="tok-punct">(</span><span class="tok-string">&quot;profile.read&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;graph_get_me&quot;</span><span class="tok-punct">)</span>
+        graph_token <span class="tok-punct">=</span> <span class="tok-keyword">await</span> self<span class="tok-punct">.</span>obo<span class="tok-punct">.</span>exchange<span class="tok-punct">(</span>access<span class="tok-punct">.</span>token<span class="tok-punct">,</span> <span class="tok-punct">[</span><span class="tok-string">&quot;User.Read&quot;</span><span class="tok-punct">]</span><span class="tok-punct">)</span>
+        profile <span class="tok-punct">=</span> <span class="tok-keyword">await</span> self<span class="tok-punct">.</span>graph<span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;/v1.0/me&quot;</span><span class="tok-punct">,</span> graph_token<span class="tok-punct">)</span>
+        <span class="tok-keyword">return</span> <span class="tok-punct">{</span><span class="tok-string">&quot;caller&quot;</span><span class="tok-punct">:</span> access<span class="tok-punct">.</span>subject<span class="tok-punct">,</span> <span class="tok-string">&quot;profile&quot;</span><span class="tok-punct">:</span> profile<span class="tok-punct">,</span> <span class="tok-string">&quot;downstream_scope&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;User.Read&quot;</span><span class="tok-punct">}</span>
+
+    <span class="tok-keyword">async</span> <span class="tok-keyword">def</span> graph_list_my_files<span class="tok-punct">(</span>self<span class="tok-punct">,</span> top<span class="tok-punct">:</span> int <span class="tok-punct">=</span> <span class="tok-number">5</span><span class="tok-punct">)</span><span class="tok-punct">:</span>
+        access <span class="tok-punct">=</span> self<span class="tok-punct">.</span>require_scope<span class="tok-punct">(</span><span class="tok-string">&quot;files.read&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;graph_list_my_files&quot;</span><span class="tok-punct">)</span>
+        top <span class="tok-punct">=</span> max<span class="tok-punct">(</span><span class="tok-number">1</span><span class="tok-punct">,</span> min<span class="tok-punct">(</span>int<span class="tok-punct">(</span>top<span class="tok-punct">)</span><span class="tok-punct">,</span> <span class="tok-number">10</span><span class="tok-punct">)</span><span class="tok-punct">)</span>
+        graph_token <span class="tok-punct">=</span> <span class="tok-keyword">await</span> self<span class="tok-punct">.</span>obo<span class="tok-punct">.</span>exchange<span class="tok-punct">(</span>access<span class="tok-punct">.</span>token<span class="tok-punct">,</span> <span class="tok-punct">[</span><span class="tok-string">&quot;Files.Read&quot;</span><span class="tok-punct">]</span><span class="tok-punct">)</span>
+        payload <span class="tok-punct">=</span> <span class="tok-keyword">await</span> self<span class="tok-punct">.</span>graph<span class="tok-punct">.</span>get<span class="tok-punct">(</span>
+            <span class="tok-string">&quot;/v1.0/me/drive/root/children&quot;</span><span class="tok-punct">,</span> graph_token<span class="tok-punct">,</span> params<span class="tok-punct">=</span><span class="tok-punct">{</span><span class="tok-string">&quot;$top&quot;</span><span class="tok-punct">:</span> top<span class="tok-punct">}</span>
+        <span class="tok-punct">)</span>
+        <span class="tok-keyword">return</span> <span class="tok-punct">{</span><span class="tok-string">&quot;caller&quot;</span><span class="tok-punct">:</span> access<span class="tok-punct">.</span>subject<span class="tok-punct">,</span> <span class="tok-string">&quot;files&quot;</span><span class="tok-punct">:</span> payload<span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">&quot;value&quot;</span><span class="tok-punct">,</span> <span class="tok-punct">[</span><span class="tok-punct">]</span><span class="tok-punct">)</span><span class="tok-punct">,</span> <span class="tok-string">&quot;downstream_scope&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;Files.Read&quot;</span><span class="tok-punct">}</span>
+
+    <span class="tok-keyword">async</span> <span class="tok-keyword">def</span> graph_get_file_metadata<span class="tok-punct">(</span>self<span class="tok-punct">,</span> file_id<span class="tok-punct">:</span> str<span class="tok-punct">)</span><span class="tok-punct">:</span>
+        access <span class="tok-punct">=</span> self<span class="tok-punct">.</span>require_scope<span class="tok-punct">(</span><span class="tok-string">&quot;files.read&quot;</span><span class="tok-punct">,</span> <span class="tok-string">&quot;graph_get_file_metadata&quot;</span><span class="tok-punct">)</span>
+        <span class="tok-keyword">if</span> <span class="tok-keyword">not</span> self<span class="tok-punct">.</span>FILE_ID_RE<span class="tok-punct">.</span>fullmatch<span class="tok-punct">(</span>file_id<span class="tok-punct">)</span><span class="tok-punct">:</span>
+            <span class="tok-keyword">raise</span> ValueError<span class="tok-punct">(</span><span class="tok-string">&quot;file_id must match a short Graph item identifier.&quot;</span><span class="tok-punct">)</span>
+        graph_token <span class="tok-punct">=</span> <span class="tok-keyword">await</span> self<span class="tok-punct">.</span>obo<span class="tok-punct">.</span>exchange<span class="tok-punct">(</span>access<span class="tok-punct">.</span>token<span class="tok-punct">,</span> <span class="tok-punct">[</span><span class="tok-string">&quot;Files.Read&quot;</span><span class="tok-punct">]</span><span class="tok-punct">)</span>
+        item <span class="tok-punct">=</span> <span class="tok-keyword">await</span> self<span class="tok-punct">.</span>graph<span class="tok-punct">.</span>get<span class="tok-punct">(</span><span class="tok-string">f&quot;</span><span class="tok-string">/v1.0/me/drive/items/</span><span class="tok-punct">{</span>file_id<span class="tok-punct">}</span><span class="tok-string">&quot;</span><span class="tok-punct">,</span> graph_token<span class="tok-punct">)</span>
+        <span class="tok-keyword">return</span> <span class="tok-punct">{</span><span class="tok-string">&quot;caller&quot;</span><span class="tok-punct">:</span> access<span class="tok-punct">.</span>subject<span class="tok-punct">,</span> <span class="tok-string">&quot;file&quot;</span><span class="tok-punct">:</span> item<span class="tok-punct">,</span> <span class="tok-string">&quot;downstream_scope&quot;</span><span class="tok-punct">:</span> <span class="tok-string">&quot;Files.Read&quot;</span><span class="tok-punct">}</span></code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 04 · text</span>
+      <h3>Recorded POC A test result</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/test-results.txt</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-4" aria-label="Copy Recorded POC A test result">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-4">POC A — delegated MCP / Graph lab
+Command: ../.venv-mcp-poc/bin/python -m pytest -q tests/test_graph_mcp.py
+Result: 7 passed in 0.72s
+
+Tests:
+- verifier accepts RS256 mock Entra token and scopes
+- verifier rejects wrong audience and expired tokens
+- graph_get_me exchanges the user token for User.Read through OBO
+- missing MCP scope is denied before OBO
+- delegated drive is scoped to the signed-in user
+- item lookup cannot reach another user&#x27;s drive
+- file id validation rejects path-like input
+
+Environment:
+- Python 3.14.0
+- mcp 2.3.0
+- PyJWT 2.15.1
+- cryptography 50.0.2
+- httpx2 2.16.0
+- starlette 1.10.0
+- uvicorn 0.54.0
+
+No model calls and no outbound network calls are made by the tests.
+The mock identity provider and Graph service are local synthetic fixtures.</code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Read the MCP/Graph scope matrix</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Read the MCP/Graph scope matrix">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1">cat cases/entra-graph-mcp-lab/artifacts/tool-scope-matrix.yaml</code></pre>
+</article><article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 02 · reproduce</span>
+      <h3>Read the delegated OBO flow</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-2" aria-label="Copy Read the delegated OBO flow">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-2">cat cases/entra-graph-mcp-lab/artifacts/entra-obo-flow.md</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/entra-graph-mcp-lab/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../erp-close-waivers-rbac-observability/"><span class="mini-label">← Previous</span><strong>ERP close waivers — least privilege, CI regression and observable month-end control</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <a class="pager-link pager-next" href="../azure-ops-approval-lab/"><span class="mini-label">Next →</span><strong>AzureOps agent over MCP — proposals, human approval and idempotent apply</strong></a>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"entra-graph-mcp-lab","title":"Entra ID to Microsoft Graph over MCP — delegated scope lab","subtitle":"A lab MCP server that verifies signed user tokens, exchanges each tool's scope On-Behalf-Of for a single Graph permission, and keeps reads on the signed-in user's own drive.","kicker":"A Graph token is not a pass to every user's drive: the MCP tool asks for one delegated scope and Graph keeps the /me boundary.","track":3,"tracks":[1,3],"stack":["Python","MCP Python SDK","Starlette","PyJWT","RS256/JWKS","OAuth 2.0 On-Behalf-Of","Microsoft Graph API","pytest"],"capabilities":["access","contracts","platform"],"outcome":"3 read-only tools · per-tool OBO scopes · 7 tests passed · synthetic tenant data only","outcomeDetail":"Lab/reference implementation with a synthetic Entra-style RS256 IdP and Graph-shaped service. No live tenant, real file, model call or production claim. Source code remains in the private lab project.","metrics":[{"label":"MCP tools","value":"3 read-only","note":"profile + own-drive list + item metadata; no write tools"},{"label":"Delegated exchange","value":"One scope per tool","note":"MCP profile.read → User.Read; files.read → Files.Read"},{"label":"Verification","value":"RS256/JWKS + tenant","note":"Issuer, audience, expiry, subject and configured tenant checked before tools"},{"label":"Focused tests","value":"7 passed","note":"Wrong audience/expiry, missing scope, OBO, cross-user lookup and input validation"}],"context":["The portfolio already has scoped MCP servers and RAG/agent governance work. The missing Microsoft-specific join was an MCP resource server accepting a user-delegated token through a tenant JWKS, then asking Microsoft Graph for a narrow delegated permission on behalf of the same user.","This lab implements that join around the official MCP Python SDK. The MCP server verifies RS256 tokens against a JWKS endpoint and checks issuer, audience, expiry, subject and configured tenant. Each read-only tool enforces its own MCP scope before exchanging the token through OAuth 2.0 On-Behalf-Of for one Graph scope.","Gets are limited to /me endpoints: graph_get_me asks for User.Read; graph_list_my_files and graph_get_file_metadata ask for Files.Read. The synthetic users deliberately include one with profile.read only and one with Files.Read only; tests prove missing scopes stop before OBO and cross-user item lookup returns not_found.","The lab runs a local RS256 IdP/Graph mock with synthetic users and files. It proves the token-shape and scope logic without a tenant or secrets. Live Entra consent, Graph pagination/throttling, real app registration, certificate rotation and production deployment are explicitly not claimed."],"constraints":["This is a lab/reference implementation: the IdP and Graph service are local synthetic fixtures, not live Microsoft 365 or Entra ID.","The mock signs real RS256 JWTs and exposes a JWKS endpoint, but browser consent, admin consent, conditional access and tenant policy are untested.","OBO production would need a confidential-client secret or certificate outside the repository, tenant-specific issuer/JWKS and short token lifetimes; the lab uses synthetic values.","No model calls and no outbound network calls are made by the tests. The MCP client and server run in-process against a loopback mock server.","Only sanitized code/evidence is published. Live tenant identifiers, client secrets, real users and files are not included."],"decisions":[{"decision":"Verify RS256 tokens with issuer, audience, expiry and tenant checks","rejected":"Accept a static bearer token or decode claims without verification","why":"Authentication and tenant binding must happen before a tool can use a subject or scope claim."},{"decision":"Allocate a distinct MCP scope to each tool and exchange through OBO for one Graph scope","rejected":"One broad Graph scope or forwarding the MCP token directly to Graph","why":"An MCP token is not a Graph token; OBO produces a Graph-scoped token for the same user, and profile.read must not imply file access."},{"decision":"Expose /me endpoints only and reject path-like item ids","rejected":"Accept arbitrary user ids or interpolate item ids into Graph paths","why":"The signed-in user's own profile and drive are the default authorization boundary. Cross-user item lookup returns not_found and invalid ids fail before path construction."},{"decision":"Test against a local RS256 IdP/Graph mock","rejected":"Hard-code an issued token or require a live tenant in CI","why":"The signing and verification loop, scopes, expiry and user isolation can be proven deterministically without storing tenant secrets or needing live consent."}],"audit":"[SANITIZED]","source_path":"cases/entra-graph-mcp-lab","artifacts":[{"label":"Tool, MCP scope, OBO scope and negative-case matrix","lang":"yaml","path":"artifacts/tool-scope-matrix.yaml","code":"# POC A — delegated Entra-style token and read-only Graph scopes.\n# All identities and files are synthetic; this is not a live tenant config.\nversion: 1\nlab: entra-graph-mcp\nmcp_audience: api://graph-mcp\ngraph_audience: https://graph.microsoft.com\nissuer_shape: \"\u003clocal mock>/oauth2/v2.0\"\njwks_shape: \"\u003clocal mock>/discovery/v2.0/keys\"\nrequired_claims: [iss, aud, exp, sub, tid]\nsignature_algorithm: RS256\n\ntools:\n  - name: graph_get_me\n    mcp_scope: profile.read\n    obo_scope: User.Read\n    operation: GET /v1.0/me\n    boundary: signed-in user's own profile\n  - name: graph_list_my_files\n    mcp_scope: files.read\n    obo_scope: Files.Read\n    operation: GET /v1.0/me/drive/root/children\n    boundary: signed-in user's own drive\n  - name: graph_get_file_metadata\n    mcp_scope: files.read\n    obo_scope: Files.Read\n    operation: GET /v1.0/me/drive/items/{file_id}\n    boundary: signed-in user's own drive; file_id pattern validated\n\nnegative_cases:\n  - case: wrong_audience\n    expected: verifier returns no AccessToken\n  - case: expired_token\n    expected: verifier returns no AccessToken\n  - case: missing_mcp_scope\n    identity: bob\n    granted: [profile.read]\n    tool: graph_list_my_files\n    expected_error: insufficient_scope\n    expected_required_scope: files.read\n  - case: cross_user_file_lookup\n    identity: carol\n    granted: [files.read]\n    target: alice's synthetic file id\n    expected_error: not_found\n  - case: path_like_file_id\n    input: \"../other-drive\"\n    expected_error: invalid_input\n\nsynthetic_identities:\n  alice:\n    mcp_scopes: [profile.read, files.read]\n    graph_scopes_available_for_obo: [User.Read, Files.Read]\n  bob:\n    mcp_scopes: [profile.read]\n    graph_scopes_available_for_obo: [User.Read]\n  carol:\n    mcp_scopes: [files.read]\n    graph_scopes_available_for_obo: [Files.Read]\n\nboundary_note: >-\n  The local mock signs real RS256 tokens and serves JWKS, but the browser\n  consent flow, tenant conditional access, Graph throttling and pagination are\n  production concerns not exercised by this lab."},{"label":"Delegated MCP to Graph flow and production wiring notes","lang":"markdown","path":"artifacts/entra-obo-flow.md","code":"# Delegated MCP → Graph flow (sanitized lab)\n\n## Request path\n\n1. A user obtains an access token for the MCP API audience with MCP scopes\n   `profile.read` and/or `files.read`.\n2. The MCP server's verifier fetches the signing key from the JWKS endpoint,\n   verifies RS256, checks `iss`, `aud`, `exp`, `sub` and the configured `tid`,\n   then exposes the scopes to the server.\n3. The called tool enforces its MCP scope. A missing scope returns\n   `insufficient_scope` before any downstream token exchange.\n4. The tool asks the On-Behalf-Of endpoint for one Graph delegated scope:\n   `User.Read` for the profile tool, `Files.Read` for drive tools.\n5. The identity platform validates the user's delegated permission and returns\n   a Graph-audience token for the same subject with only that scope.\n6. The Graph client calls `/v1.0/me/...` with the Graph token. The Graph service\n   validates audience and scope and resolves the target from the subject claim.\n7. The tool returns a compact result. No raw access tokens, refresh tokens or\n   client secrets are returned to the caller.\n\n## Production configuration shape\n\n- issuer: `https://login.microsoftonline.com/\u003ctenant>/v2.0`\n- JWKS: `https://login.microsoftonline.com/\u003ctenant>/discovery/v2.0/keys`\n- token endpoint: `https://login.microsoftonline.com/\u003ctenant>/oauth2/v2.0/token`\n- confidential-client credential: secret or certificate outside the repository\n- MCP app registration exposes `profile.read` / `files.read`\n- user or admin consent for delegated Graph scopes\n- required tenant binding and short access-token lifetime\n\n## What the local lab substitutes\n\n- A local Starlette mock signs real RS256 JWTs with a generated key.\n- It serves a JWKS endpoint and token endpoint.\n- Synthetic users have bounded MCP and Graph scopes and synthetic drives.\n- The Graph-shaped API supports `/me`, drive listing and item lookup only.\n- No real tenant, user, file, mail, SharePoint site or client data is used.\n\n## Failure handling\n\n| Condition | Response |\n| --- | --- |\n| Wrong audience, expired or unsigned/invalid token | Verifier rejects before the MCP tool |\n| Missing MCP scope | MCP tool error `insufficient_scope` before OBO |\n| User lacks delegated Graph scope | OBO endpoint refuses with `invalid_scope`; tool returns `identity_exchange_failed` |\n| Cross-user item id | Graph-shaped service returns `not_found`; another user's item is not disclosed |\n| Path-like file id | Tool rejects as `invalid_input` before path construction |\n| Graph 5xx/network error | Tool returns `graph_unavailable` with retryable true |"},{"label":"Sanitized code excerpt — verifier, MCP server and scope-aware Graph calls","lang":"python","path":"artifacts/selected-code.py","code":"# Sanitized excerpt from the lab MCP server and service layer.\n# Full source is kept in the private lab project; no real tenant data is used.\n# This is illustrative code, not a runnable copy of the repository.\n\nfrom common.identity import JwtTokenVerifier, require_scope\nfrom graph_mcp.service import GraphAccess, GraphClient, OboExchanger\n\n\ndef build_graph_server(*, verifier, obo, graph, issuer_url, resource_server_url):\n    access = GraphAccess(obo, graph, require_scope)\n    server = MCPServer(\n        \"graph-readonly-mcp\",\n        instructions=(\n            \"Read-only Microsoft Graph tools for the signed-in user. \"\n            \"Each tool needs its own MCP scope and exchanges it for one delegated Graph scope.\"\n        ),\n        token_verifier=verifier,\n        auth=AuthSettings(\n            issuer_url=issuer_url,\n            resource_server_url=resource_server_url,\n            validate_token_resource=False,\n        ),\n    )\n\n    async def graph_get_me():\n        return await access.graph_get_me()\n\n    async def graph_list_my_files(top: int = 5):\n        return await access.graph_list_my_files(top=top)\n\n    async def graph_get_file_metadata(file_id: str):\n        return await access.graph_get_file_metadata(file_id=file_id)\n\n    for tool in (graph_get_me, graph_list_my_files, graph_get_file_metadata):\n        server.add_tool(tool)\n    return server\n\n\nclass GraphAccess:\n    async def graph_get_me(self):\n        access = self.require_scope(\"profile.read\", \"graph_get_me\")\n        graph_token = await self.obo.exchange(access.token, [\"User.Read\"])\n        profile = await self.graph.get(\"/v1.0/me\", graph_token)\n        return {\"caller\": access.subject, \"profile\": profile, \"downstream_scope\": \"User.Read\"}\n\n    async def graph_list_my_files(self, top: int = 5):\n        access = self.require_scope(\"files.read\", \"graph_list_my_files\")\n        top = max(1, min(int(top), 10))\n        graph_token = await self.obo.exchange(access.token, [\"Files.Read\"])\n        payload = await self.graph.get(\n            \"/v1.0/me/drive/root/children\", graph_token, params={\"$top\": top}\n        )\n        return {\"caller\": access.subject, \"files\": payload.get(\"value\", []), \"downstream_scope\": \"Files.Read\"}\n\n    async def graph_get_file_metadata(self, file_id: str):\n        access = self.require_scope(\"files.read\", \"graph_get_file_metadata\")\n        if not self.FILE_ID_RE.fullmatch(file_id):\n            raise ValueError(\"file_id must match a short Graph item identifier.\")\n        graph_token = await self.obo.exchange(access.token, [\"Files.Read\"])\n        item = await self.graph.get(f\"/v1.0/me/drive/items/{file_id}\", graph_token)\n        return {\"caller\": access.subject, \"file\": item, \"downstream_scope\": \"Files.Read\"}"},{"label":"Recorded POC A test result","lang":"text","path":"artifacts/test-results.txt","code":"POC A — delegated MCP / Graph lab\nCommand: ../.venv-mcp-poc/bin/python -m pytest -q tests/test_graph_mcp.py\nResult: 7 passed in 0.72s\n\nTests:\n- verifier accepts RS256 mock Entra token and scopes\n- verifier rejects wrong audience and expired tokens\n- graph_get_me exchanges the user token for User.Read through OBO\n- missing MCP scope is denied before OBO\n- delegated drive is scoped to the signed-in user\n- item lookup cannot reach another user's drive\n- file id validation rejects path-like input\n\nEnvironment:\n- Python 3.14.0\n- mcp 2.3.0\n- PyJWT 2.15.1\n- cryptography 50.0.2\n- httpx2 2.16.0\n- starlette 1.10.0\n- uvicorn 0.54.0\n\nNo model calls and no outbound network calls are made by the tests.\nThe mock identity provider and Graph service are local synthetic fixtures."}],"runbook":[{"label":"Read the MCP/Graph scope matrix","lang":"bash","code":"cat cases/entra-graph-mcp-lab/artifacts/tool-scope-matrix.yaml"},{"label":"Read the delegated OBO flow","lang":"bash","code":"cat cases/entra-graph-mcp-lab/artifacts/entra-obo-flow.md"}],"schematic":{"title":"Delegated MCP scopes stop before an OBO token is exchanged","beforeCaption":"One broad agent token with a Graph audience can read more than the signed-in user intended, and a copied token can cross a tenant or user boundary.","afterCaption":"The MCP server validates the user's RS256 token and tenant before a tool runs. Each tool asks OBO for one Graph scope and reads only the signed-in user's /me surface; a missing scope is denied before the exchange.","zones":[{"id":"caller","label":"CALLER · DELEGATED USER","x":18,"y":22,"w":238,"h":430,"tone":"edge"},{"id":"mcp","label":"MCP SERVER · VERIFY · SCOPE GATE","x":276,"y":22,"w":300,"h":430,"tone":"control"},{"id":"graph","label":"ENTRA / OBO / GRAPH · USER BOUNDARY","x":596,"y":22,"w":360,"h":430,"tone":"trust"}],"nodes":[{"id":"user","label":"Signed-in user token","sub":"MCP audience · scoped claims","zone":"caller","x":38,"y":60,"w":198,"h":86,"status":"ok","role":"A user token with an MCP API audience, tenant id and one or more narrow MCP scopes.","failure":"A token for another audience or tenant is replayed against the MCP server; one broad scope implies file access.","control":"Require RS256, issuer, audience, expiry, subject and tenant binding; allocate profile.read and files.read separately.","signal":"iss, aud, exp, sub, tid and scp claims; token lifetime."},{"id":"verifier","label":"JWT verifier · JWKS","sub":"RS256 · iss/aud/exp/tid","zone":"mcp","x":298,"y":58,"w":256,"h":88,"status":"ok","role":"Fetches the signing key from a tenant JWKS endpoint and checks signature, issuer, audience, expiry, subject and tenant.","failure":"A verifier trusts an unsigned claim or accepts a token from a different tenant or resource.","control":"RS256/JWKS with pinned issuer/audience and configured tenant; rejected tokens never reach a tool.","signal":"Verified token claim set, rejection reason and key id."},{"id":"scope","label":"Tool scope gate","sub":"profile.read · files.read","zone":"mcp","x":298,"y":172,"w":256,"h":86,"status":"ok","role":"Checks the scope required by the requested MCP tool before it invokes OBO or Graph.","failure":"Bob has profile.read but calls the file tool; a broad token lets him read beyond his grant.","control":"One scope per tool; missing scope raises insufficient_scope before any downstream exchange.","signal":"Requested tool, required scope, caller subject and deny result."},{"id":"tools","label":"Read-only Graph tools","sub":"me · drive list · item metadata","zone":"mcp","x":298,"y":286,"w":256,"h":86,"status":"ok","role":"Three read-only tools expose the signed-in user's profile and own-drive file metadata.","failure":"A tool accepts an arbitrary user id or path-like file id and escapes the /me boundary.","control":"Use /me endpoints only; validate item ids; return compact metadata; no write or mail tools.","signal":"Tool name, caller, file id validation and downstream status."},{"id":"obo","label":"On-Behalf-Of exchange","sub":"one Graph scope per tool","zone":"graph","x":618,"y":56,"w":318,"h":88,"status":"ok","role":"Exchanges the user's MCP assertion for a Graph-audience token with only the delegated scope the tool needs.","failure":"Forwarding the MCP token to Graph fails; requesting all Graph scopes would over-expose data.","control":"requested_token_use=on_behalf_of; User.Read for profile; Files.Read for drive operations; client credential outside repo.","signal":"OBO request status, requested scope, subject and expiry."},{"id":"graph","label":"Graph-shaped /me service","sub":"audience + delegated scope check","zone":"graph","x":618,"y":172,"w":318,"h":86,"status":"ok","role":"Validates the Graph token's audience and scope, then resolves the user from its subject claim.","failure":"A token for another audience is accepted, or a user id in the path reaches another user's drive.","control":"Validate Graph audience and delegation; resolve all reads from the signed-in subject; cross-user lookup returns not_found.","signal":"Graph status, caller subject, requested item and scope."},{"id":"drive","label":"User's own profile and drive","sub":"Alice / Bob / Carol synthetic","zone":"graph","x":618,"y":286,"w":318,"h":86,"status":"ok","role":"Synthetic profile and files used to test positive reads, missing scope and cross-user isolation.","failure":"Carol with Files.Read can list or fetch Alice's file; the test would claim a security property that does not hold.","control":"Carol lists only carol-notes.txt; her lookup of Alice's item id returns not_found.","signal":"Returned file names and item ids for each synthetic user."}],"edges":[{"source":"user","target":"verifier","label":"MCP bearer token","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"verifier","target":"scope","label":"verified scopes","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"scope","target":"tools","label":"scope per tool","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"tools","target":"obo","label":"narrow OBO request","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"obo","target":"graph","label":"Graph-scoped token","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"graph","target":"drive","label":"resolve subject from /me","kind":"control","states":{"before":"danger","after":"ok"}}]},"simulator":{"engine":"policy","title":"Scopes, OBO and the signed-in user boundary","description":"Choose a user and a Graph boundary operation. The decision shows which MCP scope is required, whether OBO would be called, and why a cross-user item lookup is not a permitted path.","subjectLabel":"Caller / granted scope","resourceLabel":"Graph boundary","actionLabel":"Operation","payloadLabel":"Request context (sanitized)","samplePayload":"Read the signed-in user's drive with delegated Files.Read","payloadNote":"Synthetic identities and files only; no real tenant data or tokens are included.","allowedLabel":"GRANTED","deniedLabel":"DENIED","resultTitle":"MCP scope and Graph boundary","payloadPreviewLabel":"REQUEST CONTEXT · SANITIZED","initial":{"subject":"alice","resource":"drive","action":"list_my_files","payload":"Read the signed-in user's drive with delegated Files.Read"},"failure":{"subject":"bob","resource":"drive","action":"list_my_files","payload":"Bob has only profile.read; file tool must not reach OBO"},"subjects":[{"id":"alice","label":"Alice · delegated profile + files","detail":"profile.read and files.read, each with its own MCP scope","grants":["read_me","list_my_files","read_my_file"],"blastRadius":"Can read her own profile and own-drive file metadata through OBO. Cannot use the item action for another user, and has no directory-wide read."},{"id":"bob","label":"Bob · profile only","detail":"profile.read; files.read was not granted","grants":["read_me"],"blastRadius":"Can read his own profile only. File tools are denied at the MCP scope gate before an OBO exchange occurs."},{"id":"carol","label":"Carol · files only","detail":"files.read; profile.read was not granted","grants":["list_my_files","read_my_file"],"blastRadius":"Can access only her own drive file. Her profile tool is denied, and an Alice item id returns not_found from Graph."}],"resources":[{"id":"profile","label":"Profile /me","detail":"Signed-in user's own profile"},{"id":"drive","label":"Drive root","detail":"Signed-in user's own drive root"},{"id":"item","label":"Drive item","detail":"Own-drive item metadata only"}],"actions":[{"id":"read_me","label":"Read own profile","resource":"profile","required":"MCP profile.read → OBO User.Read","risk":"low","allowReason":"The caller has profile.read; OBO requests User.Read for the same subject and Graph returns /me only.","denyReason":"The caller lacks profile.read; the profile tool is denied before OBO."},{"id":"list_my_files","label":"List own drive files","resource":"drive","required":"MCP files.read → OBO Files.Read","risk":"low","allowReason":"The caller has files.read; OBO requests Files.Read and Graph lists only the signed-in user's drive.","denyReason":"The caller lacks files.read; no OBO exchange is attempted."},{"id":"read_my_file","label":"Read own file metadata","resource":"item","required":"MCP files.read + valid own item id","risk":"low","allowReason":"The caller has files.read and the file id belongs to their own drive.","denyReason":"The caller lacks files.read or the item id is outside the signed-in user's boundary."},{"id":"read_other_user_item","label":"Read another user's file id","resource":"item","required":"Graph /me boundary","risk":"critical","denyReason":"The MCP tools expose /me endpoints only; a cross-user item id is not a permitted path. A Graph-wide directory API would require a separate scope and policy."}],"defaultDenyReason":"No MCP scope on this path permits the operation.","evidenceLabel":"Sanitized proof","evidence":"tool scope matrix · OBO flow · 7 pytest assertions"},"generated_at":"2026-12-30T14:27:40Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=e4aaefcdb1"></script>
+</body>
+</html>
