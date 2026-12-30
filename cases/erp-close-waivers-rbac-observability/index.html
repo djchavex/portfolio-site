@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ERP close waivers — least privilege, CI regression and observable month-end control · Tiago Chaves</title>
+  <meta name="description" content="ERP close waivers — least privilege, CI regression and observable month-end control — A production ERP/accounting control path that projects month-end close waivers through a narrow SQL view, exports daily snapshots with a managed identity, enforces RBAC in CI and alerts when freshness or overdue state drifts. Interactive schematic, browser lab and sanitized source excerpts.">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0d10">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0d10'/%3E%3Cpath d='M14 48V16h8l10 18 10-18h8v32h-7V28L33 46h-2L21 28v20z' fill='%23f59e0b'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="../../assets/css/main.css?v=e4aaefcdb1">
+  <script>
+  (function () {
+    try {
+      var stored = window.localStorage.getItem('tc-portfolio-theme');
+      if (stored === 'light' || stored === 'dark') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (error) {}
+  }());
+</script>
+</head>
+<body class="page-case" data-case-slug="erp-close-waivers-rbac-observability">
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="header-inner">
+    <a class="brand" href="../../index.html">
+      <span class="brand-mark" aria-hidden="true">TC</span>
+      <span class="brand-copy">
+        <strong>Tiago Chaves</strong>
+        <span>Infrastructure / Security / Platform</span>
+      </span>
+    </a>
+    <nav class="primary-nav" aria-label="Primary">
+      <a href="../../index.html#work">Cases</a>
+      <a href="../../index.html#tracks">Tracks</a>
+      <a href="../../index.html#matrix">Capabilities</a>
+    </nav>
+    <div class="header-actions">
+
+      <button class="theme-toggle" type="button" data-theme-toggle>
+        <span class="sr-only">Switch color theme:</span>
+        <span class="theme-glyph" aria-hidden="true">◐</span><span data-theme-label>DARK</span>
+      </button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <article class="case-page">
+    <header class="case-masthead wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="../../index.html">Index</a><span aria-hidden="true">/</span>
+        <a href="../../index.html#tracks">Track 01</a><span aria-hidden="true">/</span>
+        <span aria-current="page">erp-close-waivers-rbac-observability</span>
+      </nav>
+      <p class="kicker"><span class="bracket">[</span> Case 26 · T01 Security, Telemetry &amp; Governance <span class="bracket">]</span></p>
+      <h1 id="case-title">ERP close waivers — least privilege, CI regression and observable month-end control</h1>
+      <p class="case-subtitle">A production ERP/accounting control path that projects month-end close waivers through a narrow SQL view, exports daily snapshots with a managed identity, enforces RBAC in CI and alerts when freshness or overdue state drifts.</p>
+      <p class="case-kicker">The exception export is only trustworthy if it can read exactly what it needs and its silence is itself an alert.</p>
+      <div class="case-telemetry" aria-label="Case telemetry">
+        <div class="telemetry-cell"><span class="mini-label">Slug</span><code>erp-close-waivers-rbac-observability</code></div>
+        <div class="telemetry-cell"><span class="mini-label">Primary track</span><span>T01 · Security, Telemetry &amp; Governance</span></div>
+        <div class="telemetry-cell telemetry-cell--wide"><span class="mini-label">Primary stack</span><ul class="tag-list tag-list--inline"><li>Azure SQL</li><li>Microsoft Entra ID</li><li>Azure Monitor</li><li>Log Analytics</li><li>Data Collection Rules</li><li>Terraform</li><li>GitHub Actions</li><li>OIDC</li><li>PowerShell</li><li>Python</li><li>T-SQL</li><li>KQL</li></ul></div>
+        <div class="telemetry-cell"><span class="mini-label">Audit status</span><span class="status-label"><i class="status-dot status-dot--ok"></i>[SANITIZED]</span></div>
+      </div>
+      <div class="case-metrics" aria-label="Case metrics"><div class="case-metric">
+  <span class="case-metric-value">User-assigned MI</span>
+  <span class="case-metric-label">Identity</span>
+  <span class="case-metric-note">Entra ID principal; no stored SQL password</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">Object-level grants</span>
+  <span class="case-metric-label">Least privilege</span>
+  <span class="case-metric-note">SELECT on the export view; EXECUTE on the bounded maintenance procedure</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">Fails closed</span>
+  <span class="case-metric-label">CI RBAC gate</span>
+  <span class="case-metric-note">Forbidden roles or writes and missing required grants both fail</span>
+</div><div class="case-metric">
+  <span class="case-metric-value">24h heartbeat</span>
+  <span class="case-metric-label">Freshness</span>
+  <span class="case-metric-note">Alert on stale snapshots; approved waivers overdue beyond a 3-day grace boundary</span>
+</div></div>
+    </header>
+
+    <div class="case-body wrap">
+      <section class="case-section" id="context" aria-labelledby="context-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>01</span> Context &amp; constraints</p><h2 id="context-title">The problem and the constraints.</h2></div>
+          <p class="case-outcome-line"><span class="mini-label">Result</span> Narrow export view + object grants → daily Log Analytics snapshot; 24h heartbeat + 3-day overdue alerts; RBAC fails CI</p>
+        </header>
+        <div class="prose-columns">
+          <div class="prose"><p>Month-end close depends on approved exceptions being visible and followed up. An approved waiver that ages past its due date without a signal is an operational failure; an export that exposes approval-owner identities, evidence and post-close notes just to make the exception visible is a privacy failure.</p><p>The ERP/accounting system of record runs on Azure SQL. I worked on a control path in which a narrow export view exposes only snapshot fields to a user-assigned managed identity. The identity receives object-level SELECT on the view and EXECUTE on a bounded maintenance procedure; a previous broad read pattern is treated as a regression.</p><p>A private-network GitHub Actions runner authenticates through OIDC and chains private DNS/TDS checks, a SQL privilege gate, the archive/maintenance job and the snapshot publication. The RBAC gate recursively resolves inherited roles and checks direct and effective permissions, failing on forbidden owner/writer/DDL roles, writes or CONTROL, and on missing required grants or explicit DENY.</p><p>The daily exporter serialises the narrow view with FOR JSON PATH and sends non-empty snapshots to a Data Collection Endpoint for a custom Log Analytics stream. Alerts watch the snapshot heartbeat and per-tenant overdue state; a Terraform-managed workbook presents freshness, approved/overdue counts and daily ingestion cadence.</p><p>This is a sanitized account of production work under NDA. Client, employer, names of resources, database identifiers, tenant keys, ticket references, hostnames and raw code are withheld. The source documents control design and implementation, not a measured SLO.</p></div>
+          <aside class="constraint-card" aria-label="Constraints">
+            <span class="mini-label">Constraints that shaped the design</span>
+            <ul><li>The case is governed by an NDA: client, employer, product names, resource identifiers, database and server names, tenant keys, ticket references, hostnames, account names and raw source are deliberately withheld.</li><li>No measured availability, incident reduction, data volume, close-time improvement or financial-impact metric is claimed; the source transcript contains engineering design and implementation details rather than a production SLO measurement.</li><li>Telemetry reports freshness and approved-waiver ageing. It does not decide whether an accounting exception is appropriate, prove financial-statement completeness, or replace finance and audit ownership of the close.</li><li>SQL DENY precedence, ownership chaining and effective permissions matter. The CI test relies on a controlled impersonation grant for the non-human identity; if that privilege is absent, the gate fails rather than silently skipping.</li><li>The custom Log Analytics stream must stay aligned with its data-flow and destination schema. An empty export is normalised as an empty array and does not send an ingestion request.</li><li>The public artefacts are sanitized control summaries, not raw SQL, workflow YAML, KQL or client code. Reproducing the client environment is out of scope.</li></ul>
+            <p class="constraint-foot">Sanitized from production engineering work under NDA. Client, employer, resource names and tenant identifiers are withheld; no measured SLO, incident reduction or data volume is claimed.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section class="case-section" id="schematic" aria-labelledby="schematic-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>02</span> Architecture schematic</p><h2 id="schematic-title">How the system works, and where it fails.</h2></div>
+          <p class="case-outcome-line">Select a node to read its role, failure mode, control and signal. Toggle incident and hardened states; run the flow pulse to follow the path.</p>
+        </header>
+        <div class="schematic-app" id="schematic-root" data-schematic-app>
+          <div class="app-loading" role="status">Loading interactive schematic…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>JavaScript is off, so the interactive SVG cannot render. The system components are still readable:</p>
+            <ul><li><strong>ERP close records</strong> — The ERP source of record holds approved month-end close exceptions, their periods, status and due dates.</li><li><strong>Narrow export view</strong> — The export view projects only the fields needed by the snapshot and audit projection.</li><li><strong>Exporter managed identity</strong> — A user-assigned managed identity reads the export view, executes the bounded maintenance procedure and reads the audit projection.</li><li><strong>CI · OIDC privilege gate</strong> — The CI gate checks direct and inherited roles plus effective permissions before archive and snapshot jobs can run.</li><li><strong>Private-network runner</strong> — The GitHub Actions runner authenticates with OIDC, checks the private DNS and TDS path, then advances the gated job chain.</li><li><strong>Daily snapshot exporter</strong> — The exporter reads the narrow view with FOR JSON PATH, normalises UTC timestamps and posts non-empty records to a Data Collection Endpoint.</li><li><strong>Log Analytics custom stream</strong> — A Data Collection Rule routes the custom stream to the Log Analytics workspace for querying and alerting.</li><li><strong>Heartbeat + workbook</strong> — Alerts and a Terraform-managed workbook show whether the snapshot is fresh and which approved waivers are overdue per tenant.</li></ul>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="sandbox" aria-labelledby="sandbox-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>03</span> Browser lab</p><h2 id="sandbox-title">Access boundary simulator</h2></div>
+          <p class="case-outcome-line">Everything runs in this browser tab against deterministic, sanitized fixtures. Nothing is sent to a server.</p>
+        </header>
+        <div class="simulator-app" id="simulator-root" data-simulator-app data-engine="policy">
+          <div class="app-loading" role="status">Loading access boundary simulator…</div>
+        </div>
+        <noscript>
+          <div class="noscript-panel">
+            <p>The interactive lab needs JavaScript. The case narrative, decision table and source excerpts above and below remain usable without it.</p>
+          </div>
+        </noscript>
+      </section>
+
+      <section class="case-section" id="decisions" aria-labelledby="decisions-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>04</span> Decisions &amp; trade-offs</p><h2 id="decisions-title">Design choices and rejected alternatives.</h2></div>
+          <p class="case-outcome-line">Each row records the rejected option and the reason behind the choice.</p>
+        </header>
+        <div class="table-scroll" role="region" aria-label="Decision and trade-off table" tabindex="0">
+          <table class="decision-table">
+            <thead>
+              <tr><th scope="col">Decision</th><th scope="col">Alternative rejected</th><th scope="col">Why</th></tr>
+            </thead>
+            <tbody><tr>
+  <th scope="row">Read from a narrow export view rather than the base close-waiver table or the whole schema</th>
+  <td>Grant SELECT on the base table or schema to the exporter identity</td>
+  <td>The pipeline needs a small read projection. Keeping approval-owner, evidence and post-close fields out of scope reduces the blast radius and prevents future schema objects from becoming implicitly readable.</td>
+</tr><tr>
+  <th scope="row">Use an Entra ID managed identity and GitHub Actions OIDC</th>
+  <td>Store a SQL login or client secret in repository variables or runner files</td>
+  <td>No long-lived database password sits in the delivery system. The workload identity and its object-level grants remain inspectable in Azure and SQL metadata.</td>
+</tr><tr>
+  <th scope="row">Fail CI on both forbidden privileges and missing required grants</th>
+  <td>Periodic manual access review or a test that only checks for over-privilege</td>
+  <td>A role change can add inherited write permissions, while a missing EXECUTE or SELECT makes the exporter fail late. Both are privilege-boundary regressions and both should stop the workflow.</td>
+</tr><tr>
+  <th scope="row">Chain private smoke, RBAC, archive and snapshot jobs with needs</th>
+  <td>Independent schedules that continue even when an earlier control fails</td>
+  <td>No publication should run from a context that cannot prove private DNS, TDS connectivity, a valid identity token or the expected privilege boundary.</td>
+</tr><tr>
+  <th scope="row">Treat snapshot freshness as a first-class alert signal</th>
+  <td>Rely on an operator opening a workbook or dashboard later</td>
+  <td>The most dangerous failure is silence: a stopped schedule, offline runner or failed DCE POST leaves the table empty. A 24-hour heartbeat alert and a failure notification cover both loud and quiet failure.</td>
+</tr><tr>
+  <th scope="row">Provision the workbook from reviewed JSON through Terraform</th>
+  <td>Configure the dashboard only in the Azure portal</td>
+  <td>The workbook definition stays reviewable and reproducible beside the alerts and pipeline. Deterministic resource naming avoids environment drift.</td>
+</tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="case-section" id="artifacts" aria-labelledby="artifacts-title">
+        <header class="case-section-head">
+          <div><p class="kicker"><span>05</span> Artifacts &amp; runbook</p><h2 id="artifacts-title">Sanitized source excerpts.</h2></div>
+          <p class="case-outcome-line">Excerpts are loaded from the case folder. Direct identifiers, private addresses and credential patterns are removed before publication.</p>
+        </header>
+        <div class="artifact-stack">
+          <article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 01 · markdown</span>
+      <h3>Sanitized control architecture — narrow SQL view, identity, OIDC gate and telemetry path</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/control-architecture.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-1" aria-label="Copy Sanitized control architecture — narrow SQL view, identity, OIDC gate and telemetry path">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-1"><span class="tok-heading"># Control architecture — sanitized
+</span>
+Client, employer, resource names, database identifiers, tenant keys and raw code are withheld. This document describes the engineering pattern only.
+
+<span class="tok-heading">## Flow
+</span>
+```text
+ERP/accounting system of record (Azure SQL)
+  │
+  ├── narrow export view
+  │      SELECT granted to the exporter identity
+  │      snapshot fields only
+  │
+  └── bounded maintenance procedure
+         EXECUTE granted to the exporter identity
+         writes only through the controlled maintenance path
+
+Private-network GitHub Actions runner
+  │  OIDC → Microsoft Entra ID
+  │  1. private DNS / no public fallback
+  │  2. TDS connectivity
+  │  3. RBAC regression
+  │  4. maintenance / archive
+  │  5. snapshot export
+  │
+  ├── SQL token → read the export view
+  │
+  └── Azure Monitor token → Data Collection Endpoint
+          │
+          └── Data Collection Rule → custom stream
+                  │
+                  └── Log Analytics table
+                          ├── freshness / heartbeat alert
+                          ├── overdue-waiver queries
+                          └── Azure Workbook
+```
+
+<span class="tok-heading">## Trust boundaries
+</span>
+<span class="tok-table">| Boundary | What crosses it | Control |
+</span><span class="tok-table">| --- | --- | --- |
+</span><span class="tok-table">| Base table → export view | Only snapshot fields | Approval-owner, evidence and post-close fields are excluded from the projection |
+</span><span class="tok-table">| Exporter identity → SQL | Read of the export view; execution of the maintenance procedure | Object-level grants; no schema-wide read; no write grants |
+</span><span class="tok-table">| CI runner → Azure | Short-lived identity token via GitHub OIDC | No stored SQL password; least-privilege CI assertions before downstream jobs |
+</span><span class="tok-table">| Runner → database | Private DNS and TDS path | Private DNS validation with no public fallback; TDS port check before maintenance/export |
+</span><span class="tok-table">| Exporter → Azure Monitor | JSON snapshot records | Managed identity token to the Data Collection Endpoint; DCR stream schema and data flow |
+</span><span class="tok-table">| Snapshot → operator | Freshness and overdue state | 24-hour heartbeat alert, per-tenant overdue query and workbook; failure notification on job error |
+</span>
+<span class="tok-heading">## Sequence at the pipeline boundary
+</span>
+1. **Smoke gate:** resolve the SQL endpoint through private DNS, confirm no public fallback, and prove the TDS path.
+2. **Privilege gate:** run the RBAC assertions under the CI identity. Fail on forbidden direct/inherited/effective privileges, missing required grants or explicit <span class="tok-string">`DENY`</span>.
+3. **Maintenance:** run the bounded archive procedure using the exporter identity and a generated run identifier.
+4. **Snapshot:** read the narrow export view with <span class="tok-string">`FOR JSON PATH`</span>, normalise an empty result to <span class="tok-string">`[]`</span>, and skip the POST when there are no records.
+5. **Publish:** send non-empty records to the Data Collection Endpoint for the custom stream.
+6. **Observe:** write/read the Log Analytics stream; evaluate heartbeat freshness and overdue state; expose the operator view in the workbook.
+
+Jobs are chained with <span class="tok-string">`needs`</span>; a failure in the smoke or RBAC gate skips the downstream maintenance and snapshot jobs. Separate concurrency groups prevent overlapping runs of the same job.
+
+<span class="tok-heading">## What the design does not expose
+</span>
+- Raw database rows, tenant identifiers or ticket values.
+- Approval-owner identities, evidence links or post-close remediation plans.
+- Resource names, subscription identifiers, tenant identifiers, hostnames or account names.
+- Raw SQL, workflow YAML, KQL, Python or PowerShell.
+
+The public case is a control-pattern summary. The client environment and raw transcript remain private.</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 02 · yaml</span>
+      <h3>Sanitized RBAC matrix — grants, forbidden privileges and CI assertions</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/rbac-matrix.yaml</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-2" aria-label="Copy Sanitized RBAC matrix — grants, forbidden privileges and CI assertions">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-2"><span class="tok-comment"># Sanitized RBAC target for the close-waiver observability path.</span>
+<span class="tok-comment"># Logical names only; no database, server, resource or tenant identifiers.</span>
+version: <span class="tok-number">1</span>
+scope: production<span class="tok-punct">-</span>erp<span class="tok-punct">-</span>accounting<span class="tok-punct">-</span>control<span class="tok-punct">-</span>pattern
+identity:
+  type: user<span class="tok-punct">-</span>assigned managed identity
+  provider: Microsoft Entra ID
+  authentication: short<span class="tok-punct">-</span>lived token obtained by the workload; <span class="tok-keyword">no</span> stored SQL password
+  used_by:
+    <span class="tok-punct">-</span> daily snapshot export
+    <span class="tok-punct">-</span> bounded maintenance procedure
+
+read_surface:
+  object: close_waiver_export_view
+  projection: snapshot_fields_only
+  included_fields:
+    <span class="tok-punct">-</span> generated waiver identifier
+    <span class="tok-punct">-</span> close period
+    <span class="tok-punct">-</span> tenant key
+    <span class="tok-punct">-</span> snapshot run identifier
+    <span class="tok-punct">-</span> status
+    <span class="tok-punct">-</span> ticket reference
+    <span class="tok-punct">-</span> reason code
+    <span class="tok-punct">-</span> gross total
+    <span class="tok-punct">-</span> delta total
+    <span class="tok-punct">-</span> due timestamp (UTC)
+    <span class="tok-punct">-</span> approval timestamp (UTC)
+  deliberately_excluded:
+    <span class="tok-punct">-</span> approval<span class="tok-punct">-</span>owner identity
+    <span class="tok-punct">-</span> evidence link
+    <span class="tok-punct">-</span> post<span class="tok-punct">-</span>close remediation plan
+
+required_grants:
+  <span class="tok-punct">-</span> permission<span class="tok-punct">:</span> SELECT
+    object: close_waiver_export_view
+    purpose: read the narrow snapshot projection
+  <span class="tok-punct">-</span> permission<span class="tok-punct">:</span> EXECUTE
+    object: bounded_maintenance_procedure
+    purpose: run the bounded maintenance and archive job
+  <span class="tok-punct">-</span> permission<span class="tok-punct">:</span> SELECT
+    object: archive_audit_projection
+    purpose: aggregate archive audit rows for telemetry
+  <span class="tok-punct">-</span> permission<span class="tok-punct">:</span> VIEW DATABASE STATE
+    scope: database
+    purpose: bounded log/lock guard used by the maintenance driver where required
+
+forbidden:
+  roles:
+    <span class="tok-punct">-</span> db_owner
+    <span class="tok-punct">-</span> db_datawriter
+    <span class="tok-punct">-</span> db_ddladmin
+  permissions:
+    <span class="tok-punct">-</span> INSERT
+    <span class="tok-punct">-</span> UPDATE
+    <span class="tok-punct">-</span> DELETE
+    <span class="tok-punct">-</span> CONTROL
+  scope_warning: <span class="tok-punct">&gt;</span><span class="tok-punct">-</span>
+    A schema<span class="tok-punct">-</span>wide SELECT is also rejected<span class="tok-punct">:</span> it would make future objects in the
+    application schema implicitly readable by the snapshot identity.
+
+ci_assertions:
+  role_resolution: recursive direct and inherited role membership
+  forbidden_role_check: fails on db_owner<span class="tok-punct">,</span> db_datawriter or db_ddladmin
+  forbidden_grant_check: fails on direct or inherited INSERT<span class="tok-punct">,</span> UPDATE<span class="tok-punct">,</span> DELETE or CONTROL
+  effective_permission_check: impersonates the identity and checks effective forbidden permissions
+  required_grant_check:
+    <span class="tok-punct">-</span> EXECUTE on the maintenance procedure
+    <span class="tok-punct">-</span> SELECT on the close<span class="tok-punct">-</span>waiver export view
+  deny_precedence: explicit DENY on a required grant is reported as a distinct failure
+  fail_behavior: workflow stops before maintenance and publication
+
+residual_risks:
+  <span class="tok-punct">-</span> column<span class="tok-punct">-</span>level grants are not covered by an object<span class="tok-punct">-</span>only audit
+  <span class="tok-punct">-</span> schema<span class="tok-punct">-</span>level grants can grant future objects and need separate review
+  <span class="tok-punct">-</span> the CI principal requires controlled impersonation permission for the effective check
+  <span class="tok-punct">-</span> changing the owner or adding a base<span class="tok-punct">-</span>table DENY can break view ownership chaining
+
+evidence_in_private_source:
+  <span class="tok-punct">-</span> actual SQL grant scripts
+  <span class="tok-punct">-</span> actual role and effective<span class="tok-punct">-</span>permission audit output
+  <span class="tok-punct">-</span> workflow gate results
+  <span class="tok-punct">-</span> deployment variables and identities (not published)</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 03 · yaml</span>
+      <h3>Sanitized observability map — heartbeat, overdue states, workbook and gate chain</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/observability-map.yaml</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-3" aria-label="Copy Sanitized observability map — heartbeat, overdue states, workbook and gate chain">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-3"><span class="tok-comment"># Sanitized observability map for the close-waiver snapshot path.</span>
+<span class="tok-comment"># No resource names, hostnames, tenant values or raw query text are included.</span>
+version: <span class="tok-number">1</span>
+source_stream:
+  transport: Azure Monitor Data Collection Endpoint and Data Collection Rule
+  stream_type: custom Log Analytics stream
+  payload: one JSON row per waiver per daily snapshot
+  identity: managed identity token for Azure Monitor
+
+signals:
+  snapshot_heartbeat:
+    definition: maximum snapshot ingestion time in the recent window
+    healthy: latest snapshot within <span class="tok-number">24</span> hours
+    alert_condition: <span class="tok-keyword">no</span> record in the window or newest record older than <span class="tok-number">24</span> hours
+    evaluation: scheduled query alert<span class="tok-punct">,</span> hourly evaluation<span class="tok-punct">,</span> two<span class="tok-punct">-</span>day window
+    operator_state: HEARTBEAT_STALE or HEALTHY
+  approved_waiver_ageing:
+    definition: latest snapshot row per waiver<span class="tok-punct">,</span> filtered to approved state
+    overdue: due timestamp earlier than now
+    grace_boundary: three days past due for the higher<span class="tok-punct">-</span>severity state
+    operator_states:
+      <span class="tok-punct">-</span> OVERDUE_GT_3D
+      <span class="tok-punct">-</span> OVERDUE_IN_GRACE
+      <span class="tok-punct">-</span> OK
+    grouping: tenant key
+  pipeline_failure:
+    definition: failed or skipped snapshot publication job
+    control: explicit failure notification step and heartbeat alert
+    secret_handling: notification endpoint held as a pipeline secret
+
+workbook:
+  title: ERP close waivers and <span class="tok-number">24</span><span class="tok-punct">-</span>hour heartbeat
+  parameters:
+    <span class="tok-punct">-</span> telemetry time range
+    <span class="tok-punct">-</span> tenant selector with all<span class="tok-punct">-</span>tenants option
+  panels:
+    <span class="tok-punct">-</span> kind<span class="tok-punct">:</span> tiles
+      shows: heartbeat state and age in hours; count of approved waivers overdue beyond three days
+    <span class="tok-punct">-</span> kind<span class="tok-punct">:</span> table
+      shows: state<span class="tok-punct">,</span> tenant key<span class="tok-punct">,</span> approved/overdue counts<span class="tok-punct">,</span> maximum days overdue<span class="tok-punct">,</span> maximum absolute monetary delta<span class="tok-punct">,</span> close months and ticket references
+      colour_states:
+        OK: green
+        OVERDUE_IN_GRACE: yellow
+        OVERDUE_GT_3D: orange
+        HEARTBEAT_STALE: red
+    <span class="tok-punct">-</span> kind<span class="tok-punct">:</span> timechart
+      shows: daily ingestion cadence to reveal missed runs
+  provisioning: Terraform<span class="tok-punct">-</span>managed workbook loaded from reviewed JSON
+  name_stability: deterministic UUID derivation to avoid environment drift
+
+control_chain:
+  <span class="tok-punct">-</span> gate<span class="tok-punct">:</span> private DNS resolution with <span class="tok-keyword">no</span> public fallback and TDS connectivity
+  <span class="tok-punct">-</span> gate<span class="tok-punct">:</span> SQL privilege regression under the CI principal
+  <span class="tok-punct">-</span> action<span class="tok-punct">:</span> bounded maintenance and archive job
+  <span class="tok-punct">-</span> action<span class="tok-punct">:</span> close<span class="tok-punct">-</span>waiver snapshot export and DCE publication
+  <span class="tok-punct">-</span> observe<span class="tok-punct">:</span> <span class="tok-number">24</span><span class="tok-punct">-</span>hour heartbeat alert<span class="tok-punct">,</span> overdue query and workbook
+  <span class="tok-punct">-</span> failure<span class="tok-punct">:</span> notification step is secret<span class="tok-punct">-</span>backed; alert catches silent staleness
+
+global_boundary: <span class="tok-punct">&gt;</span><span class="tok-punct">-</span>
+  These signals detect freshness and approved<span class="tok-punct">-</span>waiver ageing. They do not assert
+  the correctness of the accounting treatment<span class="tok-punct">,</span> the completeness of the close<span class="tok-punct">,</span> or
+  an availability SLO. No production values are published in this artifact.</code></pre>
+</article><article class="artifact">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Artifact 04 · markdown</span>
+      <h3>Sanitized implementation notes — SQL view, exporter, RBAC gate, workflow and Terraform workbook</h3>
+    </div>
+    <div class="artifact-tools">
+      <code>artifacts/implementation-notes.md</code>
+      <button class="copy-button" type="button" data-copy-target="artifact-code-4" aria-label="Copy Sanitized implementation notes — SQL view, exporter, RBAC gate, workflow and Terraform workbook">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="artifact-code-4"><span class="tok-heading"># Implementation notes — sanitized
+</span>
+This is a technical summary of what was built and the edge cases that drove the design. Raw SQL, workflow YAML, KQL, application code and client identifiers are withheld under NDA.
+
+<span class="tok-heading">## SQL surface
+</span>
+- A dedicated view projects only the snapshot fields; approval-owner identities, evidence links and post-close remediation plans stay on the base table.
+- The exporter identity is an Entra ID principal created in the database and receives object-level permissions rather than a broad schema grant.
+- The required privileges are <span class="tok-string">`SELECT`</span> on the export view, <span class="tok-string">`EXECUTE`</span> on the maintenance procedure and read access to the archive audit projection. Database-state visibility is limited to what the maintenance driver needs for its log/lock guard.
+- Direct base-table <span class="tok-string">`SELECT`</span> is not part of the exporter design. A previous broad grant is a regression to revoke, not a convenience to preserve.
+- SQL <span class="tok-string">`DENY`</span> takes precedence over a view <span class="tok-string">`GRANT`</span> when ownership chaining is broken. The regression checks effective permissions, not only metadata grants.
+
+<span class="tok-heading">## Snapshot exporter
+</span>
+- The job reads the export view with T-SQL <span class="tok-string">`FOR JSON PATH`</span> and emits UTC timestamps in ISO-8601 form.
+- A query that returns no rows is normalised to an empty JSON array. The exporter skips the POST when the array is empty, avoiding a malformed or meaningless ingestion event.
+- The SQL token and the Azure Monitor data-plane token are separate. The managed identity reads SQL and posts to the Data Collection Endpoint.
+- The custom stream declaration and its data flow must agree with the destination table. Numeric fields need explicit alignment between the SQL projection, the stream declaration and the Log Analytics table.
+- The export is scheduled before the alert evaluation window so the freshness rule sees the latest available snapshot.
+
+<span class="tok-heading">## RBAC regression
+</span>
+- Recursive role expansion catches permissions inherited through nested roles.
+- Forbidden checks cover direct and effective <span class="tok-string">`INSERT`</span>, <span class="tok-string">`UPDATE`</span>, <span class="tok-string">`DELETE`</span> and <span class="tok-string">`CONTROL`</span>, plus membership in owner, writer and DDL-admin roles.
+- Required checks assert <span class="tok-string">`EXECUTE`</span> on the maintenance procedure and <span class="tok-string">`SELECT`</span> on the export view. An explicit <span class="tok-string">`DENY`</span> on either required grant is reported separately.
+- The effective-permission check uses impersonation. The CI principal needs a controlled <span class="tok-string">`IMPERSONATE`</span> grant; the test fails rather than skipping if that is absent.
+- Column-level grants and schema-level grants need separate review because an object-only audit can miss them.
+
+<span class="tok-heading">## CI and job sequencing
+</span>
+- GitHub Actions uses OIDC to obtain a short-lived identity token; no SQL password is stored in a repository variable or runner file.
+- The runner is private-network attached and validates private DNS resolution, the absence of public fallback and TDS connectivity before maintenance.
+- The workflow chain is smoke/RBAC → archive maintenance → waiver snapshot publication. Downstream jobs use <span class="tok-string">`needs`</span>, so a failure in the smoke or RBAC gate skips them.
+- Concurrency groups separate maintenance and snapshot publication to prevent overlapping triggers from racing each other.
+- The privilege test runs before the maintenance procedure, so a forbidden role or missing required grant stops both archive and publication.
+
+<span class="tok-heading">## Observability and IaC
+</span>
+- A scheduled query alert watches the custom Log Analytics stream for a heartbeat older than 24 hours. The query must also surface a missing first record rather than treating an empty table as healthy.
+- A failed or skipped snapshot job sends an explicit failure notification. The webhook endpoint is held as a secret.
+- The per-tenant query latest-snapshots by waiver identifier, filters to approved waivers and calculates overdue state with a three-day grace boundary. It returns counts, maximum days overdue, maximum absolute monetary delta, close months and ticket references.
+- The workbook uses the same query logic in tiles, a per-tenant table and a daily ingestion timechart, with a time-range and tenant filter.
+- The workbook is stored as reviewed JSON and provisioned by Terraform. The provider requires a UUID resource name; deterministic UUID derivation avoids environment drift. JSON decoding fails <span class="tok-string">`validate`</span>/<span class="tok-string">`plan`</span> when the workbook definition is malformed.
+
+<span class="tok-heading">## Deliberate limits
+</span>
+- No client-specific values, identifiers or raw source are published.
+- No measured SLO, incident reduction, data volume or financial benefit is claimed.
+- The telemetry observes freshness and approved-waiver ageing; it does not decide the accounting treatment or prove the completeness of a financial close.
+- A green workbook is an operational signal, not an audit opinion or a production readiness certificate.</code></pre>
+</article>
+          <article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 01 · reproduce</span>
+      <h3>Read the sanitized RBAC matrix</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-1" aria-label="Copy Read the sanitized RBAC matrix">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-1">cat cases/erp-close-waivers-rbac-observability/artifacts/rbac-matrix.yaml</code></pre>
+</article><article class="artifact artifact--runbook">
+  <header class="artifact-head">
+    <div>
+      <span class="mini-label">Runbook 02 · reproduce</span>
+      <h3>Read the sanitized observability map</h3>
+    </div>
+    <div class="artifact-tools">
+      <button class="copy-button" type="button" data-copy-target="runbook-code-2" aria-label="Copy Read the sanitized observability map">Copy</button>
+    </div>
+  </header>
+  <pre class="code-block" tabindex="0"><code id="runbook-code-2">cat cases/erp-close-waivers-rbac-observability/artifacts/observability-map.yaml</code></pre>
+</article>
+        </div>
+        <p class="artifact-note">Source snapshot: <code>cases/erp-close-waivers-rbac-observability/</code>. Files are displayed as sanitized excerpts or summaries. The full case repository and raw source code are not copied into this site. <a href="../../sanitization-manifest.json">Read the sanitization manifest</a>.</p>
+      </section>
+
+      <nav class="case-pager" aria-label="Case navigation">
+        <a class="pager-link pager-prev" href="../support-sync-loop/"><span class="mini-label">← Previous</span><strong>Zammad, GitLab, Odoo, and MeshCentral sync bridge with echo suppression</strong></a>
+        <a class="pager-index" href="../../index.html#work">All cases <span aria-hidden="true">↗</span></a>
+        <span class="pager-link pager-next is-empty" aria-hidden="true"></span>
+      </nav>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark brand-mark--small" aria-hidden="true">TC</span>
+      <div>
+        <strong>Tiago Chaves</strong>
+        <p>Infrastructure, security and platform engineering.</p>
+      </div>
+    </div>
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="../../index.html#work">Case index</a>
+      <a href="../../index.html#tracks">Engineering tracks</a>
+      <a href="../../index.html#matrix">Capability matrix</a>
+      <a href="../../sanitization-manifest.json">Sanitization manifest</a>
+    </nav>
+    <p class="footer-note">Static HTML, CSS and vanilla ES modules. No analytics, remote fonts, third-party scripts or runtime build. Case organisations and incidents are synthetic or sanitized at build time.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="case-data">{"slug":"erp-close-waivers-rbac-observability","title":"ERP close waivers — least privilege, CI regression and observable month-end control","subtitle":"A production ERP/accounting control path that projects month-end close waivers through a narrow SQL view, exports daily snapshots with a managed identity, enforces RBAC in CI and alerts when freshness or overdue state drifts.","kicker":"The exception export is only trustworthy if it can read exactly what it needs and its silence is itself an alert.","track":1,"tracks":[1,3],"stack":["Azure SQL","Microsoft Entra ID","Azure Monitor","Log Analytics","Data Collection Rules","Terraform","GitHub Actions","OIDC","PowerShell","Python","T-SQL","KQL"],"capabilities":["access","telemetry","contracts","platform"],"outcome":"Narrow export view + object grants → daily Log Analytics snapshot; 24h heartbeat + 3-day overdue alerts; RBAC fails CI","outcomeDetail":"Sanitized from production engineering work under NDA. Client, employer, resource names and tenant identifiers are withheld; no measured SLO, incident reduction or data volume is claimed.","metrics":[{"label":"Identity","value":"User-assigned MI","note":"Entra ID principal; no stored SQL password"},{"label":"Least privilege","value":"Object-level grants","note":"SELECT on the export view; EXECUTE on the bounded maintenance procedure"},{"label":"CI RBAC gate","value":"Fails closed","note":"Forbidden roles or writes and missing required grants both fail"},{"label":"Freshness","value":"24h heartbeat","note":"Alert on stale snapshots; approved waivers overdue beyond a 3-day grace boundary"}],"context":["Month-end close depends on approved exceptions being visible and followed up. An approved waiver that ages past its due date without a signal is an operational failure; an export that exposes approval-owner identities, evidence and post-close notes just to make the exception visible is a privacy failure.","The ERP/accounting system of record runs on Azure SQL. I worked on a control path in which a narrow export view exposes only snapshot fields to a user-assigned managed identity. The identity receives object-level SELECT on the view and EXECUTE on a bounded maintenance procedure; a previous broad read pattern is treated as a regression.","A private-network GitHub Actions runner authenticates through OIDC and chains private DNS/TDS checks, a SQL privilege gate, the archive/maintenance job and the snapshot publication. The RBAC gate recursively resolves inherited roles and checks direct and effective permissions, failing on forbidden owner/writer/DDL roles, writes or CONTROL, and on missing required grants or explicit DENY.","The daily exporter serialises the narrow view with FOR JSON PATH and sends non-empty snapshots to a Data Collection Endpoint for a custom Log Analytics stream. Alerts watch the snapshot heartbeat and per-tenant overdue state; a Terraform-managed workbook presents freshness, approved/overdue counts and daily ingestion cadence.","This is a sanitized account of production work under NDA. Client, employer, names of resources, database identifiers, tenant keys, ticket references, hostnames and raw code are withheld. The source documents control design and implementation, not a measured SLO."],"constraints":["The case is governed by an NDA: client, employer, product names, resource identifiers, database and server names, tenant keys, ticket references, hostnames, account names and raw source are deliberately withheld.","No measured availability, incident reduction, data volume, close-time improvement or financial-impact metric is claimed; the source transcript contains engineering design and implementation details rather than a production SLO measurement.","Telemetry reports freshness and approved-waiver ageing. It does not decide whether an accounting exception is appropriate, prove financial-statement completeness, or replace finance and audit ownership of the close.","SQL DENY precedence, ownership chaining and effective permissions matter. The CI test relies on a controlled impersonation grant for the non-human identity; if that privilege is absent, the gate fails rather than silently skipping.","The custom Log Analytics stream must stay aligned with its data-flow and destination schema. An empty export is normalised as an empty array and does not send an ingestion request.","The public artefacts are sanitized control summaries, not raw SQL, workflow YAML, KQL or client code. Reproducing the client environment is out of scope."],"decisions":[{"decision":"Read from a narrow export view rather than the base close-waiver table or the whole schema","rejected":"Grant SELECT on the base table or schema to the exporter identity","why":"The pipeline needs a small read projection. Keeping approval-owner, evidence and post-close fields out of scope reduces the blast radius and prevents future schema objects from becoming implicitly readable."},{"decision":"Use an Entra ID managed identity and GitHub Actions OIDC","rejected":"Store a SQL login or client secret in repository variables or runner files","why":"No long-lived database password sits in the delivery system. The workload identity and its object-level grants remain inspectable in Azure and SQL metadata."},{"decision":"Fail CI on both forbidden privileges and missing required grants","rejected":"Periodic manual access review or a test that only checks for over-privilege","why":"A role change can add inherited write permissions, while a missing EXECUTE or SELECT makes the exporter fail late. Both are privilege-boundary regressions and both should stop the workflow."},{"decision":"Chain private smoke, RBAC, archive and snapshot jobs with needs","rejected":"Independent schedules that continue even when an earlier control fails","why":"No publication should run from a context that cannot prove private DNS, TDS connectivity, a valid identity token or the expected privilege boundary."},{"decision":"Treat snapshot freshness as a first-class alert signal","rejected":"Rely on an operator opening a workbook or dashboard later","why":"The most dangerous failure is silence: a stopped schedule, offline runner or failed DCE POST leaves the table empty. A 24-hour heartbeat alert and a failure notification cover both loud and quiet failure."},{"decision":"Provision the workbook from reviewed JSON through Terraform","rejected":"Configure the dashboard only in the Azure portal","why":"The workbook definition stays reviewable and reproducible beside the alerts and pipeline. Deterministic resource naming avoids environment drift."}],"audit":"[SANITIZED]","source_path":"cases/erp-close-waivers-rbac-observability","artifacts":[{"label":"Sanitized control architecture — narrow SQL view, identity, OIDC gate and telemetry path","lang":"markdown","path":"artifacts/control-architecture.md","code":"# Control architecture — sanitized\n\nClient, employer, resource names, database identifiers, tenant keys and raw code are withheld. This document describes the engineering pattern only.\n\n## Flow\n\n```text\nERP/accounting system of record (Azure SQL)\n  │\n  ├── narrow export view\n  │      SELECT granted to the exporter identity\n  │      snapshot fields only\n  │\n  └── bounded maintenance procedure\n         EXECUTE granted to the exporter identity\n         writes only through the controlled maintenance path\n\nPrivate-network GitHub Actions runner\n  │  OIDC → Microsoft Entra ID\n  │  1. private DNS / no public fallback\n  │  2. TDS connectivity\n  │  3. RBAC regression\n  │  4. maintenance / archive\n  │  5. snapshot export\n  │\n  ├── SQL token → read the export view\n  │\n  └── Azure Monitor token → Data Collection Endpoint\n          │\n          └── Data Collection Rule → custom stream\n                  │\n                  └── Log Analytics table\n                          ├── freshness / heartbeat alert\n                          ├── overdue-waiver queries\n                          └── Azure Workbook\n```\n\n## Trust boundaries\n\n| Boundary | What crosses it | Control |\n| --- | --- | --- |\n| Base table → export view | Only snapshot fields | Approval-owner, evidence and post-close fields are excluded from the projection |\n| Exporter identity → SQL | Read of the export view; execution of the maintenance procedure | Object-level grants; no schema-wide read; no write grants |\n| CI runner → Azure | Short-lived identity token via GitHub OIDC | No stored SQL password; least-privilege CI assertions before downstream jobs |\n| Runner → database | Private DNS and TDS path | Private DNS validation with no public fallback; TDS port check before maintenance/export |\n| Exporter → Azure Monitor | JSON snapshot records | Managed identity token to the Data Collection Endpoint; DCR stream schema and data flow |\n| Snapshot → operator | Freshness and overdue state | 24-hour heartbeat alert, per-tenant overdue query and workbook; failure notification on job error |\n\n## Sequence at the pipeline boundary\n\n1. **Smoke gate:** resolve the SQL endpoint through private DNS, confirm no public fallback, and prove the TDS path.\n2. **Privilege gate:** run the RBAC assertions under the CI identity. Fail on forbidden direct/inherited/effective privileges, missing required grants or explicit `DENY`.\n3. **Maintenance:** run the bounded archive procedure using the exporter identity and a generated run identifier.\n4. **Snapshot:** read the narrow export view with `FOR JSON PATH`, normalise an empty result to `[]`, and skip the POST when there are no records.\n5. **Publish:** send non-empty records to the Data Collection Endpoint for the custom stream.\n6. **Observe:** write/read the Log Analytics stream; evaluate heartbeat freshness and overdue state; expose the operator view in the workbook.\n\nJobs are chained with `needs`; a failure in the smoke or RBAC gate skips the downstream maintenance and snapshot jobs. Separate concurrency groups prevent overlapping runs of the same job.\n\n## What the design does not expose\n\n- Raw database rows, tenant identifiers or ticket values.\n- Approval-owner identities, evidence links or post-close remediation plans.\n- Resource names, subscription identifiers, tenant identifiers, hostnames or account names.\n- Raw SQL, workflow YAML, KQL, Python or PowerShell.\n\nThe public case is a control-pattern summary. The client environment and raw transcript remain private."},{"label":"Sanitized RBAC matrix — grants, forbidden privileges and CI assertions","lang":"yaml","path":"artifacts/rbac-matrix.yaml","code":"# Sanitized RBAC target for the close-waiver observability path.\n# Logical names only; no database, server, resource or tenant identifiers.\nversion: 1\nscope: production-erp-accounting-control-pattern\nidentity:\n  type: user-assigned managed identity\n  provider: Microsoft Entra ID\n  authentication: short-lived token obtained by the workload; no stored SQL password\n  used_by:\n    - daily snapshot export\n    - bounded maintenance procedure\n\nread_surface:\n  object: close_waiver_export_view\n  projection: snapshot_fields_only\n  included_fields:\n    - generated waiver identifier\n    - close period\n    - tenant key\n    - snapshot run identifier\n    - status\n    - ticket reference\n    - reason code\n    - gross total\n    - delta total\n    - due timestamp (UTC)\n    - approval timestamp (UTC)\n  deliberately_excluded:\n    - approval-owner identity\n    - evidence link\n    - post-close remediation plan\n\nrequired_grants:\n  - permission: SELECT\n    object: close_waiver_export_view\n    purpose: read the narrow snapshot projection\n  - permission: EXECUTE\n    object: bounded_maintenance_procedure\n    purpose: run the bounded maintenance and archive job\n  - permission: SELECT\n    object: archive_audit_projection\n    purpose: aggregate archive audit rows for telemetry\n  - permission: VIEW DATABASE STATE\n    scope: database\n    purpose: bounded log/lock guard used by the maintenance driver where required\n\nforbidden:\n  roles:\n    - db_owner\n    - db_datawriter\n    - db_ddladmin\n  permissions:\n    - INSERT\n    - UPDATE\n    - DELETE\n    - CONTROL\n  scope_warning: >-\n    A schema-wide SELECT is also rejected: it would make future objects in the\n    application schema implicitly readable by the snapshot identity.\n\nci_assertions:\n  role_resolution: recursive direct and inherited role membership\n  forbidden_role_check: fails on db_owner, db_datawriter or db_ddladmin\n  forbidden_grant_check: fails on direct or inherited INSERT, UPDATE, DELETE or CONTROL\n  effective_permission_check: impersonates the identity and checks effective forbidden permissions\n  required_grant_check:\n    - EXECUTE on the maintenance procedure\n    - SELECT on the close-waiver export view\n  deny_precedence: explicit DENY on a required grant is reported as a distinct failure\n  fail_behavior: workflow stops before maintenance and publication\n\nresidual_risks:\n  - column-level grants are not covered by an object-only audit\n  - schema-level grants can grant future objects and need separate review\n  - the CI principal requires controlled impersonation permission for the effective check\n  - changing the owner or adding a base-table DENY can break view ownership chaining\n\nevidence_in_private_source:\n  - actual SQL grant scripts\n  - actual role and effective-permission audit output\n  - workflow gate results\n  - deployment variables and identities (not published)"},{"label":"Sanitized observability map — heartbeat, overdue states, workbook and gate chain","lang":"yaml","path":"artifacts/observability-map.yaml","code":"# Sanitized observability map for the close-waiver snapshot path.\n# No resource names, hostnames, tenant values or raw query text are included.\nversion: 1\nsource_stream:\n  transport: Azure Monitor Data Collection Endpoint and Data Collection Rule\n  stream_type: custom Log Analytics stream\n  payload: one JSON row per waiver per daily snapshot\n  identity: managed identity token for Azure Monitor\n\nsignals:\n  snapshot_heartbeat:\n    definition: maximum snapshot ingestion time in the recent window\n    healthy: latest snapshot within 24 hours\n    alert_condition: no record in the window or newest record older than 24 hours\n    evaluation: scheduled query alert, hourly evaluation, two-day window\n    operator_state: HEARTBEAT_STALE or HEALTHY\n  approved_waiver_ageing:\n    definition: latest snapshot row per waiver, filtered to approved state\n    overdue: due timestamp earlier than now\n    grace_boundary: three days past due for the higher-severity state\n    operator_states:\n      - OVERDUE_GT_3D\n      - OVERDUE_IN_GRACE\n      - OK\n    grouping: tenant key\n  pipeline_failure:\n    definition: failed or skipped snapshot publication job\n    control: explicit failure notification step and heartbeat alert\n    secret_handling: notification endpoint held as a pipeline secret\n\nworkbook:\n  title: ERP close waivers and 24-hour heartbeat\n  parameters:\n    - telemetry time range\n    - tenant selector with all-tenants option\n  panels:\n    - kind: tiles\n      shows: heartbeat state and age in hours; count of approved waivers overdue beyond three days\n    - kind: table\n      shows: state, tenant key, approved/overdue counts, maximum days overdue, maximum absolute monetary delta, close months and ticket references\n      colour_states:\n        OK: green\n        OVERDUE_IN_GRACE: yellow\n        OVERDUE_GT_3D: orange\n        HEARTBEAT_STALE: red\n    - kind: timechart\n      shows: daily ingestion cadence to reveal missed runs\n  provisioning: Terraform-managed workbook loaded from reviewed JSON\n  name_stability: deterministic UUID derivation to avoid environment drift\n\ncontrol_chain:\n  - gate: private DNS resolution with no public fallback and TDS connectivity\n  - gate: SQL privilege regression under the CI principal\n  - action: bounded maintenance and archive job\n  - action: close-waiver snapshot export and DCE publication\n  - observe: 24-hour heartbeat alert, overdue query and workbook\n  - failure: notification step is secret-backed; alert catches silent staleness\n\nglobal_boundary: >-\n  These signals detect freshness and approved-waiver ageing. They do not assert\n  the correctness of the accounting treatment, the completeness of the close, or\n  an availability SLO. No production values are published in this artifact."},{"label":"Sanitized implementation notes — SQL view, exporter, RBAC gate, workflow and Terraform workbook","lang":"markdown","path":"artifacts/implementation-notes.md","code":"# Implementation notes — sanitized\n\nThis is a technical summary of what was built and the edge cases that drove the design. Raw SQL, workflow YAML, KQL, application code and client identifiers are withheld under NDA.\n\n## SQL surface\n\n- A dedicated view projects only the snapshot fields; approval-owner identities, evidence links and post-close remediation plans stay on the base table.\n- The exporter identity is an Entra ID principal created in the database and receives object-level permissions rather than a broad schema grant.\n- The required privileges are `SELECT` on the export view, `EXECUTE` on the maintenance procedure and read access to the archive audit projection. Database-state visibility is limited to what the maintenance driver needs for its log/lock guard.\n- Direct base-table `SELECT` is not part of the exporter design. A previous broad grant is a regression to revoke, not a convenience to preserve.\n- SQL `DENY` takes precedence over a view `GRANT` when ownership chaining is broken. The regression checks effective permissions, not only metadata grants.\n\n## Snapshot exporter\n\n- The job reads the export view with T-SQL `FOR JSON PATH` and emits UTC timestamps in ISO-8601 form.\n- A query that returns no rows is normalised to an empty JSON array. The exporter skips the POST when the array is empty, avoiding a malformed or meaningless ingestion event.\n- The SQL token and the Azure Monitor data-plane token are separate. The managed identity reads SQL and posts to the Data Collection Endpoint.\n- The custom stream declaration and its data flow must agree with the destination table. Numeric fields need explicit alignment between the SQL projection, the stream declaration and the Log Analytics table.\n- The export is scheduled before the alert evaluation window so the freshness rule sees the latest available snapshot.\n\n## RBAC regression\n\n- Recursive role expansion catches permissions inherited through nested roles.\n- Forbidden checks cover direct and effective `INSERT`, `UPDATE`, `DELETE` and `CONTROL`, plus membership in owner, writer and DDL-admin roles.\n- Required checks assert `EXECUTE` on the maintenance procedure and `SELECT` on the export view. An explicit `DENY` on either required grant is reported separately.\n- The effective-permission check uses impersonation. The CI principal needs a controlled `IMPERSONATE` grant; the test fails rather than skipping if that is absent.\n- Column-level grants and schema-level grants need separate review because an object-only audit can miss them.\n\n## CI and job sequencing\n\n- GitHub Actions uses OIDC to obtain a short-lived identity token; no SQL password is stored in a repository variable or runner file.\n- The runner is private-network attached and validates private DNS resolution, the absence of public fallback and TDS connectivity before maintenance.\n- The workflow chain is smoke/RBAC → archive maintenance → waiver snapshot publication. Downstream jobs use `needs`, so a failure in the smoke or RBAC gate skips them.\n- Concurrency groups separate maintenance and snapshot publication to prevent overlapping triggers from racing each other.\n- The privilege test runs before the maintenance procedure, so a forbidden role or missing required grant stops both archive and publication.\n\n## Observability and IaC\n\n- A scheduled query alert watches the custom Log Analytics stream for a heartbeat older than 24 hours. The query must also surface a missing first record rather than treating an empty table as healthy.\n- A failed or skipped snapshot job sends an explicit failure notification. The webhook endpoint is held as a secret.\n- The per-tenant query latest-snapshots by waiver identifier, filters to approved waivers and calculates overdue state with a three-day grace boundary. It returns counts, maximum days overdue, maximum absolute monetary delta, close months and ticket references.\n- The workbook uses the same query logic in tiles, a per-tenant table and a daily ingestion timechart, with a time-range and tenant filter.\n- The workbook is stored as reviewed JSON and provisioned by Terraform. The provider requires a UUID resource name; deterministic UUID derivation avoids environment drift. JSON decoding fails `validate`/`plan` when the workbook definition is malformed.\n\n## Deliberate limits\n\n- No client-specific values, identifiers or raw source are published.\n- No measured SLO, incident reduction, data volume or financial benefit is claimed.\n- The telemetry observes freshness and approved-waiver ageing; it does not decide the accounting treatment or prove the completeness of a financial close.\n- A green workbook is an operational signal, not an audit opinion or a production readiness certificate."}],"runbook":[{"label":"Read the sanitized RBAC matrix","lang":"bash","code":"cat cases/erp-close-waivers-rbac-observability/artifacts/rbac-matrix.yaml"},{"label":"Read the sanitized observability map","lang":"bash","code":"cat cases/erp-close-waivers-rbac-observability/artifacts/observability-map.yaml"}],"schematic":{"title":"A narrow read path with an observable month-end heartbeat","beforeCaption":"A direct read on the close table gives the export job approval-owner fields it never needs, and a missed daily publication looks the same as a quiet month.","afterCaption":"A narrow export view and object-level grants bound the exporter. OIDC-gated DNS/TDS and RBAC checks run first; Log Analytics keeps a daily heartbeat, and missing or overdue snapshots become alerts.","zones":[{"id":"erp","label":"ERP SOURCE · READ BOUNDARY","x":18,"y":22,"w":244,"h":430,"tone":"data"},{"id":"control","label":"IDENTITY · CI GATE · PRIVATE PATH","x":282,"y":22,"w":284,"h":430,"tone":"control"},{"id":"telemetry","label":"AZURE MONITOR · OBSERVABILITY","x":586,"y":22,"w":370,"h":430,"tone":"trust"}],"nodes":[{"id":"erp","label":"ERP close records","sub":"approved exceptions · due timestamps","zone":"erp","x":38,"y":58,"w":204,"h":88,"status":"ok","role":"The ERP source of record holds approved month-end close exceptions, their periods, status and due dates.","failure":"The export job reads the base table directly and inherits approval-owner, evidence and post-close fields it does not need.","control":"Keep the source authoritative and expose a narrow projection for the observability pipeline.","signal":"Close period, waiver status, tenant key, due timestamp and approval state."},{"id":"view","label":"Narrow export view","sub":"snapshot columns only","zone":"erp","x":38,"y":188,"w":204,"h":90,"status":"ok","role":"The export view projects only the fields needed by the snapshot and audit projection.","failure":"A schema-wide SELECT or base-table grant exposes approval-owner identities, evidence links and post-close plans.","control":"SELECT on the view only; approval identity, evidence and post-close fields stay out of scope; direct base-table read is revoked.","signal":"Export-view columns, row count and effective SQL permissions."},{"id":"uami","label":"Exporter managed identity","sub":"Entra ID · object-level grants","zone":"control","x":306,"y":58,"w":236,"h":84,"status":"ok","role":"A user-assigned managed identity reads the export view, executes the bounded maintenance procedure and reads the audit projection.","failure":"A shared SQL login or broad schema role uses stored credentials and gives future objects to the pipeline implicitly.","control":"Object-level SQL grants; no writer, DDL-admin or owner role; short-lived Entra token.","signal":"Managed identity, object grants, denied direct base-table access and token issuance."},{"id":"ci","label":"CI · OIDC privilege gate","sub":"forbidden + required grants","zone":"control","x":306,"y":170,"w":236,"h":90,"status":"ok","role":"The CI gate checks direct and inherited roles plus effective permissions before archive and snapshot jobs can run.","failure":"A role grant adds INSERT, UPDATE, DELETE, CONTROL or owner privileges; or a required EXECUTE/SELECT is missing or DENY-masked.","control":"Recursive role expansion; forbidden and required assertions; fail the workflow before publication when any assertion fails.","signal":"Forbidden role/grant violations, missing required grants and effective-permission checks."},{"id":"runner","label":"Private-network runner","sub":"private DNS · TDS smoke","zone":"control","x":306,"y":292,"w":236,"h":86,"status":"ok","role":"The GitHub Actions runner authenticates with OIDC, checks the private DNS and TDS path, then advances the gated job chain.","failure":"A public DNS answer or broken private path lets the job attempt the wrong route or fail after a destructive step.","control":"Require privatelink-style resolution with no public fallback and test the database port before maintenance; downstream jobs use needs.","signal":"Resolved endpoint, TDS probe, job needs and concurrency group."},{"id":"exporter","label":"Daily snapshot exporter","sub":"T-SQL → JSON → DCE","zone":"telemetry","x":606,"y":56,"w":330,"h":82,"status":"ok","role":"The exporter reads the narrow view with FOR JSON PATH, normalises UTC timestamps and posts non-empty records to a Data Collection Endpoint.","failure":"An empty result is sent as a malformed payload, a transient POST failure is invisible, or a schedule stops without a signal.","control":"Empty arrays are normalised and skipped; non-empty records use a managed-identity Monitor token; heartbeat and failure alerts cover the gap.","signal":"Snapshot row count, run identifier, DCE HTTP outcome and publish time."},{"id":"law","label":"Log Analytics custom stream","sub":"append-only snapshot rows","zone":"telemetry","x":606,"y":160,"w":330,"h":82,"status":"ok","role":"A Data Collection Rule routes the custom stream to the Log Analytics workspace for querying and alerting.","failure":"The stream declaration, numeric types and destination table drift, so ingestion drops fields or fails.","control":"Keep the DCR stream schema and table naming aligned; validate numeric and timestamp types before deployment.","signal":"Latest ingestion time, per-tenant rows and daily ingestion cadence."},{"id":"alert","label":"Heartbeat + workbook","sub":"24h freshness · 3d overdue","zone":"telemetry","x":606,"y":270,"w":330,"h":98,"status":"ok","role":"Alerts and a Terraform-managed workbook show whether the snapshot is fresh and which approved waivers are overdue per tenant.","failure":"A dashboard only shows what exists; a stopped schedule leaves it empty while a missed run goes unnoticed.","control":"Alert when the latest snapshot is older than 24 hours; query overdue approved waivers with a three-day grace boundary; expose tiles, tenant table and ingestion timechart.","signal":"Heartbeat state, age in hours, overdue counts, max days overdue, monetary delta and ingestion timechart."}],"edges":[{"source":"erp","target":"view","label":"column-minimized projection","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"view","target":"exporter","label":"read-only snapshot","kind":"flow","states":{"before":"danger","after":"ok"}},{"source":"uami","target":"exporter","label":"Entra token · no stored secret","kind":"control","states":{"before":"warn","after":"ok"}},{"source":"ci","target":"view","label":"SQL privilege assertions","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"ci","target":"runner","label":"gated job chain","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"runner","target":"exporter","label":"needs: DNS / TDS / RBAC","kind":"control","states":{"before":"danger","after":"ok"}},{"source":"exporter","target":"law","label":"JSON → custom stream","kind":"telemetry","states":{"before":"warn","after":"ok"}},{"source":"law","target":"alert","label":"freshness + overdue","kind":"telemetry","states":{"before":"danger","after":"ok"}}]},"simulator":{"engine":"policy","title":"Least privilege with a failing CI gate","description":"Choose an identity and an operation. The decision shows which object grant sits on the path and what the snapshot identity must still be unable to do. The legacy broad reader demonstrates why a narrow view matters.","subjectLabel":"Identity / gate","resourceLabel":"SQL surface","actionLabel":"Operation","payloadLabel":"Query context (sanitized)","samplePayload":"SELECT snapshot columns FROM the export view for the current close period","payloadNote":"No client database names, tenant identifiers, hostnames or credentials are included.","allowedLabel":"GRANTED","deniedLabel":"DENIED","resultTitle":"Object-level decision","payloadPreviewLabel":"QUERY CONTEXT · SANITIZED","initial":{"subject":"exporter","resource":"export_view","action":"read_export_view","payload":"SELECT snapshot columns FROM the export view for the current close period"},"failure":{"subject":"exporter","resource":"schema","action":"read_schema_wide","payload":"Attempt a schema-wide SELECT from the exporter identity"},"subjects":[{"id":"exporter","label":"Exporter UAMI · least privilege","detail":"Entra ID managed identity with object-level SQL grants","grants":["read_export_view","execute_maintenance","read_audit"],"blastRadius":"Can read the narrow export view, execute the bounded maintenance procedure and read its audit projection. It cannot read the base close table directly or change ERP data."},{"id":"legacy_reader","label":"Legacy broad reader","detail":"Identity left with a schema-wide SELECT from an earlier design","grants":["read_export_view","read_base_table","read_schema_wide"],"blastRadius":"Can see approval-owner identities, evidence links and post-close plans the exporter never needed. Every new object in the schema becomes implicitly readable."},{"id":"ci_gate","label":"CI · OIDC regression","detail":"Runs forbidden-grant and required-grant assertions before archive and publish","grants":["assert_privileges"],"blastRadius":"Reads SQL metadata and effective permissions under impersonation; stops the pipeline on a forbidden privilege, a missing required grant or a DENY. It does not publish financial data."}],"resources":[{"id":"export_view","label":"Narrow export view","detail":"Read-only projection of close-waiver snapshot columns"},{"id":"base_table","label":"Base close-waiver table","detail":"Stores approval-owner, evidence and post-close fields outside the export"},{"id":"maintenance_proc","label":"Maintenance procedure","detail":"Runs the bounded archive/maintenance job"},{"id":"audit_projection","label":"Audit projection","detail":"Aggregated archive audit rows for telemetry"},{"id":"schema","label":"Application schema","detail":"Schema-wide grants would include future objects"},{"id":"pipeline","label":"CI gate","detail":"Runs before archive and snapshot publication"}],"actions":[{"id":"read_export_view","label":"Read the narrow export view","resource":"export_view","required":"SELECT on export view","risk":"low","allowReason":"The view exposes only the snapshot projection; approval-owner identity, evidence and post-close plan are kept out.","denyReason":"The selected identity lacks SELECT on the export view."},{"id":"execute_maintenance","label":"Execute the bounded maintenance procedure","resource":"maintenance_proc","required":"EXECUTE on maintenance procedure","risk":"medium","allowReason":"The exporter identity can run only the bounded maintenance procedure; archive orchestration stays inside the database.","denyReason":"Only the exporter identity has EXECUTE on the maintenance procedure."},{"id":"read_audit","label":"Read the archive audit projection","resource":"audit_projection","required":"SELECT on audit projection","risk":"low","allowReason":"Aggregated archive audit rows are needed for the daily telemetry payload.","denyReason":"The selected identity lacks the audit projection grant."},{"id":"read_base_table","label":"Read the base close-waiver table directly","resource":"base_table","required":"no direct base-table SELECT","risk":"high","allowReason":"The legacy broad reader still has direct SELECT on the base table, including approval-owner, evidence and post-close fields.","denyReason":"Direct SELECT on the base table is not granted; that surface includes approval identity and evidence columns the exporter never uses."},{"id":"read_schema_wide","label":"Read through a schema-wide grant","resource":"schema","required":"no schema-wide SELECT","risk":"high","allowReason":"The legacy broad reader still holds schema-wide SELECT, so every new object in the schema inherits access.","denyReason":"Schema-wide SELECT is not granted; access is bounded to named objects."},{"id":"write_waiver","label":"Modify close-waiver data","resource":"base_table","required":"write permission absent","risk":"critical","denyReason":"No write grant is issued: ERP close data changes only through the controlled application path, never through the snapshot identity."},{"id":"assert_privileges","label":"Run forbidden and required grant assertions","resource":"pipeline","required":"CI assertions on forbidden and required grants","risk":"low","allowReason":"Checks direct and effective INSERT, UPDATE, DELETE and CONTROL, inherited owner/writer/DDL roles, required EXECUTE/SELECT and explicit DENY; fails the workflow on any mismatch.","denyReason":"The selected identity is not the CI regression gate."}],"defaultDenyReason":"No object-level grant on this path allows the operation.","evidenceLabel":"Sanitized proof","evidence":"RBAC matrix · CI assertion set · private DNS/TDS smoke specification"},"generated_at":"2026-12-30T13:55:35Z"}</script>
+<script type="module" src="../../assets/js/case.js?v=e4aaefcdb1"></script>
+</body>
+</html>
